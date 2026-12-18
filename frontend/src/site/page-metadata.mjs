@@ -17,7 +17,7 @@ export const pageRegistry=Object.freeze({
  '/services/numerology':entry('Numerology','Explore your questions about names and dates in a Numerology consultation with Madhuri Gupta.'),
  '/testimonials':entry('Customer Reviews','Customer feedback on Kundli, Vastu and Numerology consultations with Madhuri Gupta at Sarsa Jyotish Sansthan.'),
  '/contact':entry('Contact Madhuri Gupta in Agra',"Find Sarsa Jyotish Sansthan's contact details in Agra. Ask the practice a question or contact it for help with an existing appointment."),
- '/privacy':entry('Privacy Policy','How Sarsa Jyotish Sansthan handles booking and enquiry information, including practice and agency records.'),
+ '/privacy':entry('Privacy Policy','How Sarsa Jyotish Sansthan handles booking and enquiry information, including who keeps the records.'),
  '/terms':entry('Terms of Service','Read the terms for consultations, booking and support at Sarsa Jyotish Sansthan.'),
  '/booking':entry('Book an appointment','Choose a consultation and an available appointment time with Madhuri Gupta. Online appointments use Google Meet.',true),
  '/booking/receipt':entry('View my booking','View your appointment details with the full name and phone number saved when booking.',true),
