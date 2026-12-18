@@ -6,13 +6,53 @@ from uuid import uuid4
 
 DIRECTORIES={'engine','database','browser','worker','tools','deploy','tests','docs','contracts','hosting'}
 ROOT_FILES={'requirements.txt','requirements-checks.txt','requirements.lock','requirements-checks.lock','README.md','.gitignore'}
-IGNORED={'__pycache__','.pytest_cache','.coverage','coverage.json','coverage.xml','htmlcov','node_modules','.wrangler'}
+IGNORED={'__pycache__','.pytest_cache','.coverage','coverage.json','coverage.xml','htmlcov','node_modules','.wrangler',
+ '.ruff_cache','.mypy_cache','.venv','coverage-results'}
 FIELDS={'format_version','release','engine_contract','database_contract','worker_contract','runtime','files','content_digest'}
 MANIFEST='release.json'
 INTENT='.appointment-install-intent.json'
+SEALED=r'[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[1-9][0-9]*)?'
+# A version under construction; only an explicit development check accepts it (tools/install/development.py).
+DEVELOPMENT=r'[0-9]+\.[0-9]+\.[0-9]+-dev\.[1-9][0-9]*'
+# Version 2 changes the settings format, the database and the worker lanes: no 1.x tool may accept it.
+CONTRACTS={'engine_contract':2,'database_contract':2,'worker_contract':2}
+MAJOR='2'
+# The line this folder is on (RD-72). 'sealed' since 2.0.0-rc.2's seal: `build` writes a sealed name, a development name
+# is still sealed only through tools/install/development.py and refused by every strict `verify`. A later version's
+# folder (2.0.0-rc.3 with 2.0.0-dev.3) is on 'development' until its own seal: there only the tests write a sealed name
+# (test_copy=True). The line does not touch D-116's value: that relaxation was removed in 2.0.0-rc.2 and the value is
+# refused on every line (`refuse_development_hosting`, below).
+LINE='sealed'
 EXTENSIONS={'.py','.sql','.md','.mjs','.js','.json','.yml','.yaml','.ps1','.css','.html','.txt','.sh','.lock','.svg','.ttf'}
 
 class PackageError(ValueError):pass
+
+# D-116's value (RD-72; the outsider's M-2 in AR-1). Its one named relaxation, which let a development build be hosted
+# and installed for one installation, was removed in 2.0.0-rc.2 with its module. What stays is its refusal: wherever
+# the value is present, every hosted entry (`appointment_system.runtime`), set-up tool, `tools/install/host.py`
+# prepare, `tools/install/source.py` prepare and `install` refuses before any copy is verified, on every line and for
+# any copy, so no release ever installs or hosts a development build. Without it nothing changes (the strict check).
+DEVELOPMENT_HOSTING='BOOKING_DEVELOPMENT_HOSTING'
+
+
+class DevelopmentHostingRefused(PackageError):
+    """D-116's value is present; nothing accepts it. The message names no value, host or identity."""
+
+
+def refuse_development_hosting(environment):
+    """Refuses when `environment` (the process environment, or the one a tool or entry is handed) holds the value."""
+    if environment.get(DEVELOPMENT_HOSTING) is not None:
+        raise DevelopmentHostingRefused('A sealed release refuses development hosting.')
+
+# Chunk 04 D5 (RD-86): the tools write the hosting files and workflows at the folder's Git root, so they refuse any other
+# folder, and say which route works: a website kept as a folder inside a bigger repository (a mirror) is installed
+# from a fresh clone of its own repository, and the result brought back.
+CLONE_ROUTE=('Run this in a fresh clone of the website\'s own repository (git clone <its address> <new folder>), '
+             'then bring the result back to the folder you keep (docs/contained-setup.md, "From a fresh clone").')
+
+
+class NotGitRoot(PackageError):
+    """The target folder is not its own Git root; the message names the clone route."""
 
 def canonical(value):
     return json.dumps(value,ensure_ascii=True,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
@@ -45,7 +85,7 @@ def inventory(root):
         folders[:]=[name for name in folders if name not in IGNORED]
         for name in files:
             relative=(parent/name).relative_to(root).as_posix()
-            if name in IGNORED or relative==MANIFEST:continue
+            if name in IGNORED or name.startswith('.coverage.') or relative==MANIFEST:continue
             _path(relative)
             path=parent/name
             if not path.is_file() or path.stat().st_size>8*1024*1024:raise PackageError('Unexpected package file.')
@@ -54,9 +94,15 @@ def inventory(root):
     if not result or 'engine/appointment_system/application.py' not in result:raise PackageError('Package is incomplete.')
     return dict(sorted(result.items()))
 
-def build(root,*,release='1.0.0-rc.1'):
-    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[1-9][0-9]*)?',release):raise PackageError('Invalid release name.')
-    result=dict(format_version=1,release=release,engine_contract=1,database_contract=1,worker_contract=1,
+def _release_name(value):
+    return (type(value) is str and bool(re.fullmatch(SEALED,value) or re.fullmatch(DEVELOPMENT,value))
+            and value.split('.')[0]==MAJOR)
+
+def build(root,*,release,test_copy=False):
+    if not _release_name(release):raise PackageError('Invalid release name.')
+    if LINE=='development' and re.fullmatch(SEALED,release) and not test_copy:
+        raise PackageError('This line is still in development: a sealed name is written only at its seal.')
+    result=dict(format_version=1,release=release,**CONTRACTS,
         runtime={'python':'3.12','node':'22','postgres':[16,18]},files=inventory(root))
     result['content_digest']=hashlib.sha256(canonical(result)).hexdigest()
     path=Path(root)/MANIFEST
@@ -64,15 +110,18 @@ def build(root,*,release='1.0.0-rc.1'):
     path.write_bytes(canonical(result)+b'\n')
     return result
 
-def verify(root):
+def verify(root,*,development=False):
     path=Path(root)/MANIFEST
     if path.is_symlink() or not path.is_file() or path.stat().st_size>1024*1024:raise PackageError('Release manifest is required.')
     try:
         value=json.loads(path.read_text(),object_pairs_hook=_pairs,parse_constant=lambda _:(_ for _ in ()).throw(PackageError('Invalid number.')))
     except (ValueError,TypeError,UnicodeError,RecursionError) as error:raise PackageError('Invalid release manifest.') from error
-    if type(value) is not dict or set(value)!=FIELDS or any(type(value[k]) is not int or value[k]!=1 for k in ('format_version','engine_contract','database_contract','worker_contract')):
+    if (type(value) is not dict or set(value)!=FIELDS or type(value['format_version']) is not int or value['format_version']!=1
+        or any(type(value[k]) is not int or value[k]!=v for k,v in CONTRACTS.items())):
         raise PackageError('Unsupported release contract.')
-    if (type(value['release']) is not str or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[1-9][0-9]*)?',value['release'])
+    if type(value['release']) is str and re.fullmatch(DEVELOPMENT,value['release']) and not development:
+        raise PackageError('Development builds are never installed, hosted or run against a real database.')
+    if (not _release_name(value['release'])
         or value['runtime']!={'python':'3.12','node':'22','postgres':[16,18]} or type(value['files']) is not dict):
         raise PackageError('Unsupported runtime or release.')
     claimed=value['content_digest']
@@ -93,8 +142,8 @@ def git_root(path,expected):
         if parent.is_symlink():raise PackageError('Target links are forbidden.')
     try:
         result=subprocess.run(['git','-C',str(path),'rev-parse','--show-toplevel'],capture_output=True,text=True,timeout=10,check=True)
-    except (OSError,subprocess.SubprocessError) as error:raise PackageError('An existing target Git root is required.') from error
-    if Path(result.stdout.strip()).resolve()!=path.resolve():raise PackageError('Target is not its Git root.')
+    except (OSError,subprocess.SubprocessError) as error:raise NotGitRoot('An existing target Git root is required. '+CLONE_ROUTE) from error
+    if Path(result.stdout.strip()).resolve()!=path.resolve():raise NotGitRoot('Target is not its Git root. '+CLONE_ROUTE)
     return path
 
 @contextmanager
@@ -114,20 +163,22 @@ def locked(root):
             if os.name=='nt':handle.seek(0);msvcrt.locking(handle.fileno(),msvcrt.LK_UNLCK,1)
             else:fcntl.flock(handle,fcntl.LOCK_UN)
 
-def install(source,target,*,expected_root,installation_id,project_id,upgrade=False):
+def install(source,target,*,expected_root,installation_id,project_id,upgrade=False,environment=None):
     from uuid import UUID
     try:valid=(type(installation_id) is str and str(UUID(installation_id))==installation_id and bool(UUID(installation_id).int)
                and type(project_id) is str and bool(re.fullmatch('[a-z0-9][a-z0-9-]{0,74}',project_id)))
     except (ValueError,TypeError,AttributeError):valid=False
     if not valid:
         raise PackageError('Explicit project identity is required.')
+    # Every package this installation reads (source, stage, current copy, rollback) is checked the same way.
+    refuse_development_hosting(os.environ if environment is None else environment)
     release=verify(source);root=git_root(target,expected_root)
     source=Path(source).resolve()
     if source==root.resolve() or root.resolve() in source.parents:raise PackageError('Source cannot be inside the target project.')
     destination=root/'appointment-system'
     if destination.is_symlink():raise PackageError('Target links are forbidden.')
     with locked(root):
-        from appointment_system.configuration import Profile
+        from appointment_system.configuration import Profile,with_team_email
         from appointment_system.settings import Installation,BusinessSettings
         from appointment_system.serialization import decode
         from appointment_system.serialization import fingerprint
@@ -137,7 +188,10 @@ def install(source,target,*,expected_root,installation_id,project_id,upgrade=Fal
             try:
                 paths=[settings/'project.json',settings/'business-settings.json']
                 if settings.is_symlink() or any(path.is_symlink() or not path.is_file() or path.stat().st_size>131072 for path in paths):raise ValueError()
-                return Profile(Installation.parse(decode(paths[0].read_bytes())),BusinessSettings.parse(decode(paths[1].read_bytes())))
+                # RD-41: the team's address from BOOKING_TEAM_EMAIL when the file holds none (configuration.with_team_email).
+                # G2 (gains section 4, CR-M9): the package's own check of its settings files allows `default`.
+                return Profile(Installation.parse(with_team_email(decode(paths[0].read_bytes()),environment)),
+                               BusinessSettings.parse(decode(paths[1].read_bytes()),allow_default=True))
             except (OSError,ValueError) as error:raise PackageError('Valid project settings are required.') from error
         profile=read_profile()
         if profile.facts()['installation_id']!=installation_id or profile.facts()['project_id']!=project_id:
@@ -223,12 +277,16 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description='Verify or install a whole contained release; no accounts are changed.')
     parser.add_argument('action',choices=('build','verify','install','upgrade','identical'))
     parser.add_argument('source',type=Path);parser.add_argument('--target',type=Path);parser.add_argument('--expected-root',type=Path)
-    parser.add_argument('--installation-id');parser.add_argument('--project-id');parser.add_argument('--release',default='1.0.0-rc.1')
+    parser.add_argument('--installation-id');parser.add_argument('--project-id');parser.add_argument('--release',help='build only: the exact release name')
+    parser.add_argument('--development',action='store_true',help='verify only: also accept a local development build')
     arguments=parser.parse_args()
+    if arguments.development and arguments.action!='verify':parser.error('--development applies to verify only.')
+    if (arguments.release is None)!=(arguments.action!='build'):parser.error('--release is required for build, and only for build.')
     if arguments.action=='build':result=build(arguments.source,release=arguments.release)
-    elif arguments.action=='verify':result=verify(arguments.source)
+    elif arguments.action=='verify':result=verify(arguments.source,development=arguments.development)
     elif arguments.action=='identical':result={'content_digest':identical(arguments.source,arguments.target)}
     else:
         if any(value is None for value in (arguments.target,arguments.expected_root,arguments.installation_id,arguments.project_id)):parser.error('Target, expected Git root and project identity are required.')
-        result=install(arguments.source,arguments.target,expected_root=arguments.expected_root,installation_id=arguments.installation_id,project_id=arguments.project_id,upgrade=arguments.action=='upgrade')
+        try:result=install(arguments.source,arguments.target,expected_root=arguments.expected_root,installation_id=arguments.installation_id,project_id=arguments.project_id,upgrade=arguments.action=='upgrade')
+        except NotGitRoot as error:raise SystemExit('Installation refused. '+str(error)) from None
     print(json.dumps({key:value for key,value in result.items() if key!='files'},sort_keys=True))

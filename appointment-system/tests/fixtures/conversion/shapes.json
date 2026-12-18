@@ -1,0 +1,4020 @@
+{
+ "clinic": {
+  "document": {
+   "appointment_changes": "str",
+   "booking_verification": {
+    "email": "bool",
+    "sms": "bool"
+   },
+   "buffer_after_minutes": "int",
+   "buffer_before_minutes": "int",
+   "display_duration": "bool",
+   "email_budget": {
+    "daily": "int",
+    "rolling": "int",
+    "verification_daily": "int",
+    "verification_rolling": "int"
+   },
+   "horizon_days": "int",
+   "languages": [
+    "str"
+   ],
+   "location": {
+    "address": "str",
+    "maps_url": "str",
+    "name": "str"
+   },
+   "meeting": "str",
+   "messages": {
+    "channels": {
+     "email": "bool",
+     "sms": "bool",
+     "whatsapp": "bool"
+    },
+    "code_daily_limit": "int",
+    "daily_limit": "int",
+    "grid": {
+     "booking_changed": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     },
+     "booking_confirmation": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     },
+     "booking_new": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     },
+     "booking_reminder": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     },
+     "enquiry_new": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     },
+     "enquiry_received": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     }
+    },
+    "team_copy": "bool"
+   },
+   "notice_minutes": "int",
+   "offer_word": {
+    "en": "str"
+   },
+   "offers": [],
+   "provider_word": {
+    "en": "str"
+   },
+   "providers": [
+    {
+     "booking": "bool",
+     "cancellation": {
+      "hours": "null",
+      "rule": "str"
+     },
+     "id": "str",
+     "message_language": "str",
+     "names": {
+      "en": "str"
+     },
+     "payment": {
+      "account": "str",
+      "direct": "bool",
+      "direct_note": {
+       "en": "str"
+      },
+      "online": "bool"
+     },
+     "self_service": {
+      "contact_lines": "bool",
+      "hours_and_leave": "bool",
+      "see_enquiries": "bool"
+     },
+     "seller": {
+      "address": {
+       "en": "str"
+      },
+      "email": "str",
+      "gstin": "null",
+      "legal_name": {
+       "en": "str"
+      },
+      "phone": "str",
+      "receipt_prefix": "str"
+     },
+     "shown": "bool",
+     "status": "str"
+    }
+   ],
+   "required_contacts": [
+    "str"
+   ],
+   "services": [
+    {
+     "duration_minutes": "int",
+     "enabled": "bool",
+     "id": "str",
+     "names": {
+      "en": "str"
+     },
+     "pricing": {
+      "amount_paise": "int",
+      "kind": "str",
+      "maximum_questions": "int"
+     },
+     "provider_id": "str",
+     "required_preparation": []
+    }
+   ],
+   "site": {
+    "birth_details": "bool",
+    "booking_for_someone_else": "bool",
+    "enquiry": "bool",
+    "offers": "bool",
+    "online_payment": "bool"
+   },
+   "slot_step_minutes": "int",
+   "timezone": "str",
+   "version": "int"
+  },
+  "installation": {
+   "aliases": [],
+   "database_targets": {
+    "backup": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "company": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "journal": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "maintenance": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "migration": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "staff": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "web": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "worker": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    }
+   },
+   "environment": "str",
+   "installation_id": "str",
+   "label": "str",
+   "origin": "str",
+   "owners": {
+    "agency_email": "str",
+    "client_email": "str"
+   },
+   "project_id": "str",
+   "providers": {
+    "calendar": "str",
+    "email": "str",
+    "payment": "str",
+    "sms": "null"
+   },
+   "public_contacts": [
+    {
+     "label": "str",
+     "phone": "str"
+    }
+   ],
+   "resource_calendars": {
+    "doctor-one": "str"
+   },
+   "resource_notifications": {
+    "doctor-one": "str",
+    "doctor-two": "str"
+   },
+   "schedule_management": [
+    "str"
+   ],
+   "sender": {
+    "email": "str",
+    "name": "str",
+    "reply_to": "str"
+   },
+   "surfaces": [
+    {
+     "class": "str",
+     "path": "str"
+    }
+   ],
+   "version": "int",
+   "worker": {
+    "name": "str",
+    "origin": "str"
+   }
+  },
+  "installation_changes": {
+   "added": [
+    "str"
+   ],
+   "committed": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "company": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "journal": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "maintenance": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "migration": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "provider": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "staff": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "web": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "worker": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     }
+    },
+    "environment": "str",
+    "installation_id": "str",
+    "label": "str",
+    "origin": "str",
+    "owners": {
+     "client_email": "str"
+    },
+    "project_id": "str",
+    "providers": {
+     "calendar": "str",
+     "email": "str",
+     "payment": "str",
+     "sms": "null"
+    },
+    "public_contacts": [
+     {
+      "label": "str",
+      "phone": "str"
+     }
+    ],
+    "resource_calendars": {
+     "doctor-one": "str"
+    },
+    "resource_notifications": {
+     "doctor-one": "str",
+     "doctor-two": "str"
+    },
+    "sender": {
+     "email": "str",
+     "name": "str",
+     "reply_to": "str"
+    },
+    "surfaces": [
+     {
+      "class": "str",
+      "path": "str"
+     }
+    ],
+    "version": "int",
+    "worker": {
+     "name": "str",
+     "origin": "str"
+    }
+   },
+   "dropped": [
+    "str"
+   ],
+   "kept": [
+    "str"
+   ],
+   "removed_from_committed": [
+    "str"
+   ]
+  },
+  "pack": {
+   "brand": {
+    "en": "str"
+   },
+   "cal": {
+    "en": {
+     "gDesc": "str",
+     "gTitle": "str",
+     "iAlarm": "str",
+     "iDesc": "str",
+     "iTitle": "str"
+    }
+   },
+   "courses": {},
+   "digest": "str",
+   "facts": {
+    "officer": {
+     "en": "str"
+    },
+    "officerEmail": "str"
+   },
+   "foot": {
+    "en": "str"
+   },
+   "format": "int",
+   "formats": {
+    "en": {
+     "dayFull": [
+      "str"
+     ],
+     "dayShort": [
+      "str"
+     ],
+     "forms": {
+      "amount": "str",
+      "birth": "str",
+      "birthDay": "str",
+      "birthNoTime": "str",
+      "day": "str",
+      "feeDirect": "str",
+      "feeHerDirect": "str",
+      "feeHerOnline": "str",
+      "feeLineDirect": "str",
+      "feeLineOnline": "str",
+      "feeOnline": "str",
+      "number": "str",
+      "phone": "str",
+      "seller": "str",
+      "sellerNoAddress": "str",
+      "short": "str",
+      "smsAmount": "str",
+      "stamp": "str",
+      "stampAt": "str",
+      "when": "str"
+     },
+     "list": {
+      "and": "str",
+      "or": "str",
+      "sep": "str"
+     },
+     "monthFull": [
+      "str"
+     ],
+     "monthShort": [
+      "str"
+     ],
+     "reach": {
+      "call": "str",
+      "email": "str",
+      "wa": "str",
+      "waCall": "str"
+     },
+     "time": {
+      "afternoon": "str",
+      "evening": "str",
+      "morning": "str",
+      "night": "str"
+     },
+     "timeBounds": [
+      "int"
+     ]
+    }
+   },
+   "index": {
+    "bookingTeacher|email|en|direct": [
+     "str"
+    ],
+    "bookingTeacher|email|en|direct+email": [
+     "str"
+    ],
+    "bookingTeacher|email|en|email+online": [
+     "str"
+    ],
+    "bookingTeacher|email|en|online": [
+     "str"
+    ],
+    "booking|email|en|direct": [
+     "str"
+    ],
+    "booking|email|en|online": [
+     "str"
+    ],
+    "cal|calendar|en|-": [
+     "str"
+    ],
+    "cancelledTeacher|email|en|direct": [
+     "str"
+    ],
+    "cancelledTeacher|email|en|direct+email": [
+     "str"
+    ],
+    "cancelledTeacher|email|en|email+online": [
+     "str"
+    ],
+    "cancelledTeacher|email|en|online": [
+     "str"
+    ],
+    "cancelled|email|en|direct": [
+     "str"
+    ],
+    "cancelled|email|en|online": [
+     "str"
+    ],
+    "movedTeacher|email|en|direct": [
+     "str"
+    ],
+    "movedTeacher|email|en|direct+email": [
+     "str"
+    ],
+    "movedTeacher|email|en|email+online": [
+     "str"
+    ],
+    "movedTeacher|email|en|online": [
+     "str"
+    ],
+    "moved|email|en|direct": [
+     "str"
+    ],
+    "moved|email|en|online": [
+     "str"
+    ],
+    "paymentReview|email|en|-": [
+     "str"
+    ],
+    "reminder|email|en|direct": [
+     "str"
+    ],
+    "reminder|email|en|online": [
+     "str"
+    ],
+    "teamNotice|email|en|account+mismatch": [
+     "str"
+    ],
+    "teamNotice|email|en|account+nokeys": [
+     "str"
+    ],
+    "teamNotice|email|en|account+refused": [
+     "str"
+    ],
+    "teamNotice|email|en|daylimit": [
+     "str"
+    ],
+    "teamNotice|email|en|meetwait": [
+     "str"
+    ]
+   },
+   "kinds": [
+    {
+     "channels": [
+      "str"
+     ],
+     "grid": "str",
+     "id": "str",
+     "states": [
+      "str"
+     ],
+     "to": "str"
+    }
+   ],
+   "languages": [
+    "str"
+   ],
+   "limits": {
+    "mailPre": "int",
+    "smsGaps": "int",
+    "smsPartsEn": "int",
+    "smsPartsHi": "int",
+    "smsPartsHiLatn": "int",
+    "smsValue": "int",
+    "waBtn": "int",
+    "waBtns": "int",
+    "waFoot": "int",
+    "waHead": "int",
+    "waHeadGaps": "int",
+    "waHer": "int",
+    "waVisitor": "int"
+   },
+   "links": {
+    "meet": {
+     "en": "str"
+    },
+    "site": {
+     "en": "str"
+    }
+   },
+   "mailFoot": {
+    "en": {
+     "comp": "str",
+     "seller": "str",
+     "site": "str",
+     "whyH": "str",
+     "whyQ": "str",
+     "whyV": "str"
+    }
+   },
+   "people": {
+    "doctor-one": {
+     "name": {
+      "en": "str"
+     },
+     "short": {
+      "en": "str"
+     }
+    },
+    "doctor-two": {
+     "name": {
+      "en": "str"
+     },
+     "short": {
+      "en": "str"
+     }
+    }
+   },
+   "registered": {},
+   "site": "str",
+   "smsLinks": [],
+   "templates": {
+    "booking.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "bookingTeacher.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "cal.calendar.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "null",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "null",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "cancelled.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "cancelledTeacher.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "moved.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "movedTeacher.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "paymentReview.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "reminder.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "teamNotice.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    }
+   },
+   "vars": [
+    {
+     "alt": {},
+     "len": "int",
+     "name": "str",
+     "waCut": "null"
+    }
+   ]
+  },
+  "profiles": {
+   "doctor-one": {
+    "answering_phone": "bool",
+    "contact": {
+     "email": {
+      "shown": "bool",
+      "value": "null"
+     },
+     "map": {
+      "kind": "str",
+      "label": "str",
+      "shown": "bool",
+      "url": "str"
+     },
+     "phone": {
+      "shown": "bool",
+      "value": "str"
+     },
+     "whatsapp": {
+      "shown": "bool",
+      "value": "null"
+     }
+    },
+    "contact_hours": [],
+    "hours": [
+     {
+      "end": "str",
+      "extra_starts": [
+       "str"
+      ],
+      "start": "str",
+      "start_grace_minutes": "int",
+      "weekday": "int"
+     }
+    ]
+   },
+   "doctor-two": {
+    "answering_phone": "bool",
+    "contact": {
+     "email": {
+      "shown": "bool",
+      "value": "null"
+     },
+     "map": {
+      "kind": "null",
+      "label": "null",
+      "shown": "bool",
+      "url": "null"
+     },
+     "phone": {
+      "shown": "bool",
+      "value": "null"
+     },
+     "whatsapp": {
+      "shown": "bool",
+      "value": "null"
+     }
+    },
+    "contact_hours": [],
+    "hours": [
+     {
+      "end": "str",
+      "extra_starts": [
+       "str"
+      ],
+      "start": "str",
+      "start_grace_minutes": "int",
+      "weekday": "int"
+     }
+    ]
+   }
+  },
+  "saved": {
+   "appointment_changes": "str",
+   "booking_verification": {
+    "email": "bool",
+    "sms": "bool"
+   },
+   "buffer_after_minutes": "int",
+   "buffer_before_minutes": "int",
+   "display_duration": "bool",
+   "email_budget": {
+    "daily": "int",
+    "rolling": "int",
+    "verification_daily": "int",
+    "verification_rolling": "int"
+   },
+   "horizon_days": "int",
+   "location": {
+    "address": "str",
+    "maps_url": "str",
+    "name": "str"
+   },
+   "meeting": "str",
+   "notice_minutes": "int",
+   "payment_methods": [
+    "str"
+   ],
+   "required_contacts": [
+    "str"
+   ],
+   "resources": [
+    {
+     "id": "str",
+     "name": "str",
+     "weekly_windows": [
+      {
+       "end": "str",
+       "extra_starts": [
+        "str"
+       ],
+       "start": "str",
+       "start_grace_minutes": "int",
+       "weekday": "int"
+      }
+     ]
+    }
+   ],
+   "services": [
+    {
+     "duration_minutes": "int",
+     "enabled": "bool",
+     "id": "str",
+     "name": "str",
+     "pricing": {
+      "amount_paise": "int",
+      "kind": "str",
+      "maximum_questions": "int"
+     },
+     "required_preparation": [],
+     "resource_id": "str"
+    }
+   ],
+   "slot_step_minutes": "int",
+   "timezone": "str",
+   "version": "int"
+  }
+ },
+ "one-provider-meet-five": {
+  "document": {
+   "booking_verification": {
+    "email": "bool",
+    "sms": "bool"
+   },
+   "buffer_after_minutes": "int",
+   "buffer_before_minutes": "int",
+   "display_duration": "bool",
+   "email_budget": {
+    "daily": "int",
+    "rolling": "int",
+    "verification_daily": "int",
+    "verification_rolling": "int"
+   },
+   "horizon_days": "int",
+   "languages": [
+    "str"
+   ],
+   "location": "null",
+   "meeting": "str",
+   "messages": {
+    "channels": {
+     "email": "bool",
+     "sms": "bool",
+     "whatsapp": "bool"
+    },
+    "code_daily_limit": "int",
+    "daily_limit": "int",
+    "grid": {
+     "booking_changed": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     },
+     "booking_confirmation": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     },
+     "booking_new": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     },
+     "booking_reminder": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     },
+     "enquiry_new": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     },
+     "enquiry_received": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     }
+    },
+    "team_copy": "bool"
+   },
+   "notice_minutes": "int",
+   "offer_word": {
+    "en": "str"
+   },
+   "offers": [],
+   "provider_word": {
+    "en": "str"
+   },
+   "providers": [
+    {
+     "booking": "bool",
+     "cancellation": {
+      "hours": "null",
+      "rule": "str"
+     },
+     "id": "str",
+     "message_language": "str",
+     "names": {
+      "en": "str"
+     },
+     "payment": {
+      "direct_note": {
+       "en": "str"
+      },
+      "online": "bool"
+     },
+     "self_service": {
+      "contact_lines": "bool",
+      "hours_and_leave": "bool",
+      "see_enquiries": "bool"
+     },
+     "seller": {
+      "address": "null",
+      "email": "str",
+      "gstin": "null",
+      "legal_name": {
+       "en": "str"
+      },
+      "phone": "str",
+      "receipt_prefix": "str"
+     },
+     "shown": "bool",
+     "status": "str"
+    }
+   ],
+   "required_contacts": [
+    "str"
+   ],
+   "services": [
+    {
+     "duration_minutes": "int",
+     "enabled": "bool",
+     "id": "str",
+     "names": {
+      "en": "str"
+     },
+     "pricing": {
+      "amount_paise": "int",
+      "kind": "str",
+      "maximum_questions": "int"
+     },
+     "provider_id": "str",
+     "required_preparation": []
+    }
+   ],
+   "site": {
+    "birth_details": "bool",
+    "booking_for_someone_else": "bool",
+    "enquiry": "bool",
+    "offers": "bool",
+    "online_payment": "bool"
+   },
+   "slot_step_minutes": "int",
+   "timezone": "str",
+   "version": "int"
+  },
+  "installation": {
+   "aliases": [],
+   "database_targets": {
+    "backup": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "company": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "journal": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "maintenance": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "migration": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "staff": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "web": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "worker": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    }
+   },
+   "environment": "str",
+   "installation_id": "str",
+   "label": "str",
+   "origin": "str",
+   "owners": {
+    "agency_email": "str",
+    "client_email": "str"
+   },
+   "project_id": "str",
+   "providers": {
+    "calendar": "str",
+    "email": "str",
+    "payment": "str",
+    "sms": "null"
+   },
+   "sender": {
+    "email": "str",
+    "name": "str",
+    "reply_to": "str"
+   },
+   "surfaces": [
+    {
+     "class": "str",
+     "path": "str"
+    }
+   ],
+   "version": "int",
+   "worker": {
+    "name": "str",
+    "origin": "str"
+   }
+  },
+  "installation_changes": {
+   "added": [
+    "str"
+   ],
+   "committed": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "company": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "journal": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "maintenance": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "migration": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "provider": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "staff": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "web": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "worker": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     }
+    },
+    "environment": "str",
+    "installation_id": "str",
+    "label": "str",
+    "origin": "str",
+    "owners": {
+     "client_email": "str"
+    },
+    "project_id": "str",
+    "providers": {
+     "calendar": "str",
+     "email": "str",
+     "payment": "str",
+     "sms": "null"
+    },
+    "resource_notifications": {
+     "default": "str"
+    },
+    "sender": {
+     "email": "str",
+     "name": "str",
+     "reply_to": "str"
+    },
+    "surfaces": [
+     {
+      "class": "str",
+      "path": "str"
+     }
+    ],
+    "version": "int",
+    "worker": {
+     "name": "str",
+     "origin": "str"
+    }
+   },
+   "dropped": [
+    "str"
+   ],
+   "kept": [],
+   "removed_from_committed": [
+    "str"
+   ]
+  },
+  "pack": {
+   "brand": {
+    "en": "str"
+   },
+   "cal": {
+    "en": {
+     "gDesc": "str",
+     "gTitle": "str",
+     "iAlarm": "str",
+     "iDesc": "str",
+     "iTitle": "str"
+    }
+   },
+   "courses": {},
+   "digest": "str",
+   "facts": {
+    "officer": {
+     "en": "str"
+    },
+    "officerEmail": "str"
+   },
+   "foot": {
+    "en": "str"
+   },
+   "format": "int",
+   "formats": {
+    "en": {
+     "dayFull": [
+      "str"
+     ],
+     "dayShort": [
+      "str"
+     ],
+     "forms": {
+      "amount": "str",
+      "birth": "str",
+      "birthDay": "str",
+      "birthNoTime": "str",
+      "day": "str",
+      "feeDirect": "str",
+      "feeHerDirect": "str",
+      "feeHerOnline": "str",
+      "feeLineDirect": "str",
+      "feeLineOnline": "str",
+      "feeOnline": "str",
+      "number": "str",
+      "phone": "str",
+      "seller": "str",
+      "sellerNoAddress": "str",
+      "short": "str",
+      "smsAmount": "str",
+      "stamp": "str",
+      "stampAt": "str",
+      "when": "str"
+     },
+     "list": {
+      "and": "str",
+      "or": "str",
+      "sep": "str"
+     },
+     "monthFull": [
+      "str"
+     ],
+     "monthShort": [
+      "str"
+     ],
+     "reach": {
+      "call": "str",
+      "email": "str",
+      "wa": "str",
+      "waCall": "str"
+     },
+     "time": {
+      "afternoon": "str",
+      "evening": "str",
+      "morning": "str",
+      "night": "str"
+     },
+     "timeBounds": [
+      "int"
+     ]
+    }
+   },
+   "index": {
+    "bookingTeacher|email|en|email+online": [
+     "str"
+    ],
+    "bookingTeacher|email|en|online": [
+     "str"
+    ],
+    "booking|email|en|online": [
+     "str"
+    ],
+    "cal|calendar|en|-": [
+     "str"
+    ],
+    "cancelledTeacher|email|en|email+online": [
+     "str"
+    ],
+    "cancelledTeacher|email|en|online": [
+     "str"
+    ],
+    "cancelled|email|en|online": [
+     "str"
+    ],
+    "movedTeacher|email|en|email+online": [
+     "str"
+    ],
+    "movedTeacher|email|en|online": [
+     "str"
+    ],
+    "moved|email|en|online": [
+     "str"
+    ],
+    "paymentReview|email|en|-": [
+     "str"
+    ],
+    "reminder|email|en|online": [
+     "str"
+    ],
+    "teamNotice|email|en|account+mismatch": [
+     "str"
+    ],
+    "teamNotice|email|en|account+nokeys": [
+     "str"
+    ],
+    "teamNotice|email|en|account+refused": [
+     "str"
+    ],
+    "teamNotice|email|en|daylimit": [
+     "str"
+    ],
+    "teamNotice|email|en|meetwait": [
+     "str"
+    ]
+   },
+   "kinds": [
+    {
+     "channels": [
+      "str"
+     ],
+     "grid": "str",
+     "id": "str",
+     "states": [
+      "str"
+     ],
+     "to": "str"
+    }
+   ],
+   "languages": [
+    "str"
+   ],
+   "limits": {
+    "mailPre": "int",
+    "smsGaps": "int",
+    "smsPartsEn": "int",
+    "smsPartsHi": "int",
+    "smsPartsHiLatn": "int",
+    "smsValue": "int",
+    "waBtn": "int",
+    "waBtns": "int",
+    "waFoot": "int",
+    "waHead": "int",
+    "waHeadGaps": "int",
+    "waHer": "int",
+    "waVisitor": "int"
+   },
+   "links": {
+    "meet": {
+     "en": "str"
+    },
+    "site": {
+     "en": "str"
+    }
+   },
+   "mailFoot": {
+    "en": {
+     "comp": "str",
+     "seller": "str",
+     "site": "str",
+     "whyH": "str",
+     "whyQ": "str",
+     "whyV": "str"
+    }
+   },
+   "people": {
+    "default": {
+     "name": {
+      "en": "str"
+     },
+     "short": {
+      "en": "str"
+     }
+    }
+   },
+   "registered": {},
+   "site": "str",
+   "smsLinks": [],
+   "templates": {
+    "booking.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "t": "str",
+         "u": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "bookingTeacher.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "t": "str",
+         "u": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "cal.calendar.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "null",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "null",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "cancelled.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "cancelledTeacher.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "moved.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "t": "str",
+         "u": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "movedTeacher.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "t": "str",
+         "u": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "paymentReview.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "reminder.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "t": "str",
+         "u": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "teamNotice.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    }
+   },
+   "vars": [
+    {
+     "alt": {},
+     "len": "int",
+     "name": "str",
+     "waCut": "null"
+    }
+   ]
+  },
+  "profiles": {
+   "default": {
+    "answering_phone": "bool",
+    "contact": {
+     "email": {
+      "shown": "bool",
+      "value": "null"
+     },
+     "map": {
+      "kind": "null",
+      "label": "null",
+      "shown": "bool",
+      "url": "null"
+     },
+     "phone": {
+      "shown": "bool",
+      "value": "null"
+     },
+     "whatsapp": {
+      "shown": "bool",
+      "value": "null"
+     }
+    },
+    "contact_hours": [],
+    "hours": [
+     {
+      "end": "str",
+      "extra_starts": [],
+      "start": "str",
+      "start_grace_minutes": "int",
+      "weekday": "int"
+     }
+    ]
+   }
+  },
+  "saved": {
+   "booking_verification": {
+    "email": "bool",
+    "sms": "bool"
+   },
+   "buffer_after_minutes": "int",
+   "buffer_before_minutes": "int",
+   "email_budget": {
+    "daily": "int",
+    "rolling": "int",
+    "verification_daily": "int",
+    "verification_rolling": "int"
+   },
+   "horizon_days": "int",
+   "meeting": "str",
+   "notice_minutes": "int",
+   "required_contacts": [
+    "str"
+   ],
+   "services": [
+    {
+     "duration_minutes": "int",
+     "enabled": "bool",
+     "id": "str",
+     "name": "str",
+     "pricing": {
+      "amount_paise": "int",
+      "kind": "str",
+      "maximum_questions": "int"
+     },
+     "required_preparation": []
+    }
+   ],
+   "slot_step_minutes": "int",
+   "timezone": "str",
+   "version": "int",
+   "weekly_windows": [
+    {
+     "end": "str",
+     "start": "str",
+     "weekday": "int"
+    }
+   ]
+  }
+ },
+ "one-provider-meet-six": {
+  "document": {
+   "booking_verification": {
+    "email": "bool",
+    "sms": "bool"
+   },
+   "buffer_after_minutes": "int",
+   "buffer_before_minutes": "int",
+   "display_duration": "bool",
+   "email_budget": {
+    "daily": "int",
+    "rolling": "int",
+    "verification_daily": "int",
+    "verification_rolling": "int"
+   },
+   "horizon_days": "int",
+   "languages": [
+    "str"
+   ],
+   "location": "null",
+   "meeting": "str",
+   "messages": {
+    "channels": {
+     "email": "bool",
+     "sms": "bool",
+     "whatsapp": "bool"
+    },
+    "code_daily_limit": "int",
+    "daily_limit": "int",
+    "grid": {
+     "booking_changed": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     },
+     "booking_confirmation": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     },
+     "booking_new": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     },
+     "booking_reminder": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     },
+     "enquiry_new": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     },
+     "enquiry_received": {
+      "email": "bool",
+      "sms": "bool",
+      "whatsapp": "bool"
+     }
+    },
+    "team_copy": "bool"
+   },
+   "notice_minutes": "int",
+   "offer_word": {
+    "en": "str"
+   },
+   "offers": [],
+   "provider_word": {
+    "en": "str"
+   },
+   "providers": [
+    {
+     "booking": "bool",
+     "cancellation": {
+      "hours": "null",
+      "rule": "str"
+     },
+     "id": "str",
+     "message_language": "str",
+     "names": {
+      "en": "str"
+     },
+     "payment": {
+      "direct_note": {
+       "en": "str"
+      },
+      "online": "bool"
+     },
+     "self_service": {
+      "contact_lines": "bool",
+      "hours_and_leave": "bool",
+      "see_enquiries": "bool"
+     },
+     "seller": {
+      "address": {
+       "en": "str"
+      },
+      "email": "str",
+      "gstin": "str",
+      "legal_name": {
+       "en": "str"
+      },
+      "phone": "str",
+      "receipt_prefix": "str"
+     },
+     "shown": "bool",
+     "status": "str"
+    }
+   ],
+   "required_contacts": [
+    "str"
+   ],
+   "services": [
+    {
+     "duration_minutes": "int",
+     "enabled": "bool",
+     "id": "str",
+     "names": {
+      "en": "str"
+     },
+     "pricing": {
+      "amount_paise": "int",
+      "kind": "str",
+      "maximum_questions": "int"
+     },
+     "provider_id": "str",
+     "required_preparation": []
+    }
+   ],
+   "site": {
+    "birth_details": "bool",
+    "booking_for_someone_else": "bool",
+    "enquiry": "bool",
+    "offers": "bool",
+    "online_payment": "bool"
+   },
+   "slot_step_minutes": "int",
+   "timezone": "str",
+   "version": "int"
+  },
+  "installation": {
+   "aliases": [],
+   "database_targets": {
+    "backup": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "company": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "journal": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "maintenance": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "migration": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "staff": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "web": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    },
+    "worker": {
+     "database": "str",
+     "host": "str",
+     "pooling": "bool",
+     "port": "int",
+     "role": "str"
+    }
+   },
+   "environment": "str",
+   "installation_id": "str",
+   "label": "str",
+   "origin": "str",
+   "owners": {
+    "agency_email": "str",
+    "client_email": "str"
+   },
+   "project_id": "str",
+   "providers": {
+    "calendar": "str",
+    "email": "str",
+    "payment": "str",
+    "sms": "null"
+   },
+   "sender": {
+    "email": "str",
+    "name": "str",
+    "reply_to": "str"
+   },
+   "surfaces": [
+    {
+     "class": "str",
+     "path": "str"
+    }
+   ],
+   "version": "int",
+   "worker": {
+    "name": "str",
+    "origin": "str"
+   }
+  },
+  "installation_changes": {
+   "added": [
+    "str"
+   ],
+   "committed": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "company": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "journal": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "maintenance": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "migration": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "provider": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "staff": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "web": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     },
+     "worker": {
+      "database": "str",
+      "host": "str",
+      "pooling": "bool",
+      "port": "int",
+      "role": "str"
+     }
+    },
+    "environment": "str",
+    "installation_id": "str",
+    "label": "str",
+    "origin": "str",
+    "owners": {
+     "client_email": "str"
+    },
+    "project_id": "str",
+    "providers": {
+     "calendar": "str",
+     "email": "str",
+     "payment": "str",
+     "sms": "null"
+    },
+    "resource_notifications": {
+     "default": "str"
+    },
+    "sender": {
+     "email": "str",
+     "name": "str",
+     "reply_to": "str"
+    },
+    "surfaces": [
+     {
+      "class": "str",
+      "path": "str"
+     }
+    ],
+    "version": "int",
+    "worker": {
+     "name": "str",
+     "origin": "str"
+    }
+   },
+   "dropped": [
+    "str"
+   ],
+   "kept": [],
+   "removed_from_committed": [
+    "str"
+   ]
+  },
+  "pack": {
+   "brand": {
+    "en": "str"
+   },
+   "cal": {
+    "en": {
+     "gDesc": "str",
+     "gTitle": "str",
+     "iAlarm": "str",
+     "iDesc": "str",
+     "iTitle": "str"
+    }
+   },
+   "courses": {},
+   "digest": "str",
+   "facts": {
+    "officer": {
+     "en": "str"
+    },
+    "officerEmail": "str"
+   },
+   "foot": {
+    "en": "str"
+   },
+   "format": "int",
+   "formats": {
+    "en": {
+     "dayFull": [
+      "str"
+     ],
+     "dayShort": [
+      "str"
+     ],
+     "forms": {
+      "amount": "str",
+      "birth": "str",
+      "birthDay": "str",
+      "birthNoTime": "str",
+      "day": "str",
+      "feeDirect": "str",
+      "feeHerDirect": "str",
+      "feeHerOnline": "str",
+      "feeLineDirect": "str",
+      "feeLineOnline": "str",
+      "feeOnline": "str",
+      "number": "str",
+      "phone": "str",
+      "seller": "str",
+      "sellerNoAddress": "str",
+      "short": "str",
+      "smsAmount": "str",
+      "stamp": "str",
+      "stampAt": "str",
+      "when": "str"
+     },
+     "list": {
+      "and": "str",
+      "or": "str",
+      "sep": "str"
+     },
+     "monthFull": [
+      "str"
+     ],
+     "monthShort": [
+      "str"
+     ],
+     "reach": {
+      "call": "str",
+      "email": "str",
+      "wa": "str",
+      "waCall": "str"
+     },
+     "time": {
+      "afternoon": "str",
+      "evening": "str",
+      "morning": "str",
+      "night": "str"
+     },
+     "timeBounds": [
+      "int"
+     ]
+    }
+   },
+   "index": {
+    "bookingTeacher|email|en|email+online": [
+     "str"
+    ],
+    "bookingTeacher|email|en|online": [
+     "str"
+    ],
+    "booking|email|en|online": [
+     "str"
+    ],
+    "cal|calendar|en|-": [
+     "str"
+    ],
+    "cancelledTeacher|email|en|email+online": [
+     "str"
+    ],
+    "cancelledTeacher|email|en|online": [
+     "str"
+    ],
+    "cancelled|email|en|online": [
+     "str"
+    ],
+    "movedTeacher|email|en|email+online": [
+     "str"
+    ],
+    "movedTeacher|email|en|online": [
+     "str"
+    ],
+    "moved|email|en|online": [
+     "str"
+    ],
+    "paymentReview|email|en|-": [
+     "str"
+    ],
+    "reminder|email|en|online": [
+     "str"
+    ],
+    "teamNotice|email|en|account+mismatch": [
+     "str"
+    ],
+    "teamNotice|email|en|account+nokeys": [
+     "str"
+    ],
+    "teamNotice|email|en|account+refused": [
+     "str"
+    ],
+    "teamNotice|email|en|daylimit": [
+     "str"
+    ],
+    "teamNotice|email|en|meetwait": [
+     "str"
+    ]
+   },
+   "kinds": [
+    {
+     "channels": [
+      "str"
+     ],
+     "grid": "str",
+     "id": "str",
+     "states": [
+      "str"
+     ],
+     "to": "str"
+    }
+   ],
+   "languages": [
+    "str"
+   ],
+   "limits": {
+    "mailPre": "int",
+    "smsGaps": "int",
+    "smsPartsEn": "int",
+    "smsPartsHi": "int",
+    "smsPartsHiLatn": "int",
+    "smsValue": "int",
+    "waBtn": "int",
+    "waBtns": "int",
+    "waFoot": "int",
+    "waHead": "int",
+    "waHeadGaps": "int",
+    "waHer": "int",
+    "waVisitor": "int"
+   },
+   "links": {
+    "meet": {
+     "en": "str"
+    },
+    "site": {
+     "en": "str"
+    }
+   },
+   "mailFoot": {
+    "en": {
+     "comp": "str",
+     "seller": "str",
+     "site": "str",
+     "whyH": "str",
+     "whyQ": "str",
+     "whyV": "str"
+    }
+   },
+   "people": {
+    "default": {
+     "name": {
+      "en": "str"
+     },
+     "short": {
+      "en": "str"
+     }
+    }
+   },
+   "registered": {},
+   "site": "str",
+   "smsLinks": [],
+   "templates": {
+    "booking.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "t": "str",
+         "u": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "bookingTeacher.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "t": "str",
+         "u": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "cal.calendar.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "null",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "null",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "cancelled.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "cancelledTeacher.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "moved.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "t": "str",
+         "u": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "movedTeacher.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "t": "str",
+         "u": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "paymentReview.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "reminder.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "t": "str",
+         "u": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    },
+    "teamNotice.email.en.<digest>": {
+     "<variants>": [
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [
+        "str"
+       ],
+       "items": [
+        {
+         "k": "str",
+         "num": "bool",
+         "v": "str"
+        }
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": "null",
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      },
+      {
+       "channel": "str",
+       "gaps": [],
+       "items": [
+        "str"
+       ],
+       "kind": "str",
+       "language": "str",
+       "part": "str",
+       "reply": "str",
+       "submit": "null",
+       "submit_digest": "null",
+       "text": "str"
+      }
+     ]
+    }
+   },
+   "vars": [
+    {
+     "alt": {},
+     "len": "int",
+     "name": "str",
+     "waCut": "null"
+    }
+   ]
+  },
+  "profiles": {
+   "default": {
+    "answering_phone": "bool",
+    "contact": {
+     "email": {
+      "shown": "bool",
+      "value": "str"
+     },
+     "map": {
+      "kind": "null",
+      "label": "null",
+      "shown": "bool",
+      "url": "null"
+     },
+     "phone": {
+      "shown": "bool",
+      "value": "str"
+     },
+     "whatsapp": {
+      "shown": "bool",
+      "value": "str"
+     }
+    },
+    "contact_hours": [],
+    "hours": [
+     {
+      "end": "str",
+      "extra_starts": [],
+      "start": "str",
+      "start_grace_minutes": "int",
+      "weekday": "int"
+     }
+    ]
+   }
+  },
+  "saved": {
+   "booking_verification": {
+    "email": "bool",
+    "sms": "bool"
+   },
+   "buffer_after_minutes": "int",
+   "buffer_before_minutes": "int",
+   "email_budget": {
+    "daily": "int",
+    "rolling": "int",
+    "verification_daily": "int",
+    "verification_rolling": "int"
+   },
+   "horizon_days": "int",
+   "meeting": "str",
+   "notice_minutes": "int",
+   "required_contacts": [
+    "str"
+   ],
+   "services": [
+    {
+     "duration_minutes": "int",
+     "enabled": "bool",
+     "id": "str",
+     "name": "str",
+     "pricing": {
+      "amount_paise": "int",
+      "kind": "str",
+      "maximum_questions": "int"
+     },
+     "required_preparation": []
+    }
+   ],
+   "slot_step_minutes": "int",
+   "timezone": "str",
+   "version": "int",
+   "weekly_windows": [
+    {
+     "end": "str",
+     "start": "str",
+     "weekday": "int"
+    }
+   ]
+  }
+ }
+}

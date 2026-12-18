@@ -86,9 +86,13 @@ class ProjectionTests(unittest.IsolatedAsyncioTestCase):
             client=httpx.AsyncClient(transport=httpx.ASGITransport(app=BookingVisibility(app,reader)),base_url="https://practice.example.test")
             async with client:return await client.get(path)
         for reader in (Reader(),None):
-            for path in ("/booking","/receipt","/api/checkout/status","/studio","/api/studio/assets/calendar.js","/dashboard"):
+            # `/booking` is this installation's declared booking surface; the rest are the package's booking addresses.
+            for path in ("/booking","/api/checkout/status","/api/availability","/assets/appointment-system/booking.js"):
                 self.assertEqual((await get(path,reader)).status_code,404)
-            for path in ("/","/contact","/api/contact/start","/company/booking-control","/api/internal/recovery","/api/webhooks/razorpay"):
+            # The plug and the Google approval page work while booking is off (contract §22). Page addresses such as
+            # `/receipt` belong to the website, and `/dashboard` left the lists (chunk 04 D1, `test_surfaces_split`).
+            for path in ("/","/contact","/api/contact/start","/receipt","/dashboard","/company/google-repair",
+                         "/api/plug/v1/plug.hello","/api/internal/recovery","/api/webhooks/razorpay"):
                 self.assertEqual((await get(path,reader)).status_code,200)
 
     async def test_public_state_and_probe_use_fresh_reads_without_database_access(self):

@@ -10,7 +10,7 @@
     "BOOKING_PROJECT_ID": "004",
     "BOOKING_ENVIRONMENT": "production",
     "BOOKING_PUBLIC_ORIGIN": "https://www.sarsajyotishsansthan.com",
-    "BOOKING_RELEASE_DIGEST": "9385323f1fbe99864911500b12240cbc59ac921aef1108bed3fedf40fd055111"
+    "BOOKING_RELEASE_DIGEST": "8e7f8b96636ab9f7cb17a82c5d80d80f3ad6be21aa38b0c6140c1d867226fe80"
   },
   "triggers": {
     "crons": [

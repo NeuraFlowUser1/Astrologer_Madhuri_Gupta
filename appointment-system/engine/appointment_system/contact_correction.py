@@ -1,11 +1,7 @@
-"""Authorized direct contact correction; no customer code or replacement secret."""
+"""The contact correction's request model; no customer code or replacement secret."""
 from typing import Literal
 from uuid import UUID
-from fastapi import Request
-from fastapi.responses import JSONResponse
 from pydantic import EmailStr,Field,field_validator,model_validator
-from .access import AccessDenied
-from .connection import StorageUnavailable
 from .models import BookingInput
 from .studio_calendar import CalendarAction
 
@@ -14,7 +10,9 @@ class SupportChange(CalendarAction):
     reference:UUID
     expected_revision:int=Field(ge=1,lt=2147483647,strict=True)
     action:Literal['contact_correction']
-    verified_payment_id:str=Field(pattern=r'^pay_[A-Za-z0-9]{1,64}$')
+    # Required for every booking paid online (and every version 1/2 booking) as before; only a format 3
+    # booking paid to her at the consultation (`direct`) has no payment to name (session 3.4, C31).
+    verified_payment_id:str|None=Field(default=None,pattern=r'^pay_[A-Za-z0-9]{1,64}$')
     verification_confirmed:Literal[True]
     email:EmailStr|None=Field(default=None,max_length=254)
     phone:str|None=Field(default=None,min_length=7,max_length=32)
@@ -34,24 +32,3 @@ class SupportChange(CalendarAction):
     def action_fields(self):
         if self.action=='contact_correction' and self.phone is None:raise ValueError('Mobile is required.')
         return self
-
-
-def add_staff_correction_routes(app,store,client_id,origin,actor,browser_request,limit,wake=None):
-    @app.post('/api/studio/appointments/support')
-    def support(request:Request,body:SupportChange):
-        browser_request(request);limit(request,'studio')
-        session,owner=actor(request)
-        if owner.get('role')!='client':raise AccessDenied()
-        value=store.studio_support_change(session,client_id,origin,body.operation_id,body.reference,body.expected_revision,
-            body.action,body.reason,body.verified_payment_id,str(body.email) if body.email is not None else None,body.phone)
-        if not isinstance(value,dict):raise StorageUnavailable()
-        outcome=value.get('code')
-        if outcome=='access_unavailable':raise AccessDenied()
-        if outcome in ('booking_unavailable','revision_changed','request_conflict','invalid_change','support_verification_unavailable','support_wait'):
-            return JSONResponse({'code':outcome},422 if outcome=='invalid_change' else 409)
-        if outcome!='contact_corrected':raise StorageUnavailable()
-        if wake is not None and body.action=='contact_correction':
-            try:wake.publish()
-            except Exception:pass
-        return value
-

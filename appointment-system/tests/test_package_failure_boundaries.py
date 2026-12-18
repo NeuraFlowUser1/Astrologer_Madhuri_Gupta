@@ -8,7 +8,9 @@ from unittest.mock import patch
 import unittest
 from tools.install import package
 from . import test_package as package_tests
-from .fixtures import installation,business
+# Chunk 03 (plan section 8.1): a website is installed with a format 3 document (the engine refuses 1 and 2).
+from .fixtures import installation
+from .format_3_twin import business_3
 from appointment_system.serialization import fingerprint
 
 
@@ -42,7 +44,7 @@ class PackageFailureBoundaries(unittest.TestCase):
 
     def test_links_at_manifest_settings_lock_destination_and_rollback_are_never_followed(self):
         manifest=self.source/'release.json';content=manifest.read_bytes();manifest.unlink();manifest.symlink_to(self.root/'foreign-manifest')
-        with self.assertRaises(package.PackageError):package.build(self.source)
+        with self.assertRaises(package.PackageError):package.build(self.source,release='2.0.0-rc.2',test_copy=True)
         with self.assertRaises(package.PackageError):package.verify(self.source)
         manifest.unlink();manifest.write_bytes(content)
         for name in ('.appointment-install.lock','appointment-system',package.INTENT):
@@ -52,7 +54,7 @@ class PackageFailureBoundaries(unittest.TestCase):
         settings=self.target/'appointment-settings/project.json';content=settings.read_bytes();settings.unlink();settings.symlink_to(self.root/'foreign-settings')
         with self.assertRaises(package.PackageError):self.run_install()
         settings.unlink();settings.write_bytes(content)
-        self.run_install();(self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');package.build(self.source)
+        self.run_install();(self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');package.build(self.source,release='2.0.0-rc.2',test_copy=True)
         (self.target/'.appointment-rollbacks').symlink_to(self.root/'foreign-rollbacks')
         with self.assertRaises(package.PackageError):self.run_install(upgrade=True)
         self.assertEqual(package.verify(self.target/'appointment-system'),self.release)
@@ -65,7 +67,7 @@ class PackageFailureBoundaries(unittest.TestCase):
 
     def test_missing_or_foreign_interrupted_state_never_guesses_a_replacement(self):
         intent={'installation_id':installation()['installation_id'],'project_id':installation()['project_id'],
-            'project_digest':fingerprint(installation()),'bootstrap_business_digest':fingerprint(business()),
+            'project_digest':fingerprint(installation()),'bootstrap_business_digest':fingerprint(business_3()),
             'release_digest':self.release['content_digest'],'stage':'.appointment-stage-abcdef','rollback':None}
         path=self.target/package.INTENT
         for value in ('not JSON',json.dumps(intent|{'stage':'../foreign'}),json.dumps(intent|{'rollback':'../foreign'}),json.dumps(intent|{'project_id':'other'}),json.dumps(intent)):
@@ -76,7 +78,7 @@ class PackageFailureBoundaries(unittest.TestCase):
         with self.assertRaises(package.PackageError):self.run_install()
 
     def test_lost_staging_directory_restores_verified_previous_copy_without_claiming_upgrade(self):
-        self.run_install();(self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');package.build(self.source)
+        self.run_install();(self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');package.build(self.source,release='2.0.0-rc.2',test_copy=True)
         original=os.replace
         def interruption(source,target):
             if Path(source).name.startswith('.appointment-stage-'):raise KeyboardInterrupt('Synthetic interruption')
@@ -88,7 +90,7 @@ class PackageFailureBoundaries(unittest.TestCase):
         self.assertEqual(self.run_install(upgrade=True)['status'],'installed')
 
     def test_tampered_interrupted_staging_is_refused_and_valid_current_copy_is_not_deleted(self):
-        self.run_install();(self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');package.build(self.source)
+        self.run_install();(self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');package.build(self.source,release='2.0.0-rc.2',test_copy=True)
         original=os.replace
         def interruption(source,target):
             if Path(source).name=='appointment-system':raise KeyboardInterrupt('Synthetic interruption')
@@ -100,7 +102,7 @@ class PackageFailureBoundaries(unittest.TestCase):
 
     def test_empty_or_different_copy_set_cannot_claim_identical_release(self):
         with self.assertRaises(package.PackageError):package.identical()
-        self.run_install();(self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');package.build(self.source)
+        self.run_install();(self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');package.build(self.source,release='2.0.0-rc.2',test_copy=True)
         with self.assertRaises(package.PackageError):package.identical(self.source,self.target/'appointment-system')
         with self.assertRaises(package.PackageError):package.install(self.source,self.target,**(self.options|{'expected_root':self.root}))
 
@@ -115,7 +117,7 @@ class PackageFailureBoundaries(unittest.TestCase):
         with self.assertRaisesRegex(package.PackageError,'inside the target'):package.install(inside,self.target,**self.options)
 
     def test_interrupted_install_rechecks_rollback_and_resumes_without_replacing_valid_current_copy(self):
-        self.run_install();(self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');package.build(self.source)
+        self.run_install();(self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');package.build(self.source,release='2.0.0-rc.2',test_copy=True)
         original=os.replace
         def interruption(source,target):
             if Path(source).name=='appointment-system':raise KeyboardInterrupt('Synthetic interruption')
@@ -136,7 +138,7 @@ class PackageFailureBoundaries(unittest.TestCase):
         def interruption(source,target):raise KeyboardInterrupt('Synthetic initial interruption')
         with patch.object(package.os,'replace',side_effect=interruption),self.assertRaises(KeyboardInterrupt):self.run_install()
         journal=self.target/package.INTENT;pending=json.loads(journal.read_text());staged=self.target/pending['stage']
-        (staged/'engine/appointment_system/application.py').write_text('VALUE=999\n');package.build(staged)
+        (staged/'engine/appointment_system/application.py').write_text('VALUE=999\n');package.build(staged,release='2.0.0-rc.2',test_copy=True)
         with self.assertRaisesRegex(package.PackageError,'staged package differs'):self.run_install()
         self.assertTrue(journal.exists());self.assertFalse((self.target/'appointment-system').exists())
         shutil.rmtree(staged);journal.unlink()

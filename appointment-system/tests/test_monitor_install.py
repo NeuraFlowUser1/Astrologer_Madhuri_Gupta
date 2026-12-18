@@ -19,7 +19,7 @@ class MonitorPreparation(unittest.TestCase):
         self.package=self.project/'appointment-system'
         workflow=self.master/'deploy/workflows'/WORKFLOW;workflow.parent.mkdir(parents=True)
         actual=Path(__file__).resolve().parents[1]/'deploy/workflows'/WORKFLOW
-        shutil.copyfile(actual,workflow);build(self.master)
+        shutil.copyfile(actual,workflow);build(self.master,release='2.0.0-rc.1',test_copy=True)
         facts=json.loads((self.project/'appointment-settings/project.json').read_text())
         facts['environment']='production';(self.project/'appointment-settings/project.json').write_text(json.dumps(facts))
         install(self.master,self.project,expected_root=self.project,installation_id=facts['installation_id'],
@@ -37,8 +37,11 @@ class MonitorPreparation(unittest.TestCase):
             self.assertEqual(self.prepare(),report)
         self.assertFalse(report['published']);self.assertEqual(first,[self.config.read_bytes(),self.workflow.read_bytes()])
         with patch.object(monitor,'ROOT',self.package):
-            config,origins=monitor.public(self.config.with_name('project.json'))
+            config,origins=monitor.public(self.config.with_name('project.json'),{'BOOKING_REPOSITORY':self.repository})
         self.assertEqual(config['repository'],self.repository);self.assertEqual(config['cron'],'8,23,38,53 * * * *')
+        # RD-41 (chunk 02, lane C): the written file names no repository; report['repository_variables'] does.
+        self.assertNotIn('repository',json.loads(self.config.read_text()))
+        self.assertEqual(report['repository_variables'],{'BOOKING_REPOSITORY':self.repository})
         self.assertEqual(len(origins),2)
         body=self.workflow.read_text()
         self.assertIn('github.event.repository.visibility == \'public\'',body)
@@ -128,9 +131,9 @@ class MonitorPreparation(unittest.TestCase):
         self.assertEqual(self.config.read_text(),'concurrent owner replacement')
 
     def test_missing_template_oversized_profile_and_directory_target_are_refused(self):
-        workflow=self.package/'deploy/workflows'/WORKFLOW;body=workflow.read_bytes();workflow.unlink();build(self.package)
+        workflow=self.package/'deploy/workflows'/WORKFLOW;body=workflow.read_bytes();workflow.unlink();build(self.package,release='2.0.0-rc.1',test_copy=True)
         with self.assertRaisesRegex(PackageError,'workflow is missing'):self.prepare()
-        workflow.write_bytes(body);build(self.package)
+        workflow.write_bytes(body);build(self.package,release='2.0.0-rc.1',test_copy=True)
         profile=self.config.with_name('project.json');raw=profile.read_bytes();profile.write_bytes(raw+b' '*131072)
         with self.assertRaisesRegex(PackageError,'Explicit project'):self.prepare()
         profile.write_bytes(raw);self.config.mkdir()

@@ -1,20 +1,23 @@
-// Actual built project views consume the common public response contracts.
-// This fixture cannot reach providers, customer data or either live website.
+// Actual built website views consume the common public response contracts.
+// This fixture cannot reach providers, customer data or any live website. The engine answers in settings format 3
+// (the only format since 073; build map section 15, VB-3); the saved bookings are ones made before the move (RD-69).
+// Drives the neutral proof website (chunk 07 section 5.2): its booking page, its saved-booking page and its lookup by
+// name and phone number, for each of its providers.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,mkdirSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
 import {displayProof} from '../tools/checks/website-display.mjs';
-import {policy,availability,receipt} from './booking-browser-fixture.mjs';
+import {receipt} from './booking-browser-fixture.mjs';
 import {money} from '../browser/display-formatting.mjs';
-const root=process.env.BOOKING_WEBSITE_PROOF_PROJECT,site=process.env.BOOKING_WEBSITE_PROOF_SITE;
+import {proofWebsite,chrome,freshPolicy,freshDay,projectServices} from './proof-website-fixture.mjs';
+const website=proofWebsite();
 const reference='11111111-1111-4111-8111-111111111111';
-test('actual project booking and receipt views distinguish payment, meeting, refund and unavailable states',{skip:!root||!site},async()=>{
- const profile=JSON.parse(readFileSync(resolve(root,'appointment-settings/booking-browser.json')));
- const {chromium}=await import(pathToFileURL(resolve(site,'node_modules/playwright-core/index.mjs')).href);
- const browser=await chromium.launch({headless:true,executablePath:process.env.BOOKING_CHROME_EXECUTABLE,args:['--no-sandbox']});
- const proof=await displayProof(root,site,{enabled:true});
+test('actual website booking and receipt views distinguish payment, meeting, refund and unavailable states',{skip:!website && 'The run names no built proof website'},async()=>{
+ const {root,site,settings,business}=website,profile=settings.booking_profile,offered=freshPolicy(business);
+ const evidence=resolve(process.env.BOOKING_EXPERIENCE_EVIDENCE || resolve(tmpdir(),'booking-website-states'));mkdirSync(evidence,{recursive:true});
+ const browser=await chrome(site),proof=await displayProof(root,site,{enabled:true});
  const cases=[
   {name:'held',patch:{next_actions:['check_status','resume_payment']}},
   {name:'expired',patch:{appointment_state:'expired',hold_expires_at:'2026-10-03T04:00:00Z',next_actions:['check_status','choose_new_time']}},
@@ -37,8 +40,8 @@ test('actual project booking and receipt views distinguish payment, meeting, ref
     if(!url.pathname.startsWith('/api/')||url.pathname==='/api/service-state')return route.continue();
     calls.push({path:url.pathname,body:request.postDataJSON()});
     const send=(value,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(value)});
-    if(url.pathname==='/api/booking-policy')return send(policy());
-    if(url.pathname==='/api/availability')return send(availability());
+    if(url.pathname==='/api/booking-policy')return send(offered);
+    if(url.pathname==='/api/availability')return send(freshDay(offered,url));
     if(url.pathname==='/api/checkout/status'){
      assert.equal(request.postDataJSON().request_id,reference);assert.equal(request.headers()['x-booking-receipt'],credential.secret);
      return scenario.unavailable?send({code:'temporarily_unavailable'},503):send(saved);
@@ -73,14 +76,67 @@ test('actual project booking and receipt views distinguish payment, meeting, ref
    }catch(error){throw new Error(JSON.stringify({path,scenario:scenario.name,calls:calls.map(call=>call.path),errors,displayed:await page.locator('body').innerText()})+'\n'+error.message,{cause:error});}
    finally{await context.close();}
   }
-  const context=await browser.newContext(),page=await context.newPage();page.setDefaultTimeout(10000);const emptyCalls=[];
-  await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==proof.origin)return route.abort();if(url.pathname.startsWith('/api/'))emptyCalls.push(url.pathname);return route.continue();});
-  await page.goto(proof.origin+'/booking/receipt');
-  await page.getByLabel('Full name',{exact:true}).waitFor();await page.getByLabel('Phone number',{exact:true}).waitFor();
-  assert.equal(await page.getByLabel('Full name',{exact:true}).inputValue(),'');assert.equal(await page.getByLabel('Phone number',{exact:true}).inputValue(),'');
-  assert.equal(await page.getByLabel('Full name',{exact:true}).getAttribute('required'),'');assert.equal(await page.getByLabel('Phone number',{exact:true}).getAttribute('required'),'');
-  assert.equal(await page.getByRole('button',{name:'Refresh saved booking',exact:true}).count(),0,'No saved credential can expose a saved-receipt refresh');
-  assert.ok(emptyCalls.every(path=>path==='/api/service-state'),'Merely opening the empty lookup must not read a customer booking or create an operation');
-  await context.close();
+  // The lookup by name and phone number, for each provider's booking saved before the move (version 2 facts, RD-69).
+  const template=JSON.parse(readFileSync(new URL('./fixtures/clinic-sql-public-facts.json',import.meta.url)));
+  for(const [index,owner] of offered.read.providers.entries())for(const state of ['confirmed','cancelled','unavailable']){
+   const resource={id:owner.id,name:owner.names.en};
+   const context=await browser.newContext(),page=await context.newPage();page.setDefaultTimeout(10000);const calls=[],errors=[],assets=[];
+   page.on('pageerror',error=>errors.push(error.message));
+   const saved={...template,request_id:reference,resource_id:resource.id,resource_name:resource.name,
+    service_name:projectServices(offered).find(item=>item.provider.id===resource.id).names.en,location:business.location ?? template.location,
+    appointment_state:state==='cancelled'?'cancelled':'confirmed',amount_due_paise:state==='cancelled'?0:template.amount_due_paise};
+   const summary=Object.fromEntries(['request_id','booking_revision','service_name','starts_at','ends_at','timezone',
+    'appointment_state','facts_version','resource_id','resource_name','display_duration'].map(key=>[key,saved[key]]));
+   await context.route('**/*',async route=>{
+    const request=route.request(),url=new URL(request.url());if(url.origin!==proof.origin)return route.abort();
+    if(!url.pathname.startsWith('/api/')){assets.push(url.pathname);return route.continue();}
+    if(url.pathname==='/api/service-state')return route.continue();
+    calls.push(url.pathname);assert.equal(url.pathname,'/api/booking/details','A lookup cannot create or resume a checkout');
+    const body=request.postDataJSON();assert.equal(body.full_name,'Synthetic Customer');assert.equal(body.phone,'+919876543210');
+    const value=body.request_id?{version:1,kind:'detail',receipt:saved,capabilities:{refresh:true,download_pdf:saved.appointment_state==='confirmed'}}:
+     {version:1,kind:'list',server_now:saved.server_now,items:[summary],next_cursor:null};
+    return route.fulfill({status:state==='unavailable'?503:200,contentType:'application/json',body:JSON.stringify(state==='unavailable'?{code:'temporarily_unavailable'}:value)});
+   });
+   try{
+    await page.goto(proof.origin+'/booking/details');await page.getByLabel('Full name',{exact:true}).fill('Synthetic Customer');
+    await page.getByLabel('Phone number',{exact:true}).fill('9876543210');await page.getByRole('button',{name:'View my bookings ↗',exact:true}).click();
+    if(state==='unavailable')await page.getByRole('alert').filter({hasText:/could not check/}).waitFor();
+    else{
+     await page.getByRole('heading',{name:'Your appointment details',exact:true}).waitFor();
+     const doctor=page.locator('.abs-booking-details dt').filter({hasText:/^Doctor$/}).locator('xpath=following-sibling::dd[1]');
+     assert.equal(await doctor.innerText(),resource.name);
+     assert.equal(await page.getByRole('button',{name:'Download appointment PDF',exact:true}).count(),state==='confirmed'?1:0);
+     assert.equal(await page.locator('.abs-booking-details').getByText('Duration',{exact:true}).count(),0);
+     assert.equal(await page.locator('a[href^="https://meet.google.com/"]').count(),0);
+     const before=calls.length;
+     await Promise.all([page.waitForResponse(response=>new URL(response.url()).pathname==='/api/booking/details'),
+      page.getByRole('button',{name:'Refresh details',exact:true}).click()]);
+     await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(button=>button.textContent==='Refresh details'&&!button.disabled));
+     assert.ok(calls.length>before,'Explicit detail refresh reads the same saved appointment');
+     if(state==='confirmed' && index===0){
+      // Moved here from the booking page test (format 3 receipts carry no PDF): the PDF code and font load only on the
+      // deliberate request, and a real PDF is downloadable from fresh owned facts.
+      assert.equal(assets.filter(path=>/fontkit|\.ttf$/i.test(path)).length,0,'PDF code and font are not loaded before the deliberate document request');
+      await page.getByRole('button',{name:'Download appointment PDF',exact:true}).click();await page.getByRole('link',{name:'Download PDF',exact:true}).waitFor();
+      assert.ok(assets.some(path=>/fontkit/i.test(path)));assert.ok(assets.some(path=>/\.ttf$/i.test(path)));
+      const download=page.waitForEvent('download');await page.getByRole('link',{name:'Download PDF',exact:true}).click();
+      const file=await download;const target=resolve(evidence,'appointment-'+resource.id+'.pdf');await file.saveAs(target);
+      assert.equal(readFileSync(target).subarray(0,5).toString('latin1'),'%PDF-');
+     }
+    }
+    assert.deepEqual(errors,[]);assert.ok(calls.length>=1);
+   }finally{await context.close();}
+  }
+  for(const path of ['/booking/details','/booking/receipt']){
+   const context=await browser.newContext(),page=await context.newPage();page.setDefaultTimeout(10000);const emptyCalls=[];
+   await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==proof.origin)return route.abort();if(url.pathname.startsWith('/api/'))emptyCalls.push(url.pathname);return route.continue();});
+   await page.goto(proof.origin+path);
+   await page.getByLabel('Full name',{exact:true}).waitFor();await page.getByLabel('Phone number',{exact:true}).waitFor();
+   assert.equal(await page.getByLabel('Full name',{exact:true}).inputValue(),'');assert.equal(await page.getByLabel('Phone number',{exact:true}).inputValue(),'');
+   assert.equal(await page.getByLabel('Full name',{exact:true}).getAttribute('required'),'');assert.equal(await page.getByLabel('Phone number',{exact:true}).getAttribute('required'),'');
+   assert.equal(await page.getByRole('button',{name:'Refresh saved booking',exact:true}).count(),0,'No saved credential can expose a saved-receipt refresh');
+   assert.ok(emptyCalls.every(path=>path==='/api/service-state'),'Merely opening the empty lookup must not read a customer booking or create an operation');
+   await context.close();
+  }
  }finally{await browser.close();await proof.close();}
 });

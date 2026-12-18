@@ -8,7 +8,7 @@ Reconciliation of ambiguous results is a separate saved-work consumer.
 from .razorpay import RazorpayFailure
 
 
-def create_once(store, adapter, context_id, booking_id):
+def create_once(store, adapter, context_id, booking_id, *, accounts=None):
     intent = store.order_intent(context_id,booking_id)
     if (not intent or intent.get('currency') != 'INR'
             or type(intent.get('amount_paise')) is not int or intent['amount_paise'] <= 0
@@ -20,10 +20,14 @@ def create_once(store, adapter, context_id, booking_id):
         return 'check_saved_status'
     try:
         order = adapter.create_order(booking_id,intent['amount_paise'],receipt_format=intent['provider_receipt_format'])
-    except RazorpayFailure:
+    except RazorpayFailure as failure:
         # All unsuccessful POST observations remain conservative. Authentication
         # failure is not independently persisted proof that an order is terminal.
         store.record_order_creation(context_id,booking_id,intent,None)
+        if failure.code == 'payment_credentials_rejected':
+            # Hook 1 (C8): her refused active key closes her booking; an outage never does.
+            from .payment_accounts import note_refused
+            note_refused(store, accounts, adapter)
         return 'check_saved_status'
     # If this save fails, propagate uncertainty. The committed creating state
     # remains recoverable; do not issue another external order request.

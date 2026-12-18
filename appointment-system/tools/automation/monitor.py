@@ -10,7 +10,7 @@ if any(part.is_symlink() for part in (_file,*_file.parents)):raise SystemExit('m
 ROOT=_file.resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from tools.install.package import verify
-from tools.automation.production import branch_name,configuration_branch,ProductionBranchError
+from tools.automation.production import FIELDS,branch_name,configuration_branch,ProductionBranchError
 CRON='8,23,38,53 * * * *'
 
 class MonitorError(ValueError):pass
@@ -35,17 +35,22 @@ def file(path,maximum):
     if len(raw)>maximum:raise MonitorError('monitor_file_invalid')
     return document(raw)
 
-def public(profile):
+def public(profile,source=None):
+    """monitor.json's neutral facts and the repository from BOOKING_REPOSITORY (RD-41: never committed)."""
+    source=os.environ if source is None else source
     path=Path(profile)
     if path.resolve()!=ROOT.parent/'appointment-settings/project.json':raise MonitorError('monitor_profile_path_invalid')
     facts=file(path,131072);config=file(path.with_name('monitor.json'),4096)
-    try:configuration_branch(config,{'version','installation_id','environment','repository','cron'})
+    repository=source.get('BOOKING_REPOSITORY')
+    # Chunk 04 D6: version 1 runs on `main`; version 2 names the website's publishing branch (`production_branch`).
+    try:configuration_branch(config,FIELDS['monitor.json'])
     except ProductionBranchError:raise MonitorError('monitor_profile_invalid') from None
     if (config['cron']!=CRON
         or type(facts) is not dict or config['installation_id']!=facts.get('installation_id')
         or config['environment']!=facts.get('environment') or config['environment']!='production'
-        or type(config['repository']) is not str or not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}',config['repository'])):
+        or type(repository) is not str or not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}',repository)):
         raise MonitorError('monitor_profile_invalid')
+    config=dict(config,repository=repository)
     try:
         if str(UUID(config['installation_id']))!=config['installation_id'] or not UUID(config['installation_id']).int:raise ValueError()
         origins=[facts['origin'],facts['worker']['origin']]
@@ -78,9 +83,9 @@ def read(url,headers=None,*,maximum=4096,opener=None):
 
 def run(source=None,*,opener=None):
     source=os.environ if source is None else source
-    if any((name.startswith('PG') or name.startswith('BOOKING_') and name not in ('BOOKING_PROFILE','BOOKING_MONITOR_KEY')) and value for name,value in source.items()):
+    if any((name.startswith('PG') or name.startswith('BOOKING_') and name not in ('BOOKING_PROFILE','BOOKING_MONITOR_KEY','BOOKING_REPOSITORY')) and value for name,value in source.items()):
         raise MonitorError('monitor_private_authority_rejected')
-    verify(ROOT);config,origins=public(source.get('BOOKING_PROFILE',''))
+    verify(ROOT);config,origins=public(source.get('BOOKING_PROFILE',''),source)
     branch=config.get('production_branch','main')
     if (source.get('GITHUB_REPOSITORY')!=config['repository'] or source.get('GITHUB_REF')!='refs/heads/'+branch
         or source.get('RUNNER_ENVIRONMENT')!='github-hosted' or source.get('RUNNER_OS')!='Linux'

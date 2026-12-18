@@ -46,7 +46,7 @@ class GoogleOAuthTests(unittest.TestCase):
 
     def setUp(self):
         self.now = datetime.now(timezone.utc)
-        self.settings = OAuthSettings(CLIENT, 'synthetic-client-secret', 'https://sarsa.example')
+        self.settings = OAuthSettings(CLIENT, 'synthetic-client-secret', 'https://booking-site.example')
         self.attempt = Attempt.new('client')
         self.claims = dict(iss='https://accounts.google.com', aud=CLIENT, sub='synthetic-subject',
                            email=OWNERS['client'], email_verified=True, nonce=self.attempt.nonce,
@@ -85,7 +85,7 @@ class GoogleOAuthTests(unittest.TestCase):
         self.assertEqual(query['include_granted_scopes'], ['false'])
         self.assertEqual(query['access_type'], ['offline'])
         self.assertEqual(query['prompt'], ['consent'])
-        self.assertEqual(query['redirect_uri'], ['https://sarsa.example/api/studio/google/callback'])
+        self.assertEqual(query['redirect_uri'], ['https://booking-site.example/api/studio/google/callback'])
         challenge = base64.urlsafe_b64encode(hashlib.sha256(self.attempt.verifier.encode()).digest()).rstrip(b'=').decode()
         self.assertEqual(query['code_challenge'], [challenge])
         self.assertNotIn(self.attempt.verifier, oauth.authorization_url(self.attempt))
@@ -99,7 +99,7 @@ class GoogleOAuthTests(unittest.TestCase):
         response['scope'] = 'openid email'
         self.assertEqual(self.provider(response).sign_in(self.attempt, 'code'), self.claims['sub'])
         body = parse_qs(self.calls[0].content.decode())
-        self.assertEqual(body['redirect_uri'], ['https://sarsa.example/api/studio/sign-in/callback'])
+        self.assertEqual(body['redirect_uri'], ['https://booking-site.example/api/studio/sign-in/callback'])
 
     def test_encrypted_attempt_cannot_switch_flow_state_role_or_client(self):
         key = Fernet.generate_key()
@@ -235,13 +235,13 @@ class GoogleOAuthTests(unittest.TestCase):
 
     def test_configuration_rejects_arbitrary_origins_and_unbounded_roles(self):
         config = dict(BOOKING_GOOGLE_CLIENT_ID=CLIENT, BOOKING_GOOGLE_CLIENT_SECRET='secret',
-                      BOOKING_PUBLIC_ORIGIN='https://sarsa.example')
+                      BOOKING_PUBLIC_ORIGIN='https://booking-site.example')
         self.assertEqual(OAuthSettings.from_environment(config).client_id, CLIENT)
         with self.assertRaises(GoogleFailure):
             OAuthSettings.from_environment(dict(GOOGLE_CLIENT_ID=CLIENT, GOOGLE_CLIENT_SECRET='other-client-secret'))
-        for origin in ('http://sarsa.example', 'https://sarsa.example/path',
-                       'https://user@sarsa.example', 'https://sarsa.example#fragment',
-                       'https://sarsa.example:444'):
+        for origin in ('http://booking-site.example', 'https://booking-site.example/path',
+                       'https://user@booking-site.example', 'https://booking-site.example#fragment',
+                       'https://booking-site.example:444'):
             with self.subTest(origin=origin), self.assertRaises(GoogleFailure):
                 OAuthSettings(CLIENT, 'secret', origin)
         with self.assertRaises(GoogleFailure):

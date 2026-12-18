@@ -15,6 +15,8 @@ def _branch(value):
     try:return branch_name(value)
     except ProductionBranchError:raise BackupError('automation_branch_invalid') from None
 
+# Chunk 04 D6 (RD-86): the website's publishing branch, which must be the repository's default branch (GitHub runs
+# schedules only there); `main` unless the website's backup file names another.
 def eligible(repository,expected,*,branch='main'):
     branch=_branch(branch)
     repository_name(expected)

@@ -22,10 +22,13 @@ from .backup_fixtures import SCOPE
 class BackupCommandBoundaries(unittest.TestCase):
     def setUp(self):
         self.base=automation_tests.AutomationBoundaries();self.base.setUp()
-        self.config={'version':1,'installation_id':SCOPE.installation_id,'environment':'test',
-            'owner_email':SCOPE.owner_email,'folder':'synthetic-folder','folder_name':'Synthetic backups',
-            'repository':self.base.repo['full_name'],'cron':'37 1 * * *',
+        # RD-41 (chunk 02, lane C): backup.json holds only neutral facts; public_settings adds the owner (the
+        # installation's own) and the repository (the variable BOOKING_REPOSITORY).
+        self.saved={'version':1,'installation_id':SCOPE.installation_id,'environment':'test',
+            'folder':'synthetic-folder','folder_name':'Synthetic backups','cron':'37 1 * * *',
             'retention':{'mode':'recent','recent_copies':3,'daily_days':0,'monthly_months':0}}
+        self.config=self.saved|{'owner_email':SCOPE.owner_email,'repository':self.base.repo['full_name']}
+        self.source={'BOOKING_REPOSITORY':self.base.repo['full_name']}
         self.facts={'installation_id':SCOPE.installation_id,'project_id':SCOPE.project,'environment':'test','owners':{'client_email':SCOPE.owner_email}}
 
     def test_bounded_file_refuses_links_directories_missing_and_large_inputs(self):
@@ -40,13 +43,18 @@ class BackupCommandBoundaries(unittest.TestCase):
             root=Path(temporary);package=root/'appointment-system';package.mkdir();settings=root/'appointment-settings';settings.mkdir()
             profile=settings/'project.json';profile.write_text('{}');saved=settings/'backup.json'
             with patch.object(backup,'ROOT',package),patch.object(backup,'load'),patch.object(backup,'installation',return_value=self.facts):
-                saved.write_bytes(canonical(self.config));self.assertEqual(backup.public_settings(profile),self.config)
-                for changed in ({'version':True},{'installation_id':'foreign'},{'owner_email':'foreign@example.test'},
+                saved.write_bytes(canonical(self.saved));self.assertEqual(backup.public_settings(profile,self.source),self.config)
+                # RD-41: a committed owner or repository is now refused (changed behaviour, chunk 02 lane C).
+                for changed in ({'version':True},{'installation_id':'foreign'},{'owner_email':SCOPE.owner_email},
+                                {'repository':self.base.repo['full_name']},
                                 {'environment':'production'},{'cron':'* * * * *'},{'folder_name':''},{'unexpected':1}):
-                    saved.write_bytes(canonical(self.config|changed))
-                    with self.subTest(changed=changed),self.assertRaises(BackupError):backup.public_settings(profile)
+                    saved.write_bytes(canonical(self.saved|changed))
+                    with self.subTest(changed=changed),self.assertRaises(BackupError):backup.public_settings(profile,self.source)
+                saved.write_bytes(canonical(self.saved))
+                for source in ({},{'BOOKING_REPOSITORY':'../foreign'}):
+                    with self.subTest(source=source),self.assertRaises(BackupError):backup.public_settings(profile,source)
                 for wrong in (root/'project.json',settings/'other.json'):
-                    with self.assertRaisesRegex(BackupError,'profile_path_invalid'):backup.public_settings(wrong)
+                    with self.assertRaisesRegex(BackupError,'profile_path_invalid'):backup.public_settings(wrong,self.source)
 
     def test_github_reads_are_bounded_and_identity_errors_do_not_echo_token_or_response(self):
         calls=[]

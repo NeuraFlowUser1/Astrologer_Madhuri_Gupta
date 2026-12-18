@@ -5,17 +5,19 @@ from datetime import datetime,timedelta
 from threading import Barrier
 
 from tools.checks.sql_target import literal
+from .fixtures import business
 from .test_sql_booking import BookingFixture
 
 
 class DurationBoundariesSQL(BookingFixture):
     def variable_policy(self):
         template=deepcopy(self.spec['services'][0])
+        # Chunk 03 (lane VR): format 3's services carry `names`, and the weekly windows are her hours (`set_hours`).
         self.spec['services']=[dict(template,id='duration-'+str(minutes),
-            name='Synthetic '+str(minutes),duration_minutes=minutes) for minutes in (45,60,90)]
+            names={'hi':'सिंथेटिक '+str(minutes),'en':'Synthetic '+str(minutes)},duration_minutes=minutes) for minutes in (45,60,90)]
         self.spec['slot_step_minutes']=15
-        self.spec['weekly_windows']=[{'weekday':day,'start':'10:00','end':'14:00'} for day in range(6)]
         self.set_policy(self.spec)
+        self.set_hours([{'weekday':day,'start':'10:00','end':'14:00'} for day in range(6)])
 
     def test_three_partly_overlapping_durations_have_one_owner_and_exact_end_remains_available(self):
         self.variable_policy()
@@ -43,8 +45,7 @@ class DurationBoundariesSQL(BookingFixture):
 
     def test_each_duration_cannot_overrun_the_closing_window_or_create_financial_work(self):
         self.variable_policy()
-        self.spec['weekly_windows']=[{'weekday':day,'start':'10:00','end':'11:00'} for day in range(6)]
-        self.set_policy(self.spec)
+        self.set_hours([{'weekday':day,'start':'10:00','end':'11:00'} for day in range(6)])
         start=datetime.fromisoformat(self.starts[0])+timedelta(minutes=30)
         for minutes in (45,60,90):
             with self.subTest(minutes=minutes):
@@ -71,19 +72,6 @@ class DurationBoundariesSQL(BookingFixture):
         for row in rows:
             self.assertEqual((row['appointment_minutes'],row['before_minutes'],row['after_minutes']),(30,15,15))
 
-    def test_notice_now_and_last_permitted_day_have_explicit_inclusive_edges(self):
-        self.spec['slot_step_minutes']=15
-        self.spec['horizon_days']=3
-        def starts(day,now):
-            rows=self.db.value('SELECT to_jsonb(ARRAY(SELECT starts_at::text FROM appointment_system.schedule_starts('
-                +literal(self.spec)+'::jsonb,30,'+literal(day)+'::date,'+literal(now)+'::timestamptz)));')
-            return [datetime.fromisoformat(value) for value in rows]
-        opening=datetime.fromisoformat('2026-10-05T10:00:00+05:30')
-        self.assertIn(opening,starts('2026-10-05','2026-10-05T09:30:00+05:30'))
-        self.assertNotIn(opening,starts('2026-10-05','2026-10-05T09:30:00.000001+05:30'))
-        self.spec['notice_minutes']=0
-        self.assertIn(opening,starts('2026-10-05','2026-10-05T10:00:00+05:30'))
-        self.assertNotIn(opening,starts('2026-10-05','2026-10-05T10:00:00.000001+05:30'))
-        self.assertTrue(starts('2026-10-08','2026-10-05T09:00:00+05:30'))
-        self.assertEqual(starts('2026-10-09','2026-10-05T09:00:00+05:30'),[])
-        self.assertEqual(starts('2026-10-03','2026-10-05T09:00:00+05:30'),[])
+    # Chunk 03 (073, plan section 8; lane V): the notice and horizon edges of version 1's `schedule_starts` left with it;
+    # format 3's edges are `test_sql_booking_v3`'s `test_notice_and_horizon_bound_the_days` (`E/removed-tests.md`).
+

@@ -1,5 +1,6 @@
 /** Framework primitives come from the project's React copy; no second React. */
-import {classify,normalizedPath} from '../hosting/surface-policy.mjs';
+// Version 1 websites with prebuilt page variants: their page addresses are booking pages (chunk 04 D1).
+import {classifyPrebuilt as classify,normalizedPath} from '../hosting/surface-policy.mjs';
 import {productState as defaultState,displayAllowed,admissionAllowed,retainView} from './product-state.mjs';
 
 export function createReactBindings(React,Router,{surfaces,state=defaultState,contactPath='/contact',lifecycleOwner='bindings'}={}){

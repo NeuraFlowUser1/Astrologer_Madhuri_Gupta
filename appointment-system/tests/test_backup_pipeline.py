@@ -57,6 +57,15 @@ class PipelineTests(unittest.TestCase):
         envelope=unique_json(self.store.objects[description['id']][1]);return sign(attestation(envelope,archive,description),'validator',self.validator_private,SCOPE)
     def retain(self,proof,policy=None):
         return pipeline.retain(SCOPE,self.store,'1','1','b'*40,proof,export_keys=self.export_keys,validation_keys=self.validation_keys,policy=policy or Policy('recent',15))
+    def test_a_repeated_export_refuses_a_changed_archive_an_orphan_manifest_and_another_commit(self):
+        self.export();archive=self.store.find('encrypted-backup','1','1')
+        with self.assertRaisesRegex(BackupError,'backup_source_identity_mismatch'):
+            pipeline.export(SCOPE,self.store,'1','1','c'*40,export_key_id='export',export_private=self.export_private,export_keys=self.export_keys,dump=None)
+        self.store.objects[archive['id']]=(archive,b'synthetic-Ciphertext')
+        with self.assertRaisesRegex(BackupError,'backup_archive_mismatch'):self.export()
+        del self.store.objects[archive['id']]
+        with self.assertRaisesRegex(BackupError,'backup_export_orphan_manifest'):self.export()
+
     def test_export_readback_is_stored_but_never_its_own_restore_proof(self):
         result=self.export();self.assertEqual(result,{'stored':True,'verified':False,'retention_completed':False})
         self.assertEqual(self.store.uploads,['encrypted-backup','backup-manifest'])

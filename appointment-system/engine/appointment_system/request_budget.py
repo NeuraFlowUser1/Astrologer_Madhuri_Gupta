@@ -121,9 +121,9 @@ class BudgetCursor(psycopg.Cursor):
 
 def operation_kind(path):
     for prefix,kind in (('/api/company','control'),('/company','control'),('/api/webhooks','provider_event'),
-            ('/api/internal','recovery'),('/api/auth','verification'),('/api/contact','enquiry'),
+            ('/api/internal','recovery'),('/api/auth','verification'),('/api/contact','enquiry'),('/api/interest','enquiry'),
             ('/api/studio','staff'),('/api/admin','staff'),('/api/checkout','checkout'),
-            ('/api/booking','booking'),('/api/availability','availability')):
+            ('/api/booking','booking'),('/api/availability','availability'),('/api/phone-code','verification')):
         if path.startswith(prefix):
             return kind
     return 'site'

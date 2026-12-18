@@ -15,7 +15,8 @@ from .models import BookingInput
 from .security import request_fingerprint
 from .access import AccessDenied
 from .receipt_view import timestamp
-from typing import Literal
+from .settings import CONTROL_CHARACTER
+from typing import Annotated,Literal
 
 
 class EnquiryInput(BaseModel):
@@ -57,6 +58,91 @@ class EnquiryInput(BaseModel):
     def prashna_details(self):
         if self.kind=='prashna' and (not self.phone or len(self.location)<2):
             raise ValueError('A mobile number and location are required for this question.')
+        return self
+
+
+# Format-3 course interests (chunk 03 Part B, D11-D22). The database (045,
+# entry_start_interest_v3) applies the same rules and checks the same fixed
+# construction of the legacy keys, so a request this model accepts is never
+# refused by the database for its form alone.
+# Ids follow the settings document's own id rule (settings.IDENTIFIER; 041
+# settings_id), so every course and teacher the public read lists can be named.
+IDENTIFIER=r'^[a-z0-9][a-z0-9-]{0,79}$'
+UNDECIDED='not decided yet'
+
+
+def without_controls(value,allowed=''):
+    """The engine's one control-character rule (settings.CONTROL_CHARACTER; 041
+    no_control_characters): C0 U+0000-U+001F, DEL U+007F and C1 U+0080-U+009F.
+    Format characters stay allowed, as in the settings document: Hindi text needs
+    the joiners U+200C/U+200D, and line or paragraph separators and direction
+    marks are not control characters to the engine either."""
+    return not any(CONTROL_CHARACTER.match(c) and c not in allowed for c in value)
+
+
+def interest_subject(teacher_id,offer_id):
+    """D21: "Course interest: <course or not decided yet> · <teacher>"."""
+    return 'Course interest: '+(UNDECIDED if offer_id is None else offer_id)+' \u00b7 '+teacher_id
+
+
+def interest_message(note,topics):
+    """D21: the note; with topics, a line break only after a non-empty note, then the topics."""
+    if not topics:return note
+    return note+('\n' if note else '')+'Topics: '+', '.join(topics)
+
+
+class InterestInput(BaseModel):
+    model_config=ConfigDict(extra='forbid',str_strip_whitespace=True)
+    request_id:UUID
+    teacher_id:str=Field(pattern=IDENTIFIER)
+    offer_id:str|None=Field(default=None,pattern=IDENTIFIER)
+    name:str=Field(min_length=2,max_length=100)
+    phone:str=Field(max_length=32)
+    email:EmailStr|None=Field(default=None,max_length=254)
+    topics:list[Annotated[str,Field(min_length=1,max_length=40)]]=Field(default_factory=list,max_length=6)
+    note:str=Field(default='',max_length=1000)
+    consent:Literal[True]
+
+    @field_validator('consent',mode='before')
+    @classmethod
+    def explicit_consent(cls,value):
+        # The permission tick is the JSON value true, never a number or text.
+        if value is not True:raise ValueError('Please confirm the permission statement.')
+        return value
+
+    @field_validator('email',mode='before')
+    @classmethod
+    def absent_email(cls,value):
+        return None if isinstance(value,str) and not value.strip() else value
+
+    @field_validator('phone')
+    @classmethod
+    def required_mobile(cls,value):
+        if not value:raise ValueError('Please enter your mobile number.')
+        return BookingInput.international_mobile(value)
+
+    @field_validator('name')
+    @classmethod
+    def plain_name(cls,value):
+        if not without_controls(value):raise ValueError('Unsupported characters.')
+        return value
+
+    @field_validator('topics')
+    @classmethod
+    def plain_topics(cls,value):
+        if not all(without_controls(topic) for topic in value):raise ValueError('Unsupported characters.')
+        return value
+
+    @field_validator('note')
+    @classmethod
+    def plain_note(cls,value):
+        if not without_controls(value,'\n'):raise ValueError('Unsupported characters.')
+        return value
+
+    @model_validator(mode='after')
+    def topics_need_a_course(self):
+        # Topics belong to a course; "not decided yet" carries none (D15).
+        if self.offer_id is None and self.topics:raise ValueError('Choose a course before choosing topics.')
         return self
 
 
@@ -141,7 +227,7 @@ class ContactSecrets:
 
     def digest(self,purpose,*values,key_id=None,format='v1'):
         from .serialization import canonical
-        if purpose not in ('code','email-quota','message'):raise ValueError('Invalid contact purpose.')
+        if purpose not in ('code','email-quota','phone-quota','message'):raise ValueError('Invalid contact purpose.')
         if format=='v1':
             return self.digest_key.digest('enquiry:'+purpose,canonical([str(v) for v in values]),key_id=key_id)
         selected=next((value for value in self.legacy_digests if value[0]==format),None)
@@ -187,6 +273,29 @@ def enquiry_payload(body):
     if not ({'source','service_interest'} & body.model_fields_set):
         value.pop('source');value.pop('service_interest')
     return value,request_fingerprint(value)
+
+
+def interest_payload(body):
+    """The exact stored payload of a format-3 interest (045, B1c step 4): 14 keys."""
+    value={'format':3,'teacher_id':body.teacher_id,'offer_id':body.offer_id,'name':body.name,
+           'phone':body.phone,'email':'' if body.email is None else str(body.email),
+           'topics':list(body.topics),'note':body.note,'consent':True,
+           'subject':interest_subject(body.teacher_id,body.offer_id),
+           'message':interest_message(body.note,body.topics),
+           'source':'course','kind':'interest','service_interest':body.offer_id}
+    return value,request_fingerprint(value)
+
+
+def public_interest(result):
+    """Only the code, the reference and the state; the view's code fields mean nothing here."""
+    if not isinstance(result,dict):raise ValueError('Invalid interest result.')
+    if result.get('code')=='ok':
+        try:
+            UUID(str(result['request_id']))
+            if result['state']!='received':raise ValueError()
+        except (ValueError,TypeError,KeyError):
+            raise ValueError('Invalid interest result.') from None
+    return {key:value for key,value in result.items() if key in ('code','request_id','state')}
 
 
 def public_enquiry(result):

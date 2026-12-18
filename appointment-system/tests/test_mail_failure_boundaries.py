@@ -26,9 +26,12 @@ class MailFailureBoundaries(TestCase):
         for kind,role,fields,required in [
             ('payment_review','client',{},'not an appointment confirmation'),
             ('booking_cancelled','customer',{},'does not confirm a refund'),
-            ('booking_ack','customer',{'change_kind':'rescheduled'},'does not request another payment'),
-            ('booking_ack','client',{'change_kind':'rescheduled'},'has been rescheduled'),
-            ('booking_ack','customer',{'change_kind':'contact_corrected'},'time and fee have not changed'),
+            # Changed behaviour (RD-49, chunk 02 plan section 28): a move and a correction are told as their outcome.
+            ('booking_ack','customer',{'change_kind':'rescheduled'},'Your appointment is now on Tue 6 Oct, 4:00 pm.'),
+            ('booking_ack','customer',{'change_kind':'rescheduled'},'No further payment is needed.'),
+            ('booking_ack','client',{'change_kind':'rescheduled'},'This appointment is now on Tue 6 Oct, 4:00 pm.'),
+            ('booking_ack','customer',{'change_kind':'contact_corrected'},'Your appointment time and fee are the same.'),
+            ('booking_ack','client',{'change_kind':'contact_corrected'},"This appointment's contact details are now up to date."),
             ('booking_ack','client',{'meeting':'internal'},'Arrange this meeting directly'),
             ('booking_ack','client',{},'Open the private studio'),
             ('booking_details','customer',{'meet_url':'https://meet.google.com/abc-defg-hij'},'https://meet.google.com/abc-defg-hij')]:
@@ -36,6 +39,9 @@ class MailFailureBoundaries(TestCase):
                 rendered=render_message(self.job(kind,role,**fields))
                 self.assertIn(required,rendered['text'])
                 self.assertNotIn('Never publish me',json.dumps(rendered))
+                if 'change_kind' in fields:
+                    for word in ('has updated','moved','rescheduled','changed','team'):
+                        self.assertNotIn(word,rendered['subject']+rendered['text'])
         self.assertIn('&lt;b&gt;',render_message(self.job(service='<b>Saved service</b>'))['html'])
 
     def test_incomplete_or_wrong_destination_notice_is_never_rendered_as_a_confirmation(self):

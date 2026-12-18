@@ -13,7 +13,8 @@ import tempfile
 import unittest
 
 from tools.install.package import build,identical,install,inventory
-from .fixtures import business,installation
+from .fixtures import installation
+from .format_3_twin import business_3
 
 
 CHILD = r'''
@@ -79,7 +80,7 @@ class ContainedNative(unittest.TestCase):
                 destination=source/name
                 destination.parent.mkdir(parents=True,exist_ok=True)
                 shutil.copyfile(master/name,destination)
-            release=build(source)
+            release=build(source,release='2.0.0-rc.1',test_copy=True)
             project=root/'initial-client'
             project.mkdir()
             subprocess.run(['git','init','-q',str(project)],check=True)
@@ -87,7 +88,8 @@ class ContainedNative(unittest.TestCase):
             settings.mkdir()
             facts=installation()
             (settings/'project.json').write_text(json.dumps(facts))
-            (settings/'business-settings.json').write_text(json.dumps(business()))
+            # Chunk 03 (plan section 8.1, J10; row VP-2): the engine reads a format 3 document only, so the copy gets one.
+            (settings/'business-settings.json').write_text(json.dumps(business_3()))
             install(source,project,expected_root=project,installation_id=facts['installation_id'],project_id=facts['project_id'])
             moved=root/'new-owner'/'client'
             moved.parent.mkdir()
@@ -97,8 +99,9 @@ class ContainedNative(unittest.TestCase):
             environment={name:value for name,value in os.environ.items()
                          if name not in ('PYTHONPATH','PYTHONHOME') and not name.startswith(('PG','VERCEL','BOOKING_'))}
             environment.update(PYTHONDONTWRITEBYTECODE='1',BOOKING_SQL_TEST_TARGET=os.environ['BOOKING_SQL_TEST_TARGET'])
-            # Deny the real factory too, not just the temporary removed source.
-            factory=next((parent for parent in master.parents if parent.name=='neuraflow-website-factory'),master)
+            # Deny the real release folders too (this one and its neighbours), not just the temporary removed source;
+            # found from this file's own place, never by a folder's name (rule 9.7).
+            factory=master.parent
             from tools.checks.sql_target import delegated_proof
             with delegated_proof(environment['BOOKING_SQL_TEST_TARGET']):
                 reply=subprocess.run([sys.executable,'-c',CHILD,str(moved),str(source),str(factory),

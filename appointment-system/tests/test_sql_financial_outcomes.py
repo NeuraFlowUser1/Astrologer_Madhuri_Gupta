@@ -7,6 +7,11 @@ from tools.checks.sql_target import literal
 
 
 class PaymentOutcomes(StaffFixture):
+    def account_identity(self):
+        # Chunk 03 (lane VR): the account that took the payment is hers on format 3, in `test` mode (049 A5); version 1's
+        # was the installation's one `live` account.
+        return [self.account[key] for key in ('merchant_id', 'mode', 'credential_version')]
+
     def resource(self, saved, *, status, updated, parent_refunded, provenance='provider_fetch'):
         self.db.scalar("SELECT appointment_system.provision_login('abs_worker','worker');")
         fact = dict(version=1, kind='refund', id='rfnd_synthetic', payment_id='pay_synthetic',
@@ -16,13 +21,13 @@ class PaymentOutcomes(StaffFixture):
                       status='refunded' if parent_refunded == 210000 else 'captured', amount=210000,
                       currency='INR', amount_refunded=parent_refunded, captured=True)
         evidence = hashlib.sha256(json.dumps([fact, parent, provenance], sort_keys=True).encode()).hexdigest()
-        values = [saved['booking'], 'SyntheticMerchant', 'live', 'fixture', fact, provenance, evidence, parent]
+        values = [saved['booking'], *self.account_identity(), fact, provenance, evidence, parent]
         return self.db.value('SELECT appointment_system.observe_financial_resource(' + ','.join(map(literal, values)) + ');',
                              role='abs_worker')
 
     def observe(self, saved, *, payment='pay_synthetic', order='order_synthetic',
                 status='captured', amount=210000, refunded=0, captured=True):
-        values = [saved['context'], saved['booking'], 'SyntheticMerchant', 'live', 'fixture',
+        values = [saved['context'], saved['booking'], *self.account_identity(),
                   payment, order, hashlib.sha256(json.dumps([payment, order, status, amount, refunded, captured]).encode()).hexdigest(),
                   status, amount, 'INR', refunded, captured]
         return self.db.scalar('SELECT appointment_system.observe_payment(' + ','.join(map(literal, values)) + ');',

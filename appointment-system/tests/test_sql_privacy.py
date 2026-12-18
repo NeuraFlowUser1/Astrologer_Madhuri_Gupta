@@ -49,7 +49,8 @@ class PrivacySQL(restore_fixture.RestoreSQL):
         for role in ('appointment_system_web','abs_staff','abs_worker','abs_company'):
             with self.assertRaises(AssertionError):self.db.sql("SELECT appointment_system.control_privacy_candidates('routine-incidents-v1');",role=role)
             with psycopg.connect(host=self.db.native_socket(),dbname='postgres',user=role,autocommit=True) as connection:
-                with self.assertRaises(ControlError):PrivacyDatabase(connection)
+                # Since 064 the studio's old staff login cannot even run the caller check (security review L3).
+                with self.assertRaises(psycopg.Error if role=='abs_staff' else ControlError):PrivacyDatabase(connection)
         with self.assertRaises(AssertionError):self.db.sql('DELETE FROM appointment_system.operational_incidents;',role='abs_maintenance')
     def test_durable_signed_intent_required_then_exact_old_incident_erased_and_retry_is_safe(self):
         target=self.old_incident();operation=str(uuid4())

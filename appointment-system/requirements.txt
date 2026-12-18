@@ -8,5 +8,5 @@ httpx==0.28.1
 certifi==2026.7.22
 google-auth==2.58.1
 cryptography==50.0.2
+PyJWT==2.15.1
 svix==2.4.0
-argon2-cffi==25.1.0

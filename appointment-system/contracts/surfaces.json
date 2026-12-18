@@ -1,6 +1,9 @@
 {
-  "version": 1,
-  "booking_prefixes": ["/booking", "/book", "/checkout", "/receipt", "/reschedule", "/manage-booking", "/booking-help", "/booking-recovery", "/studio", "/admin", "/dashboard", "/api/booking-policy", "/api/availability", "/api/checkout-context", "/api/checkout", "/api/booking", "/api/booking-verification", "/api/studio", "/api/admin", "/api/auth", "/assets/appointment-system"],
-  "protected_prefixes": ["/company", "/api/company", "/api/internal", "/api/webhooks", "/enquiries-studio", "/api/enquiry-studio"],
-  "protected_exact": ["/api/studio/sign-in/callback"]
+  "version": 2,
+  "booking_api_prefixes": ["/api/booking-policy", "/api/availability", "/api/checkout-context", "/api/checkout", "/api/booking", "/api/booking-verification", "/api/phone-code", "/api/admin", "/api/auth", "/assets/appointment-system"],
+  "page_prefixes": ["/booking", "/book", "/checkout", "/receipt", "/reschedule", "/manage-booking", "/booking-help", "/booking-recovery"],
+  "protected_prefixes": ["/api/plug", "/company", "/api/company", "/api/internal", "/api/webhooks"],
+  "protected_exact": [],
+  "retired_prefixes": ["/studio", "/enquiries-studio", "/company", "/api/company", "/api/provider", "/api/studio", "/api/enquiry-studio"],
+  "retired_kept": ["/company/google-repair", "/api/company/google-repair.js", "/api/company/resources/owner-start", "/api/company/resources/connect-start", "/api/company/resources/callback"]
 }

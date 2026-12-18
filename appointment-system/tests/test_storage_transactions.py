@@ -63,6 +63,12 @@ class StorageTransactions(unittest.TestCase):
             with patch('appointment_system.storage.psycopg.connect',return_value=driver),self.assertRaises(ControlError) as error:self.store()._call('SELECT synthetic_permission')
             self.assertEqual(error.exception.code,message);self.assertEqual(error.exception.status,status)
 
+    def test_a_settings_version_the_route_cannot_serve_closes_it_without_detail(self):
+        error_type=type('SyntheticVersionError',(psycopg.Error,),{'sqlstate':'P0422'})
+        driver=Driver(failure=error_type('settings version not supported here'))
+        with patch('appointment_system.storage.psycopg.connect',return_value=driver),self.assertRaises(StorageUnavailable) as error:self.store()._call('SELECT synthetic_permission')
+        self.assertEqual(str(error.exception),'Booking storage is temporarily unavailable.')
+
     def test_time_budget_stops_before_connection_or_rolls_back_before_commit(self):
         with patch('appointment_system.request_budget.remaining',side_effect=BudgetExpired()),patch('appointment_system.storage.psycopg.connect') as connect,self.assertRaises(BudgetExpired):self.store()._call('SELECT synthetic_permission')
         connect.assert_not_called()

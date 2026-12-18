@@ -2,7 +2,7 @@ import {admissionAllowed} from '../product-state.mjs';
 import {pdfFacts,prepareVerifiedPDF} from './receipt-pdf.mjs';
 
 /** PDF-only owner. Lookup cannot acquire email, payment or receipt credentials. */
-export function createBookingDetailsPDF({controller,product,brand,loadPDF,urls=globalThis.URL}){
+export function createBookingDetailsPDF({controller,product,brand,loadPDF,contacts=[],urls=globalThis.URL}){
  let alive=false,sequence=0,abort=null,url=null,expiry=null,prepared=null,cleanup=null;
  let state=Object.freeze({busy:false,pdfURL:null,filename:null,error:'',message:''});
  const listeners=new Set(),emit=change=>{state=Object.freeze({...state,...change});for(const listener of listeners)listener();};
@@ -11,7 +11,8 @@ export function createBookingDetailsPDF({controller,product,brand,loadPDF,urls=g
  const mark=()=>({sequence,id:controller.getSnapshot().receipt?.request_id,epoch:product.getSnapshot().activation_epoch});
  const same=m=>alive && m.sequence===sequence && m.id===controller.getSnapshot().receipt?.request_id
   && m.epoch===product.getSnapshot().activation_epoch;
- function revoke(){if(url)urls.revokeObjectURL(url);url=null;clearTimeout(expiry);expiry=null;emit({pdfURL:null,filename:null});}
+ // The ready line names the links, so it goes with them (expiry, a change, leaving); the same button makes the PDF again.
+ function revoke(){if(url)urls.revokeObjectURL(url);url=null;clearTimeout(expiry);expiry=null;emit({pdfURL:null,filename:null,message:''});}
  function observe(){
   if(!allowed() || prepared && prepared.facts!==pdfFacts(controller.getSnapshot().receipt||{})){
    sequence++;abort?.abort();abort=null;prepared=null;revoke();emit({busy:false});
@@ -22,7 +23,7 @@ export function createBookingDetailsPDF({controller,product,brand,loadPDF,urls=g
   const m=mark(),write=abort=new AbortController();emit({busy:true,error:'',message:''});
   try{
    const {file,facts}=await prepareVerifiedPDF({read:()=>controller.refresh({signal:write.signal}),
-    current:()=>controller.getSnapshot().receipt,valid:()=>same(m)&&allowed(),prepared,brand,loadPDF});
+    current:()=>controller.getSnapshot().receipt,valid:()=>same(m)&&allowed(),prepared,brand,loadPDF,contacts});
    if(!same(m)||!allowed())return;
    revoke();prepared={...file,facts};url=urls.createObjectURL(new Blob([file.bytes],{type:'application/pdf'}));
    emit({pdfURL:url,filename:file.filename,message:'Your PDF is ready. Use Download PDF or Open PDF.'});

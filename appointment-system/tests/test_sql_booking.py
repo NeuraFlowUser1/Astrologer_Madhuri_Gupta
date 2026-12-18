@@ -6,21 +6,47 @@ from threading import Barrier
 from uuid import uuid4
 import os
 import unittest
-from .fixtures import installation,business
+from unittest import mock
+from appointment_system import email_messages
+from .fixtures import installation
+from .format_3_twin import PROVIDER,SERVICE,business_3,english,hours_3,pack_3
+from .plug_fixtures import install,standard
+from .sql_settings_v3 import SettingsV3Fixture,booking_profile
 from appointment_system.serialization import fingerprint
-from appointment_system.settings import BusinessSettings
 from tools.checks.sql_target import SQLTarget,literal
 
 
 @unittest.skipUnless(os.environ.get("BOOKING_SQL_TEST_TARGET"),"Owned isolated SQL target required.")
 class BookingFixture(unittest.TestCase):
+    """Bookings through the real checkout on the format 3 twin of `fixtures.business()`.
+
+    Chunk 03 (lane VR): versions 1 and 2 leave the engine (plan §8), with the version 1 checkout this fixture used
+    (`quote_version`, the installation's one payment account `configure_payment_account`, `schedule_starts`, all
+    dropped at 073). The methods, their arguments and their answers are kept; what format 3 shapes differently:
+    - the saved document is `format_3_twin.business_3()` (the same service, price, steps, notice and horizon) and the
+      weekly windows are her own hours (`asha`'s profile), with her own payment account and her Google calendar
+      connected, as `sql_settings_v3.BookingV3Fixture` arranges them;
+    - the account is hers, in `test` mode: a test installation accepts test mode only (049 A5); version 1's one
+      installation account was `live`;
+    - `self.starts` are the free starts the web login is offered (`available_times`); with nothing booked they are
+      `schedule_starts`' times;
+    - a request carries `promise`, `normalization_version` 3, `booking_for` and `language` instead of `quote_version`;
+      `self.version` stays the saved document's digest.
+
+    Session 07 (plan chunk 07 §6.3; the team's rule 8.5, no duplicate path kept): the version 1/2 branch this fixture
+    kept for an older `spec` (`older()`, its saved document without provider rows, the installation's one `live`
+    account) is gone; nothing booked through it since 073. A version 1 or 2 document as the move leaves it is
+    `test_sql_format3_convert.ConvertedSite`'s own (the captured 1.x rows of `tests/old_rows.py`), and on databases the
+    1.x releases made themselves it is the move proofs' (`test_move_from_1x`, `test_plug_upgrade_proofs`).
+    """
     @classmethod
     def setUpClass(cls):
         cls.db=SQLTarget(os.environ["BOOKING_SQL_TEST_TARGET"])
         cls.db.check_owned()
         declared=installation();declared["database_targets"]["web"]["role"]="appointment_system_web"
-        cls.db.value("SELECT appointment_system.configure_installation("+literal(declared)+"::jsonb,"+
-                     literal(BusinessSettings.parse(business()).document)+"::jsonb,true);")
+        # Whatever an earlier module left; the standard installation is put back after (plug_fixtures).
+        install(cls.db,declared,business_3())
+        cls.addClassCleanup(standard,cls.db)
         cls.db.scalar("SELECT appointment_system.provision_login('appointment_system_web','web');")
         cls.db.scalar("SELECT appointment_system.configure_worker_release('"+'a'*64+"');")
 
@@ -29,22 +55,70 @@ class BookingFixture(unittest.TestCase):
         self.db.sql("TRUNCATE appointment_system.checkout_contexts CASCADE;"
                     "UPDATE appointment_system.control_product_state SET enabled=true,requested_enabled=true;"
                     "TRUNCATE appointment_system.provider_inbox;")
-        self.spec=BusinessSettings.parse(business()).document
+        # Her rows, accounts, closures and calendars from an earlier test or module go first (sql_settings_v3).
+        SettingsV3Fixture.forget_format_3(self);SettingsV3Fixture.forget_meet_calendars(self)
+        # They go after each test too, so a later module (or a subclass whose own setUpClass runs instead of this one's)
+        # meets none of them, as before; the web login is provisioned here for the same reason.
+        self.addCleanup(SettingsV3Fixture.forget_meet_calendars,self);self.addCleanup(SettingsV3Fixture.forget_format_3,self)
+        self.db.scalar("SELECT appointment_system.provision_login('appointment_system_web','web');")
+        self.accounts={}
+        self.spec=business_3()
         self.set_policy(self.spec)
-        self.account={"merchant_id":"SyntheticMerchant","mode":"live","credential_version":"fixture"}
-        self.db.scalar("SELECT appointment_system.configure_payment_account('SyntheticMerchant','live','fixture');")
-        self.starts=self.db.value("SELECT to_jsonb(ARRAY(SELECT s.starts_at::text FROM generate_series(1,9) n"
-                     " CROSS JOIN LATERAL appointment_system.schedule_starts(appointment_system.current_business(),30,"
-                     "(clock_timestamp() AT TIME ZONE 'Asia/Kolkata')::date+n,clock_timestamp()) s"
-                     " ORDER BY s.starts_at LIMIT 8));")
+        SettingsV3Fixture.connect_account(self,PROVIDER)
+        SettingsV3Fixture.calendar(self,PROVIDER)
+        self.account=self.accounts[PROVIDER]
+        self.starts=self.offered_starts()
         self.assertGreaterEqual(len(self.starts),3)
-        self.starts=[datetime.fromisoformat(value).isoformat() for value in self.starts]
 
     def set_policy(self,spec):
+        """The saved document becomes `spec` (format 3); her row keeps `business()`'s weekly windows as her hours."""
         self.version=fingerprint(spec)
-        self.db.sql("INSERT INTO appointment_system.booking_policies(version,specification) VALUES ("+
-                    literal(self.version)+","+literal(spec)+"::jsonb) ON CONFLICT DO NOTHING;"
-                    "UPDATE appointment_system.intake_settings SET policy_version="+literal(self.version)+" WHERE singleton;")
+        SettingsV3Fixture.use(self,spec)
+        SettingsV3Fixture.fill(self,PROVIDER,booking_profile()|{"hours":hours_3()})
+        self.db.scalar("SELECT appointment_system.refresh_public_read();")
+
+    def name_calendar(self):
+        """Her calendar named in the installation (`resource_calendars` and `resource_notifications`, as the move names a
+        provider's), so that a format 3 calendar job can finish (065: the calendar's owner must be declared); the
+        installation is put back after the test. Opt-in: a module that saves documents without her keeps the plain one."""
+        initial=self.db.value("SELECT specification FROM appointment_system.installation WHERE singleton;")
+        self.addCleanup(lambda:self.db.sql("UPDATE appointment_system.installation SET specification="+literal(initial)+"::jsonb WHERE singleton;"))
+        address={PROVIDER:PROVIDER+"@example.test"}
+        self.db.sql("UPDATE appointment_system.installation SET specification="+
+                    literal(initial|{"resource_notifications":address,"resource_calendars":address})+"::jsonb WHERE singleton;")
+        # The worker's own reading of the installation names her too (the email renderer checks her copy's address).
+        named=email_messages.installation()|{"resource_notifications":address,"resource_calendars":address}
+        patcher=mock.patch.object(email_messages,"installation",return_value=named);patcher.start();self.addCleanup(patcher.stop)
+
+    def with_pack(self):
+        """The English twin saved with the move's message pack (`format_3_twin.english`, `pack_3`): format 3 renders every
+        email from the pack (`email_delivery`), so the modules that send one use it. The pack goes after the test (a pack
+        has no removal; a later test's document need not fit it)."""
+        self.spec=english(self.spec);self.set_policy(self.spec)
+        self.addCleanup(self.db.sql,"TRUNCATE appointment_system.message_packs CASCADE;")
+        self.db.scalar("SELECT appointment_system.configure_message_pack("+literal(pack_3(self.spec))+"::jsonb,'Synthetic pack');")
+
+    def local_day(self,days):
+        return self.db.scalar("SELECT ((clock_timestamp() AT TIME ZONE 'Asia/Kolkata')::date+"+str(days)+")::text;")
+
+    def offered_starts(self,count=8):
+        """The first `count` free starts of the next nine local days, as the web login is offered them."""
+        starts=[]
+        for days in range(1,10):
+            answer=self.db.value("SELECT appointment_system.available_times("+literal(SERVICE)+","+literal(self.local_day(days))+
+                                 "::date,1);",role="appointment_system_web")
+            starts+=[slot["starts_at"] for slot in answer.get("slots",[])]
+        return [datetime.fromisoformat(value).isoformat() for value in sorted(starts,key=datetime.fromisoformat)[:count]]
+
+    def promise(self,service=SERVICE):
+        return self.db.scalar("SELECT appointment_system.settings_digest(appointment_system.booking_promise("+
+                              literal(PROVIDER)+","+literal(service)+"));") or None
+
+    def set_hours(self,windows):
+        """Her weekly hours become version 1's `weekly_windows` (a list of weekday, start and end), in format 3's form."""
+        hours=[{"weekday":w["weekday"],"start":w["start"],"end":w["end"],"start_grace_minutes":0,"extra_starts":[]} for w in windows]
+        SettingsV3Fixture.fill(self,PROVIDER,booking_profile()|{"hours":hours})
+        self.db.scalar("SELECT appointment_system.refresh_public_read();")
 
     def draft(self,*,start=None,context=None,**changes):
         request=str(uuid4());context=context or str(uuid4())
@@ -52,9 +126,9 @@ class BookingFixture(unittest.TestCase):
             self.db.sql("SELECT appointment_system.api_create_context("+literal(context)+",'"+uuid4().hex*2+"');",
                         role="appointment_system_web")
         payload={"request_id":request,"full_name":"Synthetic Customer","email":"customer@example.test",
-                 "phone":"+919876543210","service_id":"consultation","quote_version":self.version,
+                 "phone":"+919876543210","service_id":SERVICE,"promise":self.promise(changes.get("service_id",SERVICE)),
                  "starts_at":start or self.starts[0],"questions":1,"birth_date":None,
-                 "birth_time":"","birth_place":"","notes":""}
+                 "birth_time":"","birth_place":"","notes":"","normalization_version":3,"booking_for":"self","language":self.spec["languages"][0]}
         payload.update(changes)
         return {"context":context,"request":request,"receipt":uuid4().hex*2,"payload":payload,"hash":fingerprint(payload)}
 
@@ -62,17 +136,21 @@ class BookingFixture(unittest.TestCase):
         return self.db.scalar("SELECT appointment_system.admit_checkout("+",".join(literal(draft[k])
                               for k in ("context","request","receipt","hash"))+");",role="appointment_system_web")
 
+    def ready(self):
+        """The host's ready list (050's `p_expected`): her connected account."""
+        return [{"provider_id":PROVIDER}|self.account]
+
     def reserve(self,draft,*,account=True):
         if self.admit(draft) not in ("pending","committed"):
             return {"code":"admission_rejected"}
         parameters=",".join(literal(draft[k]) for k in ("context","request","receipt","hash"))
         return self.db.value("SELECT appointment_system.reserve_configured_checkout("+parameters+","+
-                             literal(draft["payload"])+"::jsonb,"+(literal(self.account)+"::jsonb" if account else "NULL")+");",
+                             literal(draft["payload"])+"::jsonb,"+(literal(self.ready())+"::jsonb" if account else "NULL")+");",
                              role="appointment_system_web")
 
     def booking(self,**changes):
         draft=self.draft(**changes);result=self.reserve(draft)
-        self.assertEqual(result["code"],"reserved")
+        self.assertEqual(result["code"],"reserved",result)
         draft["booking"]=result["booking_id"]
         return draft
 
@@ -83,14 +161,18 @@ class BookingFixture(unittest.TestCase):
     def record_order(self,draft,order="order_synthetic"):
         encoded="NULL" if order is None else literal(order)
         return self.db.scalar("SELECT appointment_system.record_order_creation("+literal(draft["context"])+","+
-                              literal(draft["booking"])+",'SyntheticMerchant','live','fixture',"+encoded+");",
+                              literal(draft["booking"])+","+self.paid_by()+","+encoded+");",
                               role="appointment_system_web")
 
     def capture(self,draft,*,payment="pay_synthetic",amount=210000,evidence="a"*64):
         return self.db.scalar("SELECT appointment_system.observe_payment("+literal(draft["context"])+","+
-                              literal(draft["booking"])+",'SyntheticMerchant','live','fixture',"+
+                              literal(draft["booking"])+","+self.paid_by()+","+
                               literal(payment)+",'order_synthetic',"+literal(evidence)+",'captured',"+
                               str(amount)+",'INR',0,true);",role="appointment_system_web")
+
+    def paid_by(self):
+        """Her account's merchant, mode and credential version, as the order and the payment name them."""
+        return ",".join(literal(self.account[key]) for key in ("merchant_id","mode","credential_version"))
 
 class BookingSQL(BookingFixture):
     def test_matching_retry_returns_same_booking_and_changed_body_is_refused(self):
@@ -148,16 +230,21 @@ class BookingSQL(BookingFixture):
 
     def test_missing_payment_setup_and_stale_quote_do_not_create_a_hold(self):
         self.assertEqual(self.reserve(self.draft(),account=False)["code"],"payment_not_configured")
-        self.assertEqual(self.reserve(self.draft(quote_version="f"*64))["code"],"quote_changed")
+        # Chunk 03 (lane VR): format 3's stale price is a stale promise, answered `promise_changed` (version 1's was a
+        # stale `quote_version`, answered `quote_changed`).
+        self.assertEqual(self.reserve(self.draft(promise="f"*64))["code"],"promise_changed")
         self.assertEqual(self.db.scalar("SELECT count(*) FROM appointment_system.bookings;"),"0")
 
     def test_quantity_and_optional_phone_are_decided_from_the_same_policy(self):
-        self.spec=BusinessSettings.parse(business(per_question=True)).document
+        # Chunk 03 (lane VR): the format 3 twin's per-question service (was version 1's `business(per_question=True)`).
+        self.spec=business_3(per_question=True)
         self.spec["required_contacts"]=["email"];self.set_policy(self.spec)
         saved=self.booking(questions=3,phone="")
         self.assertEqual(self.db.scalar("SELECT amount_paise FROM appointment_system.bookings WHERE id="+
                                        literal(saved["booking"])+";"),"630000")
-        self.assertEqual(self.reserve(self.draft(start=self.starts[1],questions=4))["code"],"service_unavailable")
+        # Chunk 03 (lane VR): format 3 refuses more questions than the service takes as invalid details (version 1's
+        # quote found no price and answered `service_unavailable`).
+        self.assertEqual(self.reserve(self.draft(start=self.starts[1],questions=4))["code"],"invalid_details")
 
     def test_booking_otp_is_required_when_configured_and_cannot_be_reused(self):
         self.spec["booking_verification"]["email"]=True;self.set_policy(self.spec)

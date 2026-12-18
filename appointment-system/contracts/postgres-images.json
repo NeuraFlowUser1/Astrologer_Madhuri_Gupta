@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "images": {
+    "16": "postgres@sha256:efedf3595f1d6f415c08568ba171029bf54052e754cc9f030e3f2412b21f3d67",
+    "18": "postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328"
+  },
+  "tags": {
+    "16": "16.15-bookworm",
+    "18": "18.7-trixie"
+  }
+}

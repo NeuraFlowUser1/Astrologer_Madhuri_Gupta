@@ -16,4 +16,4 @@ export const receipt=id=>({request_id:id,appointment_state:'held',order_state:'r
  starts_at:starts,ends_at:ends,server_now:new Date(now).toISOString(),hold_expires_at:new Date(now+900000).toISOString(),
  next_actions:['check_status','check_payment'],meeting_state:'not_created',meet_url:null});
 export const checkout=id=>({receipt:{...receipt(id),next_actions:['resume_payment','check_status']},checkout:{
- key_id:'rzp_live_synthetic',order_id:'order_fixture',amount_paise:210000,currency:'INR'}});
+ key_id:'rzp_live_synth',order_id:'order_fixture',amount_paise:210000,currency:'INR'}});

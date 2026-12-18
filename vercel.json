@@ -5,54 +5,70 @@
   "framework": "vite",
   "rewrites": [
     {
+      "source": "/admin",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/api/index.py"
+    },
+    {
       "source": "/api/company/resources/callback",
-      "destination": "/api"
+      "destination": "/api/index.py"
     },
     {
       "source": "/api/studio/resources/callback",
-      "destination": "/api"
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/company/google-repair",
+      "destination": "/api/index.py"
     },
     {
       "source": "/company/:path*",
-      "destination": "/api"
+      "destination": "/api/index.py"
     },
     {
-      "source": "/api/:path*",
-      "destination": "/api"
+      "source": "/api",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/api/((?!public-read$|openings$).*)",
+      "destination": "/api/index.py"
     },
     {
       "source": "/studio",
-      "destination": "/api"
+      "destination": "/api/index.py"
     },
     {
       "source": "/studio/",
-      "destination": "/api"
+      "destination": "/api/index.py"
     },
     {
       "source": "/studio/calendar",
-      "destination": "/api"
+      "destination": "/api/index.py"
     },
     {
       "source": "/studio/calendar/",
-      "destination": "/api"
+      "destination": "/api/index.py"
     },
     {
       "source": "/enquiries-studio",
-      "destination": "/api"
+      "destination": "/api/index.py"
     },
     {
       "source": "/enquiries-studio/",
-      "destination": "/api"
+      "destination": "/api/index.py"
     }
   ],
   "regions": [
     "sin1"
   ],
   "functions": {
-    "api/index.py": {
+    "api/*.py": {
       "maxDuration": 120,
       "excludeFiles": "{.git/**,.agents/**,.env*,backend/**,design-review/**,media/**,marketing/**,tools/**,workers/**,frontend/**,node_modules/**,**/__pycache__/**}",
-      "includeFiles": "appointment-system/tools/checks/package-lock.json"
+      "includeFiles": "{appointment-system,appointment-settings}/**"
     }
   },
   "headers": [

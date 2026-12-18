@@ -5,14 +5,18 @@ fixture contains synthetic contacts only. Verification uses the exact protected
 challenge digest, as the separately tested HTTP verification boundary does.
 """
 from concurrent.futures import ThreadPoolExecutor
+import json
 from time import monotonic,sleep
 from uuid import uuid4
 
 import psycopg
 
 from appointment_system.contact import EnquiryInput,enquiry_payload
+from appointment_system.email_configuration import connection
+from tools.checks.sql_target import literal
 from .sql_store import IsolatedStore
 from .test_contact_protection import keys
+from .test_mail_contracts import document
 from .test_sql_booking import BookingFixture
 
 
@@ -22,6 +26,14 @@ class MixedWorkloadSQL(BookingFixture):
         self.db.sql('TRUNCATE appointment_system.enquiries CASCADE;'
                     'TRUNCATE appointment_system.request_limits;'
                     'UPDATE appointment_system.contact_intake SET public_open=true;')
+        # Chunk 03 (lane VR's 7771d7c, then V's 072 item 5): the base is the format 3 twin, whose verified message queues
+        # its two emails only while email is ready (066's G5, 042's `public_read_email_ready`: a mail connection with
+        # room beyond the codes); version 1 queued all four regardless. The connection is configured here, as
+        # `test_sql_enquiry_flow.EnquiryFixture` does, so every one of the 60 messages still queues all four.
+        declared=connection(json.dumps(document()))
+        self.db.scalar('SELECT appointment_system.configure_mail_connection('+literal({'account_id':declared.account_id,
+            'active_key_id':declared.active_key_id,'retained_keys':list(declared.keys),
+            'legacy_identities':document()['legacy_identities']})+'::jsonb,20,600);')
         self.protection=keys()
         self.public=IsolatedStore(self.db,'appointment_system_web')
 

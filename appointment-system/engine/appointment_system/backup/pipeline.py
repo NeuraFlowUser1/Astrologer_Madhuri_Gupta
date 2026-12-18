@@ -8,7 +8,7 @@ from dataclasses import replace
 from pathlib import Path
 import re
 import tempfile
-from .protocol import BackupError,MAX_DOCUMENT,canonical,digest,unique_json,stamp,sign,verify,matched_proof
+from .protocol import BackupError,DATABASE_CONTRACT,MAX_DOCUMENT,canonical,digest,unique_json,stamp,sign,verify,matched_proof
 from .age_stream import hashed
 from .database import validate_archive
 from .retention import Policy
@@ -64,7 +64,7 @@ def export(identity,store,run,attempt,commit,*,export_key_id,export_private,expo
             raise BackupError('backup_snapshot_invalid')
         sha,size=hashed(path)
         manifest=dict(version=1,purpose='database-export',**identity.fields(),source_run=run,source_attempt=attempt,source_commit=commit,
-            archive_name=name,archive_sha256=sha,archive_bytes=size,created_at=now(),schemas=['appointment_system'],database_contract=1,
+            archive_name=name,archive_sha256=sha,archive_bytes=size,created_at=now(),schemas=['appointment_system'],database_contract=DATABASE_CONTRACT,
             **{name:value for name,value in snapshot.items() if name!='snapshot'})
         envelope=sign(manifest,export_key_id,export_private,identity);verify(envelope,export_keys,'database-export',identity)
         manifest_path=directory/'new-manifest.json';save_document(manifest_path,envelope)

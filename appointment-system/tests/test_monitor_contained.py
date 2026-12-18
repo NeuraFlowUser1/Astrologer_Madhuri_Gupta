@@ -23,14 +23,15 @@ def audit(event,args):
 sys.addaudithook(audit)
 spec=importlib.util.spec_from_file_location('installed_monitor',package/'tools/automation/monitor.py')
 monitor=importlib.util.module_from_spec(spec);spec.loader.exec_module(monitor)
-profile=project/'appointment-settings/project.json';config,origins=monitor.public(profile)
+# RD-41 (chunk 02, lane C): the repository's name is the repository variable, never a file value.
+profile=project/'appointment-settings/project.json';config,origins=monitor.public(profile,{'BOOKING_REPOSITORY':'ExampleOwner/Practice'})
 repository={'full_name':config['repository'],'visibility':'public','private':False,
-    'fork':False,'archived':False,'disabled':False,'default_branch':config.get('production_branch','main')}
+    'fork':False,'archived':False,'disabled':False,'default_branch':'main'}
 event=Path.cwd()/'event.json'
 event.write_text(json.dumps({'repository':repository,'schedule':monitor.CRON}))
-environment={'BOOKING_PROFILE':str(profile),'BOOKING_MONITOR_KEY':'a'*43+'=',
-    'GITHUB_TOKEN':'synthetic-application-monitor-token','GITHUB_REPOSITORY':config['repository'],
-    'GITHUB_EVENT_PATH':str(event),'GITHUB_EVENT_NAME':'schedule','GITHUB_REF':'refs/heads/'+config.get('production_branch','main'),
+environment={'BOOKING_PROFILE':str(profile),'BOOKING_MONITOR_KEY':'a'*43+'=','BOOKING_REPOSITORY':config['repository'],
+    'GITHUB_TOKEN':'fake-monitor-token','GITHUB_REPOSITORY':config['repository'],
+    'GITHUB_EVENT_PATH':str(event),'GITHUB_EVENT_NAME':'schedule','GITHUB_REF':'refs/heads/main',
     'RUNNER_ENVIRONMENT':'github-hosted','RUNNER_OS':'Linux'}
 repo_url='https://api.github.com/repos/'+config['repository']
 responses={repo_url:repository,origins[1]+'/health':{'status':'healthy'},
@@ -58,7 +59,7 @@ def run(env=None):return monitor.run(environment if env is None else env,opener=
 for enabled in (False,True):
     calls.clear();responses[origins[0]+'/api/service-state']['enabled']=enabled
     assert run()=={'status':'healthy','booking_enabled':enabled}
-    assert calls==[(repo_url,'Bearer synthetic-application-monitor-token'),
+    assert calls==[(repo_url,'Bearer fake-monitor-token'),
         (origins[1]+'/health','Bearer '+'a'*43+'='),(origins[0]+'/api/health',None),
         (origins[0]+'/api/service-state',None),(origins[0]+'/',None)]
 def rejected(env,reason,expected_calls):

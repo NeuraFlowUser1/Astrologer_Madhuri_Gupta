@@ -27,7 +27,8 @@ class StaffRacesSQL(StaffFixture):
             " WHERE booking_id=" + literal(booking['booking']) + " AND (booking_revision=2 OR kind='booking_cancelled');")
         expected = {('booking_cancelled', 'calendar', 1), ('sheet_booking', 'client_sheet', 2),
             ('sheet_booking', 'agency_sheet', 2), ('booking_calendar', 'calendar', 2),
-            ('booking_ack', 'customer', 2), ('booking_ack', 'client', 2)}
+            ('booking_ack', 'customer', 2), ('booking_ack', 'resource', 2)}
+        # Chunk 03 (lane VR): on format 3 the staff copy goes to the person booked ('resource'); version 1's to 'client'.
         self.assertEqual(len(rows), len(expected))
         self.assertEqual({(row['kind'], row['role'], row['revision']) for row in rows}, expected)
         for row in rows:

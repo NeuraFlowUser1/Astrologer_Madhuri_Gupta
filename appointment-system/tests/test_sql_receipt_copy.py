@@ -1,11 +1,11 @@
 """Owned receipts, durable copy identity and worker delivery in disconnected SQL."""
 from concurrent.futures import ThreadPoolExecutor
-from copy import deepcopy
 from datetime import datetime,timezone,timedelta
 import json
 from uuid import uuid4
 import httpx
 from .test_sql_booking import BookingFixture
+from .old_rows import OldRows
 from .test_mail_contracts import document
 from .sql_store import IsolatedStore
 from tools.checks.sql_target import literal
@@ -19,7 +19,12 @@ class ReceiptCopySQL(BookingFixture):
         super().setUpClass();cls.db.scalar("SELECT appointment_system.provision_login('abs_worker','worker');")
 
     def setUp(self):
-        super().setUp()
+        # Chunk 03 (plan §8.2 item 2, RD-69; map row V-8): a receipt copy exists only for a version 1 or 2 booking (053: a
+        # format 3 booking answers `copy_unavailable`), and since 073 no version 1 or 2 booking can be made. These checks
+        # are the permanent reader's: the website's saved document is format 3 (`BookingFixture`, a moved website) and
+        # each booking is an old one, written by the old-row fixture as 2.0's version 1 checkout made it (shape
+        # `v1-meet-booking`, `tests/old_rows.py`).
+        super().setUp();self.old=OldRows(self.db)
         self.db.sql('TRUNCATE appointment_system.email_reservations;TRUNCATE appointment_system.email_allowance_baselines;')
         self.declared=connection(json.dumps(document()))
         metadata={'account_id':self.declared.account_id,'active_key_id':self.declared.active_key_id,
@@ -27,10 +32,17 @@ class ReceiptCopySQL(BookingFixture):
         self.db.scalar('SELECT appointment_system.configure_mail_connection('+literal(metadata)+'::jsonb,20,600);')
         self.worker=IsolatedStore(self.db,'abs_worker')
 
+    # The captured scenarios of shape `v1-meet-booking`: a paid, confirmed version 1 booking with no email or with one,
+    # its meeting internal or Google Meet (each made by the version 1 checkout, `start_order`, `record_order` and
+    # `capture` before 073, exactly as this method made them then).
+    STATES={(None,'internal'):'confirmed-internal',('saved@example.test','internal'):'confirmed-internal-email',
+            (None,'google_meet'):'confirmed-meet'}
+
     def confirmed(self,*,email=None,meeting='internal'):
-        spec=deepcopy(self.spec);spec['meeting']=meeting;self.set_policy(spec)
-        saved=self.booking(email=email,normalization_version=3);self.start_order(saved);self.record_order(saved)
-        self.assertEqual(self.capture(saved),'confirmed');return saved
+        saved=self.old.write('v1-meet-booking',state=self.STATES[email,meeting])
+        self.assertEqual(self.db.scalar('SELECT state FROM appointment_system.bookings WHERE id='+literal(saved['booking'])+';'),'confirmed')
+        self.assertEqual(self.db.scalar('SELECT email FROM appointment_system.bookings WHERE id='+literal(saved['booking'])+';'),email or '')
+        return saved
 
     def copy(self,saved,*,operation=None,revision=1,email='copy@example.test',ready=True,receipt=None):
         operation=operation or str(uuid4())

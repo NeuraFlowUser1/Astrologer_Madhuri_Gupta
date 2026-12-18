@@ -120,5 +120,6 @@ class ResourceSQL(BookingFixture):
                       "SELECT appointment_system.claim_google_resource_refresh('calendar');",
                       'SELECT appointment_system.configure_google_resources('+literal(self.metadata)+'::jsonb);']:
             with self.assertRaisesRegex(AssertionError,'permission denied'):self.db.value(query,role='appointment_system_web')
-        with self.assertRaisesRegex(AssertionError,'resource access denied'):self.staff.claim_google_resource_refresh('agency_sheet')
+        # Since 064 the studio's old staff login reaches no function at all (security review L3).
+        with self.assertRaisesRegex(AssertionError,'permission denied'):self.staff.claim_google_resource_refresh('agency_sheet')
         self.assertIsNotNone(self.worker.claim_google_resource_refresh('agency_sheet'))

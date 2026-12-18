@@ -1,0 +1,2843 @@
+{
+ "format": "words-1",
+ "notes": {
+  "what": "The finished default words of every message kind, channel and state, in English, Hindi and Hinglish. Copy this file for a website, put in its own name, care desk, links and any wording it prefers, remove the languages and states it never uses, then run: python -m tools.messages build <file> --site <its origin>.",
+  "native_check": "English is final. The Hindi (hi) and Hinglish (hi-Latn) words, the relation words and the date and time words are checked by a native reader of each website at wiring, before the templates are submitted.",
+  "website_facts": "brand, officer, links and samples are the website's own: replace them in each copy."
+ },
+ "languages": [
+  "en",
+  "hi",
+  "hi-Latn"
+ ],
+ "brand": {
+  "en": "Nirmal Care",
+  "hi": "निर्मल केयर",
+  "hi-Latn": "Nirmal Care"
+ },
+ "officer": {
+  "name": {
+   "en": "Care desk",
+   "hi": "सहायता डेस्क",
+   "hi-Latn": "Care desk"
+  },
+  "email": "care@nirmal-care.invalid"
+ },
+ "people": {},
+ "courses": {},
+ "links": {
+  "meet": "https://meet.google.com/{meetCode}",
+  "site": "/",
+  "myBooking": {
+   "en": "/my-booking#k={linkKey}",
+   "hi": "/hi/my-booking#k={linkKey}",
+   "hi-Latn": "/hinglish/my-booking#k={linkKey}"
+  }
+ },
+ "smsLinks": [],
+ "limits": {
+  "waHead": 60,
+  "waHeadGaps": 1,
+  "waFoot": 60,
+  "waBtn": 25,
+  "waBtns": 2,
+  "waVisitor": 700,
+  "waHer": 1024,
+  "smsGaps": 6,
+  "smsValue": 30,
+  "smsPartsEn": 3,
+  "smsPartsHi": 4,
+  "mailPre": 120,
+  "smsPartsHiLatn": 3
+ },
+ "vars": {
+  "name": {
+   "len": 30
+  },
+  "fullName": {
+   "len": 120,
+   "waCut": 80
+  },
+  "nameAge": {
+   "len": 140,
+   "waCut": 80
+  },
+  "bookerName": {
+   "len": 100,
+   "waCut": 40
+  },
+  "bookedBy": {
+   "len": 140,
+   "waCut": 60
+  },
+  "relationWord": {
+   "len": 40
+  },
+  "ageYears": {
+   "len": 3
+  },
+  "guardianAgreed": {
+   "len": 40
+  },
+  "astro": {
+   "len": 80,
+   "waCut": 50
+  },
+  "astroShort": {
+   "len": 40,
+   "waCut": 30
+  },
+  "service": {
+   "len": 80,
+   "waCut": 45
+  },
+  "when": {
+   "len": 50
+  },
+  "newWhen": {
+   "len": 50
+  },
+  "newShort": {
+   "len": 30
+  },
+  "fee": {
+   "len": 70
+  },
+  "feeHer": {
+   "len": 70
+  },
+  "total": {
+   "len": 20
+  },
+  "number": {
+   "len": 9
+  },
+  "meetCode": {
+   "len": 12
+  },
+  "herPhone": {
+   "len": 16
+  },
+  "meeting": {
+   "len": 300,
+   "waCut": 90
+  },
+  "mapUrl": {
+   "len": 300
+  },
+  "visitorContact": {
+   "len": 280,
+   "waCut": 80
+  },
+  "question": {
+   "len": 2000,
+   "waCut": 160
+  },
+  "births": {
+   "len": 300,
+   "waCut": 120
+  },
+  "ref": {
+   "len": 70
+  },
+  "code": {
+   "len": 6
+  },
+  "learner": {
+   "len": 30
+  },
+  "learnerFull": {
+   "len": 100,
+   "waCut": 60
+  },
+  "lMobile": {
+   "len": 16
+  },
+  "lEmail": {
+   "len": 254,
+   "waCut": 80
+  },
+  "topics": {
+   "len": 300,
+   "waCut": 150
+  },
+  "note": {
+   "len": 1000,
+   "waCut": 300
+  },
+  "course": {
+   "len": 120,
+   "waCut": 60
+  },
+  "sentOn": {
+   "len": 50
+  },
+  "interestId": {
+   "len": 8
+  },
+  "markedAt": {
+   "len": 50
+  },
+  "limit": {
+   "len": 6
+  },
+  "linkKey": {
+   "len": 200
+  },
+  "link": {
+   "len": 300
+  }
+ },
+ "samples": {
+  "en": {
+   "name": "Asha",
+   "fullName": "Asha Verma",
+   "nameAge": "Asha Verma, 34 years",
+   "bookerName": "Ravi Verma",
+   "bookedBy": "Ravi Verma (husband or wife)",
+   "guardianAgreed": "17 December 2026, 9:40 am",
+   "astro": "Dr Meera Rao",
+   "astroShort": "Dr Rao",
+   "service": "First consultation",
+   "when": "Thursday 17 December, 10:30 am",
+   "newWhen": "Friday 18 December, 11:00 am",
+   "short": "Thu 17 Dec, 10:30 am",
+   "newShort": "Fri 18 Dec, 11:00 am",
+   "fee": "₹800, paid online",
+   "feeHer": "₹800, paid online",
+   "total": "₹800",
+   "number": "4827 1953",
+   "meetCode": "abc-defg-hij",
+   "herPhone": "+91 98765 43210",
+   "meeting": "Phone call",
+   "mapUrl": "https://maps.google.com/?q=26.9,75.8",
+   "visitorContact": "+91 98765 43211, asha.v@example.com",
+   "question": "Follow-up after last month's tests",
+   "births": "12 March 1992, 6:15 am, Jaipur",
+   "ref": "pay_A1b2C3d4E5",
+   "code": "482913",
+   "learner": "Kavya",
+   "learnerFull": "Kavya Sharma",
+   "lMobile": "+91 98765 43211",
+   "lEmail": "kavya@example.com",
+   "topics": "Basics, Charts",
+   "note": "Weekend batches suit me",
+   "course": "Foundation course",
+   "sentOn": "15 December 2026, 6:20 pm",
+   "interestId": "a1b2c3d4",
+   "markedAt": "15 December 2026, 6:20 pm",
+   "limit": "300",
+   "linkKey": "l1.k1.QmFzZTY0LWlk.mac0001"
+  },
+  "hi": {
+   "name": "आशा",
+   "fullName": "आशा वर्मा",
+   "nameAge": "आशा वर्मा, 34 वर्ष",
+   "bookerName": "रवि वर्मा",
+   "bookedBy": "रवि वर्मा (पति या पत्नी)",
+   "guardianAgreed": "17 दिसंबर 2026, सुबह 9:40",
+   "astro": "डॉ. मीरा राव",
+   "astroShort": "डॉ. राव",
+   "service": "पहला परामर्श",
+   "when": "गुरुवार, 17 दिसंबर, सुबह 10:30",
+   "newWhen": "शुक्रवार, 18 दिसंबर, सुबह 11:00",
+   "short": "गुरु 17 दिसं, सुबह 10:30",
+   "newShort": "शुक्र 18 दिसं, सुबह 11:00",
+   "fee": "₹800, ऑनलाइन भुगतान हो गया",
+   "feeHer": "₹800, ऑनलाइन भुगतान हो गया",
+   "total": "₹800",
+   "number": "4827 1953",
+   "meetCode": "abc-defg-hij",
+   "herPhone": "+91 98765 43210",
+   "meeting": "फ़ोन कॉल",
+   "mapUrl": "https://maps.google.com/?q=26.9,75.8",
+   "visitorContact": "+91 98765 43211, asha.v@example.com",
+   "question": "पिछले महीने की जाँच के बाद दिखाना है",
+   "births": "12 मार्च 1992, सुबह 6:15, जयपुर",
+   "ref": "pay_A1b2C3d4E5",
+   "code": "482913",
+   "learner": "काव्या",
+   "learnerFull": "काव्या शर्मा",
+   "lMobile": "+91 98765 43211",
+   "lEmail": "kavya@example.com",
+   "topics": "शुरुआत, कुंडली",
+   "note": "सप्ताहांत का बैच ठीक रहेगा",
+   "course": "बुनियादी कोर्स",
+   "sentOn": "15 दिसंबर 2026, शाम 6:20",
+   "interestId": "a1b2c3d4",
+   "markedAt": "15 दिसंबर 2026, शाम 6:20",
+   "limit": "300",
+   "linkKey": "l1.k1.QmFzZTY0LWlk.mac0001"
+  },
+  "hi-Latn": {
+   "name": "Asha",
+   "fullName": "Asha Verma",
+   "nameAge": "Asha Verma, 34 saal",
+   "bookerName": "Ravi Verma",
+   "bookedBy": "Ravi Verma (pati ya patni)",
+   "guardianAgreed": "17 December 2026, subah 9:40",
+   "astro": "Dr Meera Rao",
+   "astroShort": "Dr Rao",
+   "service": "First consultation",
+   "when": "Guruvaar, 17 December, subah 10:30",
+   "newWhen": "Shukravaar, 18 December, subah 11:00",
+   "short": "Guru 17 Dec, subah 10:30",
+   "newShort": "Shukra 18 Dec, subah 11:00",
+   "fee": "₹800, online payment ho gaya",
+   "feeHer": "₹800, online payment ho gaya",
+   "total": "₹800",
+   "number": "4827 1953",
+   "meetCode": "abc-defg-hij",
+   "herPhone": "+91 98765 43210",
+   "meeting": "Phone call",
+   "mapUrl": "https://maps.google.com/?q=26.9,75.8",
+   "visitorContact": "+91 98765 43211, asha.v@example.com",
+   "question": "Pichhle mahine ki jaanch ke baad dikhana hai",
+   "births": "12 March 1992, subah 6:15, Jaipur",
+   "ref": "pay_A1b2C3d4E5",
+   "code": "482913",
+   "learner": "Kavya",
+   "learnerFull": "Kavya Sharma",
+   "lMobile": "+91 98765 43211",
+   "lEmail": "kavya@example.com",
+   "topics": "Basics, Charts",
+   "note": "Weekend batch theek rahega",
+   "course": "Foundation course",
+   "sentOn": "15 December 2026, shaam 6:20",
+   "interestId": "a1b2c3d4",
+   "markedAt": "15 December 2026, shaam 6:20",
+   "limit": "300",
+   "linkKey": "l1.k1.QmFzZTY0LWlk.mac0001"
+  }
+ },
+ "formats": {
+  "en": {
+   "dayFull": [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday"
+   ],
+   "dayShort": [
+    "Sun",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat"
+   ],
+   "monthFull": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+   ],
+   "monthShort": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+   ],
+   "time": {
+    "morning": "{t} am",
+    "afternoon": "{t} pm",
+    "evening": "{t} pm",
+    "night": "{t} pm"
+   },
+   "timeBounds": [
+    12,
+    16,
+    20
+   ],
+   "forms": {
+    "day": "{dayFull} {d} {month}",
+    "when": "{dayFull} {d} {month}, {time}",
+    "short": "{dayShort} {d} {mon}, {time}",
+    "amount": "₹{n}",
+    "smsAmount": "Rs {n}",
+    "feeOnline": "{amount}, paid online",
+    "feeLineOnline": "{amount}, paid online",
+    "feeHerOnline": "{amount}, paid online",
+    "feeDirect": "{amount}, to pay at your appointment",
+    "feeLineDirect": "{amount}, to pay at your appointment",
+    "feeHerDirect": "{amount}, to collect at the appointment",
+    "number": "{a} {b}",
+    "phone": "+91 {a} {b}",
+    "stamp": "{d} {month} {y}, {time}",
+    "stampAt": "{d} {month} {y}, {time}",
+    "seller": "{name}, {address}, {phone}, {email}",
+    "sellerNoAddress": "{name}, {phone}, {email}",
+    "birthDay": "{d} {month} {y}",
+    "birth": "{date}, {time}, {place}",
+    "birthNoTime": "{date}, time not known, {place}",
+    "meetingMeet": "Google Meet video call, code {meetCode}",
+    "meetingPhone": "Phone call",
+    "meetingVisit": "{venue}, {address}",
+    "meetingInternal": "Arranged directly",
+    "bookedBy": "{name} ({relation})",
+    "nameAge": "{name}, {age} years",
+    "birthsPair": "{name}: {birth}; {name2}: {birth2}",
+    "contactBoth": "{mobile}, {email}",
+    "siteAccount": "The website's own account"
+   },
+   "reach": {
+    "waCall": "WhatsApp or call {phone}",
+    "wa": "WhatsApp {phone}",
+    "call": "call {phone}",
+    "email": "email {email}"
+   },
+   "list": {
+    "or": "{a} or {b}",
+    "and": "{a} and {b}",
+    "sep": ", "
+   },
+   "relations": {
+    "parent": "parent",
+    "child": "son or daughter",
+    "spouse": "husband or wife",
+    "sibling": "brother or sister",
+    "other_family": "family member",
+    "friend": "friend",
+    "ward": "guardian"
+   }
+  },
+  "hi": {
+   "dayFull": [
+    "रविवार",
+    "सोमवार",
+    "मंगलवार",
+    "बुधवार",
+    "गुरुवार",
+    "शुक्रवार",
+    "शनिवार"
+   ],
+   "dayShort": [
+    "रवि",
+    "सोम",
+    "मंगल",
+    "बुध",
+    "गुरु",
+    "शुक्र",
+    "शनि"
+   ],
+   "monthFull": [
+    "जनवरी",
+    "फ़रवरी",
+    "मार्च",
+    "अप्रैल",
+    "मई",
+    "जून",
+    "जुलाई",
+    "अगस्त",
+    "सितंबर",
+    "अक्टूबर",
+    "नवंबर",
+    "दिसंबर"
+   ],
+   "monthShort": [
+    "जन",
+    "फ़र",
+    "मार्च",
+    "अप्रै",
+    "मई",
+    "जून",
+    "जुला",
+    "अग",
+    "सितं",
+    "अक्टू",
+    "नवं",
+    "दिसं"
+   ],
+   "time": {
+    "morning": "सुबह {t}",
+    "afternoon": "दोपहर {t}",
+    "evening": "शाम {t}",
+    "night": "रात {t}"
+   },
+   "timeBounds": [
+    12,
+    16,
+    20
+   ],
+   "forms": {
+    "day": "{dayFull}, {d} {month}",
+    "when": "{dayFull}, {d} {month}, {time}",
+    "short": "{dayShort} {d} {mon}, {time}",
+    "amount": "₹{n}",
+    "smsAmount": "Rs {n}",
+    "feeOnline": "{amount}, ऑनलाइन भुगतान हो गया",
+    "feeLineOnline": "{amount}, ऑनलाइन भुगतान हो गया",
+    "feeHerOnline": "{amount}, ऑनलाइन भुगतान हो गया",
+    "feeDirect": "{amount}, अपॉइंटमेंट पर देना है",
+    "feeLineDirect": "{amount}, अपॉइंटमेंट पर देना है",
+    "feeHerDirect": "{amount}, अपॉइंटमेंट पर लेना है",
+    "number": "{a} {b}",
+    "phone": "+91 {a} {b}",
+    "stamp": "{d} {month} {y}, {time}",
+    "stampAt": "{d} {month} {y}, {time}",
+    "seller": "{name}, {address}, {phone}, {email}",
+    "sellerNoAddress": "{name}, {phone}, {email}",
+    "birthDay": "{d} {month} {y}",
+    "birth": "{date}, {time}, {place}",
+    "birthNoTime": "{date}, समय पता नहीं, {place}",
+    "meetingMeet": "Google Meet वीडियो कॉल, कोड {meetCode}",
+    "meetingPhone": "फ़ोन कॉल",
+    "meetingVisit": "{venue}, {address}",
+    "meetingInternal": "सीधे तय होगा",
+    "bookedBy": "{name} ({relation})",
+    "nameAge": "{name}, {age} वर्ष",
+    "birthsPair": "{name}: {birth}; {name2}: {birth2}",
+    "contactBoth": "{mobile}, {email}",
+    "siteAccount": "वेबसाइट का अपना खाता"
+   },
+   "reach": {
+    "waCall": "व्हाट्सऐप या कॉल {phone}",
+    "wa": "व्हाट्सऐप {phone}",
+    "call": "कॉल {phone}",
+    "email": "ईमेल {email}"
+   },
+   "list": {
+    "or": "{a} या {b}",
+    "and": "{a} और {b}",
+    "sep": ", "
+   },
+   "relations": {
+    "parent": "माता या पिता",
+    "child": "बेटा या बेटी",
+    "spouse": "पति या पत्नी",
+    "sibling": "भाई या बहन",
+    "other_family": "परिवार के सदस्य",
+    "friend": "मित्र",
+    "ward": "अभिभावक"
+   }
+  },
+  "hi-Latn": {
+   "dayFull": [
+    "Ravivaar",
+    "Somvaar",
+    "Mangalvaar",
+    "Budhvaar",
+    "Guruvaar",
+    "Shukravaar",
+    "Shanivaar"
+   ],
+   "dayShort": [
+    "Ravi",
+    "Som",
+    "Mangal",
+    "Budh",
+    "Guru",
+    "Shukra",
+    "Shani"
+   ],
+   "monthFull": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+   ],
+   "monthShort": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+   ],
+   "time": {
+    "morning": "subah {t}",
+    "afternoon": "dopahar {t}",
+    "evening": "shaam {t}",
+    "night": "raat {t}"
+   },
+   "timeBounds": [
+    12,
+    16,
+    20
+   ],
+   "forms": {
+    "day": "{dayFull}, {d} {month}",
+    "when": "{dayFull}, {d} {month}, {time}",
+    "short": "{dayShort} {d} {mon}, {time}",
+    "amount": "₹{n}",
+    "smsAmount": "Rs {n}",
+    "feeOnline": "{amount}, online payment ho gaya",
+    "feeLineOnline": "{amount}, online payment ho gaya",
+    "feeHerOnline": "{amount}, online payment ho gaya",
+    "feeDirect": "{amount}, appointment par dena hai",
+    "feeLineDirect": "{amount}, appointment par dena hai",
+    "feeHerDirect": "{amount}, appointment par lena hai",
+    "number": "{a} {b}",
+    "phone": "+91 {a} {b}",
+    "stamp": "{d} {month} {y}, {time}",
+    "stampAt": "{d} {month} {y}, {time}",
+    "seller": "{name}, {address}, {phone}, {email}",
+    "sellerNoAddress": "{name}, {phone}, {email}",
+    "birthDay": "{d} {month} {y}",
+    "birth": "{date}, {time}, {place}",
+    "birthNoTime": "{date}, samay pata nahin, {place}",
+    "meetingMeet": "Google Meet video call, code {meetCode}",
+    "meetingPhone": "Phone call",
+    "meetingVisit": "{venue}, {address}",
+    "meetingInternal": "Seedhe tay hoga",
+    "bookedBy": "{name} ({relation})",
+    "nameAge": "{name}, {age} saal",
+    "birthsPair": "{name}: {birth}; {name2}: {birth2}",
+    "contactBoth": "{mobile}, {email}",
+    "siteAccount": "Website ka apna account"
+   },
+   "reach": {
+    "waCall": "WhatsApp ya call {phone}",
+    "wa": "WhatsApp {phone}",
+    "call": "call {phone}",
+    "email": "email {email}"
+   },
+   "list": {
+    "or": "{a} ya {b}",
+    "and": "{a} aur {b}",
+    "sep": ", "
+   },
+   "relations": {
+    "parent": "mata ya pita",
+    "child": "beta ya beti",
+    "spouse": "pati ya patni",
+    "sibling": "bhai ya behen",
+    "other_family": "parivaar ke sadasya",
+    "friend": "dost",
+    "ward": "abhibhavak"
+   }
+  }
+ },
+ "cal": {
+  "en": {
+   "gTitle": "[brand] booking · {service}",
+   "gDesc": "Booking {number}",
+   "iTitle": "{service} with {astroShort}",
+   "iDesc": "Booking {number}. To change or cancel, please contact {astroShort} at {herPhone}.",
+   "iAlarm": "Your booking starts in 30 minutes."
+  },
+  "hi": {
+   "gTitle": "[brand] बुकिंग · {service}",
+   "gDesc": "बुकिंग {number}",
+   "iTitle": "{service}, {astroShort} के साथ",
+   "iDesc": "बुकिंग {number}। बदलाव या रद्द करने के लिए कृपया {astroShort} से {herPhone} पर संपर्क करें।",
+   "iAlarm": "आपकी बुकिंग 30 मिनट में शुरू होगी।"
+  },
+  "hi-Latn": {
+   "gTitle": "[brand] booking · {service}",
+   "gDesc": "Booking {number}",
+   "iTitle": "{service}, {astroShort} ke saath",
+   "iDesc": "Booking {number}. Badlav ya cancel karne ke liye kripya {astroShort} se {herPhone} par sampark karein.",
+   "iAlarm": "Aapki booking 30 minute mein shuru hogi."
+  }
+ },
+ "foot": "[brand]",
+ "mailFoot": {
+  "en": {
+   "seller": "[brand]",
+   "site": "[brand] website",
+   "comp": "For a complaint, write to the care desk.",
+   "whyV": "You get this email because you made a booking with [brand].",
+   "whyQ": "You get this email because you asked [brand] about a course.",
+   "whyH": "You get this email because you take bookings through [brand]."
+  },
+  "hi": {
+   "seller": "[brand]",
+   "site": "[brand] वेबसाइट",
+   "comp": "शिकायत के लिए सहायता डेस्क को लिखें।",
+   "whyV": "यह ईमेल आपको इसलिए मिला क्योंकि आपने [brand] में बुकिंग की।",
+   "whyQ": "यह ईमेल आपको इसलिए मिला क्योंकि आपने [brand] से कोर्स के बारे में पूछा।",
+   "whyH": "यह ईमेल आपको इसलिए मिला क्योंकि आप [brand] से बुकिंग लेते हैं।"
+  },
+  "hi-Latn": {
+   "seller": "[brand]",
+   "site": "[brand] website",
+   "comp": "Shikayat ke liye care desk ko likhiye.",
+   "whyV": "Yeh email aapko isliye mila kyunki aapne [brand] mein booking ki.",
+   "whyQ": "Yeh email aapko isliye mila kyunki aapne [brand] se course ke baare mein poocha.",
+   "whyH": "Yeh email aapko isliye mila kyunki aap [brand] se booking lete hain."
+  }
+ },
+ "kinds": {
+  "booking": {
+   "to": "visitor",
+   "grid": "booking_confirmation",
+   "channels": [
+    "whatsapp",
+    "sms",
+    "email"
+   ],
+   "states": [
+    "meeting",
+    "other",
+    "booker"
+   ],
+   "whatsapp": {
+    "en": {
+     "header": "Booking confirmed",
+     "body": "?self|Hello {name}, your booking with {astro} is confirmed.\n?other,!booker|Hello, the booking for {fullName} with {astro} is confirmed.\n?booker|Hello {bookerName}, your booking for {fullName} with {astro} is confirmed.\n\nService: {service}\nWhen: {when}\n?meet|How: video call on Google Meet. Join with the button below.\n?phone|How: phone call. {astroShort} will call you.\n?visit|Where: {meeting}\n?!meet,!phone,!visit|How: {astroShort} will contact you to arrange it.\nFee: {fee}\nBooking number: {number}\n\nTo change or cancel, please contact {astroShort} at {herPhone}.",
+     "footer": "[brand]",
+     "buttons": [
+      {
+       "t": "Join the call",
+       "u": "meet",
+       "if": "meet"
+      },
+      {
+       "t": "My booking",
+       "u": "myBooking"
+      }
+     ]
+    },
+    "hi": {
+     "header": "बुकिंग पक्की",
+     "body": "?self|नमस्ते {name} जी, {astro} के साथ आपकी बुकिंग पक्की हो गई है।\n?other,!booker|नमस्ते, {fullName} के लिए {astro} के साथ बुकिंग पक्की हो गई है।\n?booker|नमस्ते {bookerName} जी, {fullName} के लिए {astro} के साथ आपकी बुकिंग पक्की हो गई है।\n\nसेवा: {service}\nसमय: {when}\n?meet|कैसे: Google Meet पर वीडियो कॉल। नीचे दिए बटन से जुड़ें।\n?phone|कैसे: फ़ोन कॉल। {astroShort} आपको कॉल करेंगे।\n?visit|कहाँ: {meeting}\n?!meet,!phone,!visit|कैसे: {astroShort} आपसे संपर्क करके तय करेंगे।\nशुल्क: {fee}\nबुकिंग नंबर: {number}\n\nबदलाव या रद्द करने के लिए कृपया {astroShort} से {herPhone} पर संपर्क करें।",
+     "footer": "[brand]",
+     "buttons": [
+      {
+       "t": "कॉल से जुड़ें",
+       "u": "meet",
+       "if": "meet"
+      },
+      {
+       "t": "मेरी बुकिंग",
+       "u": "myBooking"
+      }
+     ]
+    },
+    "hi-Latn": {
+     "header": "Booking pakki",
+     "body": "?self|Namaste {name} ji, {astro} ke saath aapki booking pakki ho gayi hai.\n?other,!booker|Namaste, {fullName} ke liye {astro} ke saath booking pakki ho gayi hai.\n?booker|Namaste {bookerName} ji, {fullName} ke liye {astro} ke saath aapki booking pakki ho gayi hai.\n\nService: {service}\nSamay: {when}\n?meet|Kaise: Google Meet par video call. Neeche diye button se judiye.\n?phone|Kaise: phone call. {astroShort} aapko call karenge.\n?visit|Kahan: {meeting}\n?!meet,!phone,!visit|Kaise: {astroShort} aapse sampark karke tay karenge.\nFees: {fee}\nBooking number: {number}\n\nBadlav ya cancel karne ke liye kripya {astroShort} se {herPhone} par sampark karein.",
+     "footer": "[brand]",
+     "buttons": [
+      {
+       "t": "Call se judiye",
+       "u": "meet",
+       "if": "meet"
+      },
+      {
+       "t": "Meri booking",
+       "u": "myBooking"
+      }
+     ]
+    }
+   },
+   "sms": {
+    "en": "Booking confirmed: {service}, {newShort}, with {astroShort}. Booking {number}. To change or cancel, call {herPhone}. [brand]",
+    "hi": "बुकिंग पक्की: {service}, {newShort}, {astroShort} के साथ। बुकिंग {number}। बदलाव या रद्द के लिए {herPhone} पर कॉल करें। [brand]",
+    "hi-Latn": "Booking pakki: {service}, {newShort}, {astroShort} ke saath. Booking {number}. Badlav ya cancel ke liye {herPhone} par call karein. [brand]"
+   },
+   "email": {
+    "en": {
+     "subject": "Booking confirmed: {newShort}",
+     "preview": "Booking confirmed: {newShort}",
+     "heading": "?self|Your booking is confirmed, {name}.\n?other,!booker|The booking for {fullName} is confirmed.\n?booker|Your booking for {fullName} is confirmed, {bookerName}.",
+     "facts": [
+      [
+       {
+        "k": "Service",
+        "v": "{service}"
+       },
+       {
+        "k": "With",
+        "v": "{astro}"
+       },
+       {
+        "k": "When",
+        "v": "{when}"
+       },
+       {
+        "k": "How",
+        "v": "Video call on Google Meet",
+        "if": "meet"
+       },
+       {
+        "k": "How",
+        "v": "Phone call. {astroShort} will call you.",
+        "if": "phone"
+       },
+       {
+        "k": "Where",
+        "v": "{meeting}",
+        "if": "visit"
+       },
+       {
+        "k": "Map",
+        "v": "{mapUrl}",
+        "if": "visit"
+       },
+       {
+        "k": "How",
+        "v": "{astroShort} will contact you to arrange it.",
+        "if": "!meet,!phone,!visit"
+       }
+      ],
+      [
+       {
+        "k": "Fee",
+        "v": "{fee}"
+       },
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       }
+      ]
+     ],
+     "after": "To change or cancel, please contact {astroShort} at {herPhone}.",
+     "foot": [
+      "[brand]",
+      "Questions? Reply to this email."
+     ],
+     "button": {
+      "t": "Join the call",
+      "u": "meet",
+      "if": "meet"
+     },
+     "links": [
+      {
+       "t": "See your booking",
+       "u": "myBooking"
+      }
+     ]
+    },
+    "hi": {
+     "subject": "बुकिंग पक्की: {newShort}",
+     "preview": "बुकिंग पक्की: {newShort}",
+     "heading": "?self|{name} जी, आपकी बुकिंग पक्की हो गई है।\n?other,!booker|{fullName} की बुकिंग पक्की हो गई है।\n?booker|{bookerName} जी, {fullName} की बुकिंग पक्की हो गई है।",
+     "facts": [
+      [
+       {
+        "k": "सेवा",
+        "v": "{service}"
+       },
+       {
+        "k": "किसके साथ",
+        "v": "{astro}"
+       },
+       {
+        "k": "समय",
+        "v": "{when}"
+       },
+       {
+        "k": "कैसे",
+        "v": "Google Meet पर वीडियो कॉल",
+        "if": "meet"
+       },
+       {
+        "k": "कैसे",
+        "v": "फ़ोन कॉल। {astroShort} आपको कॉल करेंगे।",
+        "if": "phone"
+       },
+       {
+        "k": "कहाँ",
+        "v": "{meeting}",
+        "if": "visit"
+       },
+       {
+        "k": "नक्शा",
+        "v": "{mapUrl}",
+        "if": "visit"
+       },
+       {
+        "k": "कैसे",
+        "v": "{astroShort} आपसे संपर्क करके तय करेंगे।",
+        "if": "!meet,!phone,!visit"
+       }
+      ],
+      [
+       {
+        "k": "शुल्क",
+        "v": "{fee}"
+       },
+       {
+        "k": "बुकिंग नंबर",
+        "v": "{number}",
+        "num": true
+       }
+      ]
+     ],
+     "after": "बदलाव या रद्द करने के लिए कृपया {astroShort} से {herPhone} पर संपर्क करें।",
+     "foot": [
+      "[brand]",
+      "कोई सवाल? इस ईमेल का जवाब दें।"
+     ],
+     "button": {
+      "t": "कॉल से जुड़ें",
+      "u": "meet",
+      "if": "meet"
+     },
+     "links": [
+      {
+       "t": "अपनी बुकिंग देखें",
+       "u": "myBooking"
+      }
+     ]
+    },
+    "hi-Latn": {
+     "subject": "Booking pakki: {newShort}",
+     "preview": "Booking pakki: {newShort}",
+     "heading": "?self|{name} ji, aapki booking pakki ho gayi hai.\n?other,!booker|{fullName} ki booking pakki ho gayi hai.\n?booker|{bookerName} ji, {fullName} ki booking pakki ho gayi hai.",
+     "facts": [
+      [
+       {
+        "k": "Service",
+        "v": "{service}"
+       },
+       {
+        "k": "Kiske saath",
+        "v": "{astro}"
+       },
+       {
+        "k": "Samay",
+        "v": "{when}"
+       },
+       {
+        "k": "Kaise",
+        "v": "Google Meet par video call",
+        "if": "meet"
+       },
+       {
+        "k": "Kaise",
+        "v": "Phone call. {astroShort} aapko call karenge.",
+        "if": "phone"
+       },
+       {
+        "k": "Kahan",
+        "v": "{meeting}",
+        "if": "visit"
+       },
+       {
+        "k": "Map",
+        "v": "{mapUrl}",
+        "if": "visit"
+       },
+       {
+        "k": "Kaise",
+        "v": "{astroShort} aapse sampark karke tay karenge.",
+        "if": "!meet,!phone,!visit"
+       }
+      ],
+      [
+       {
+        "k": "Fees",
+        "v": "{fee}"
+       },
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       }
+      ]
+     ],
+     "after": "Badlav ya cancel karne ke liye kripya {astroShort} se {herPhone} par sampark karein.",
+     "foot": [
+      "[brand]",
+      "Koi sawal? Is email ka jawab dijiye."
+     ],
+     "button": {
+      "t": "Call se judiye",
+      "u": "meet",
+      "if": "meet"
+     },
+     "links": [
+      {
+       "t": "Apni booking dekhiye",
+       "u": "myBooking"
+      }
+     ]
+    }
+   }
+  },
+  "moved": {
+   "to": "visitor",
+   "grid": "booking_changed",
+   "channels": [
+    "whatsapp",
+    "sms",
+    "email"
+   ],
+   "states": [
+    "meeting",
+    "other",
+    "booker"
+   ],
+   "whatsapp": {
+    "en": {
+     "header": "Booking time changed",
+     "body": "?self|Hello {name}, your booking with {astro} has a new time.\n?other,!booker|Hello, the booking for {fullName} with {astro} has a new time.\n?booker|Hello {bookerName}, your booking for {fullName} with {astro} has a new time.\n\nNew time: {newWhen}\nEarlier: {when}\nService: {service}\n?meet|How: video call on Google Meet. Join with the button below.\n?phone|How: phone call. {astroShort} will call you.\n?visit|Where: {meeting}\n?!meet,!phone,!visit|How: {astroShort} will contact you to arrange it.\nBooking number: {number}\n\nTo change or cancel, please contact {astroShort} at {herPhone}.",
+     "footer": "[brand]",
+     "buttons": [
+      {
+       "t": "Join the call",
+       "u": "meet",
+       "if": "meet"
+      },
+      {
+       "t": "My booking",
+       "u": "myBooking"
+      }
+     ]
+    },
+    "hi": {
+     "header": "बुकिंग का समय बदला",
+     "body": "?self|नमस्ते {name} जी, {astro} के साथ आपकी बुकिंग का समय बदल गया है।\n?other,!booker|नमस्ते, {fullName} के लिए {astro} के साथ बुकिंग का समय बदल गया है।\n?booker|नमस्ते {bookerName} जी, {fullName} के लिए {astro} के साथ आपकी बुकिंग का समय बदल गया है।\n\nनया समय: {newWhen}\nपहले: {when}\nसेवा: {service}\n?meet|कैसे: Google Meet पर वीडियो कॉल। नीचे दिए बटन से जुड़ें।\n?phone|कैसे: फ़ोन कॉल। {astroShort} आपको कॉल करेंगे।\n?visit|कहाँ: {meeting}\n?!meet,!phone,!visit|कैसे: {astroShort} आपसे संपर्क करके तय करेंगे।\nबुकिंग नंबर: {number}\n\nबदलाव या रद्द करने के लिए कृपया {astroShort} से {herPhone} पर संपर्क करें।",
+     "footer": "[brand]",
+     "buttons": [
+      {
+       "t": "कॉल से जुड़ें",
+       "u": "meet",
+       "if": "meet"
+      },
+      {
+       "t": "मेरी बुकिंग",
+       "u": "myBooking"
+      }
+     ]
+    },
+    "hi-Latn": {
+     "header": "Booking ka samay badla",
+     "body": "?self|Namaste {name} ji, {astro} ke saath aapki booking ka samay badal gaya hai.\n?other,!booker|Namaste, {fullName} ke liye {astro} ke saath booking ka samay badal gaya hai.\n?booker|Namaste {bookerName} ji, {fullName} ke liye {astro} ke saath aapki booking ka samay badal gaya hai.\n\nNaya samay: {newWhen}\nPehle: {when}\nService: {service}\n?meet|Kaise: Google Meet par video call. Neeche diye button se judiye.\n?phone|Kaise: phone call. {astroShort} aapko call karenge.\n?visit|Kahan: {meeting}\n?!meet,!phone,!visit|Kaise: {astroShort} aapse sampark karke tay karenge.\nBooking number: {number}\n\nBadlav ya cancel karne ke liye kripya {astroShort} se {herPhone} par sampark karein.",
+     "footer": "[brand]",
+     "buttons": [
+      {
+       "t": "Call se judiye",
+       "u": "meet",
+       "if": "meet"
+      },
+      {
+       "t": "Meri booking",
+       "u": "myBooking"
+      }
+     ]
+    }
+   },
+   "sms": {
+    "en": "New time for your booking: {newShort}, {service} with {astroShort}. Booking {number}. To change, call {herPhone}. [brand]",
+    "hi": "आपकी बुकिंग का नया समय: {newShort}, {service}, {astroShort} के साथ। बुकिंग {number}। बदलाव के लिए {herPhone} पर कॉल करें। [brand]",
+    "hi-Latn": "Aapki booking ka naya samay: {newShort}, {service}, {astroShort} ke saath. Booking {number}. Badlav ke liye {herPhone} par call karein. [brand]"
+   },
+   "email": {
+    "en": {
+     "subject": "New time: {newShort}",
+     "preview": "New time: {newShort}",
+     "heading": "?self|Your booking has a new time, {name}.\n?other,!booker|The booking for {fullName} has a new time.\n?booker|Your booking for {fullName} has a new time, {bookerName}.",
+     "facts": [
+      [
+       {
+        "k": "Service",
+        "v": "{service}"
+       },
+       {
+        "k": "With",
+        "v": "{astro}"
+       },
+       {
+        "k": "New time",
+        "v": "{newWhen}"
+       },
+       {
+        "k": "Earlier",
+        "v": "{when}"
+       },
+       {
+        "k": "How",
+        "v": "Video call on Google Meet",
+        "if": "meet"
+       },
+       {
+        "k": "How",
+        "v": "Phone call. {astroShort} will call you.",
+        "if": "phone"
+       },
+       {
+        "k": "Where",
+        "v": "{meeting}",
+        "if": "visit"
+       },
+       {
+        "k": "Map",
+        "v": "{mapUrl}",
+        "if": "visit"
+       },
+       {
+        "k": "How",
+        "v": "{astroShort} will contact you to arrange it.",
+        "if": "!meet,!phone,!visit"
+       }
+      ],
+      [
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       }
+      ]
+     ],
+     "after": "To change or cancel, please contact {astroShort} at {herPhone}.",
+     "foot": [
+      "[brand]",
+      "Questions? Reply to this email."
+     ],
+     "button": {
+      "t": "Join the call",
+      "u": "meet",
+      "if": "meet"
+     },
+     "links": [
+      {
+       "t": "See your booking",
+       "u": "myBooking"
+      }
+     ]
+    },
+    "hi": {
+     "subject": "नया समय: {newShort}",
+     "preview": "नया समय: {newShort}",
+     "heading": "?self|{name} जी, आपकी बुकिंग का समय बदल गया है।\n?other,!booker|{fullName} की बुकिंग का समय बदल गया है।\n?booker|{bookerName} जी, {fullName} की बुकिंग का समय बदल गया है।",
+     "facts": [
+      [
+       {
+        "k": "सेवा",
+        "v": "{service}"
+       },
+       {
+        "k": "किसके साथ",
+        "v": "{astro}"
+       },
+       {
+        "k": "नया समय",
+        "v": "{newWhen}"
+       },
+       {
+        "k": "पहले",
+        "v": "{when}"
+       },
+       {
+        "k": "कैसे",
+        "v": "Google Meet पर वीडियो कॉल",
+        "if": "meet"
+       },
+       {
+        "k": "कैसे",
+        "v": "फ़ोन कॉल। {astroShort} आपको कॉल करेंगे।",
+        "if": "phone"
+       },
+       {
+        "k": "कहाँ",
+        "v": "{meeting}",
+        "if": "visit"
+       },
+       {
+        "k": "नक्शा",
+        "v": "{mapUrl}",
+        "if": "visit"
+       },
+       {
+        "k": "कैसे",
+        "v": "{astroShort} आपसे संपर्क करके तय करेंगे।",
+        "if": "!meet,!phone,!visit"
+       }
+      ],
+      [
+       {
+        "k": "बुकिंग नंबर",
+        "v": "{number}",
+        "num": true
+       }
+      ]
+     ],
+     "after": "बदलाव या रद्द करने के लिए कृपया {astroShort} से {herPhone} पर संपर्क करें।",
+     "foot": [
+      "[brand]",
+      "कोई सवाल? इस ईमेल का जवाब दें।"
+     ],
+     "button": {
+      "t": "कॉल से जुड़ें",
+      "u": "meet",
+      "if": "meet"
+     },
+     "links": [
+      {
+       "t": "अपनी बुकिंग देखें",
+       "u": "myBooking"
+      }
+     ]
+    },
+    "hi-Latn": {
+     "subject": "Naya samay: {newShort}",
+     "preview": "Naya samay: {newShort}",
+     "heading": "?self|{name} ji, aapki booking ka samay badal gaya hai.\n?other,!booker|{fullName} ki booking ka samay badal gaya hai.\n?booker|{bookerName} ji, {fullName} ki booking ka samay badal gaya hai.",
+     "facts": [
+      [
+       {
+        "k": "Service",
+        "v": "{service}"
+       },
+       {
+        "k": "Kiske saath",
+        "v": "{astro}"
+       },
+       {
+        "k": "Naya samay",
+        "v": "{newWhen}"
+       },
+       {
+        "k": "Pehle",
+        "v": "{when}"
+       },
+       {
+        "k": "Kaise",
+        "v": "Google Meet par video call",
+        "if": "meet"
+       },
+       {
+        "k": "Kaise",
+        "v": "Phone call. {astroShort} aapko call karenge.",
+        "if": "phone"
+       },
+       {
+        "k": "Kahan",
+        "v": "{meeting}",
+        "if": "visit"
+       },
+       {
+        "k": "Map",
+        "v": "{mapUrl}",
+        "if": "visit"
+       },
+       {
+        "k": "Kaise",
+        "v": "{astroShort} aapse sampark karke tay karenge.",
+        "if": "!meet,!phone,!visit"
+       }
+      ],
+      [
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       }
+      ]
+     ],
+     "after": "Badlav ya cancel karne ke liye kripya {astroShort} se {herPhone} par sampark karein.",
+     "foot": [
+      "[brand]",
+      "Koi sawal? Is email ka jawab dijiye."
+     ],
+     "button": {
+      "t": "Call se judiye",
+      "u": "meet",
+      "if": "meet"
+     },
+     "links": [
+      {
+       "t": "Apni booking dekhiye",
+       "u": "myBooking"
+      }
+     ]
+    }
+   }
+  },
+  "reminder": {
+   "to": "visitor",
+   "grid": "booking_reminder",
+   "channels": [
+    "whatsapp",
+    "sms",
+    "email"
+   ],
+   "states": [
+    "meeting",
+    "other",
+    "booker"
+   ],
+   "whatsapp": {
+    "en": {
+     "header": "Booking reminder",
+     "body": "?self|Hello {name}, a reminder of your booking with {astro}.\n?other,!booker|Hello, a reminder of the booking for {fullName} with {astro}.\n?booker|Hello {bookerName}, a reminder of your booking for {fullName} with {astro}.\n\nService: {service}\nWhen: {when}\n?meet|How: video call on Google Meet. Join with the button below.\n?phone|How: phone call. {astroShort} will call you.\n?visit|Where: {meeting}\n?!meet,!phone,!visit|How: {astroShort} will contact you to arrange it.\nFee: {fee}\nBooking number: {number}\n\nTo change or cancel, please contact {astroShort} at {herPhone}.",
+     "footer": "[brand]",
+     "buttons": [
+      {
+       "t": "Join the call",
+       "u": "meet",
+       "if": "meet"
+      },
+      {
+       "t": "My booking",
+       "u": "myBooking"
+      }
+     ]
+    },
+    "hi": {
+     "header": "बुकिंग की याद",
+     "body": "?self|नमस्ते {name} जी, {astro} के साथ आपकी बुकिंग की याद दिला रहे हैं।\n?other,!booker|नमस्ते, {fullName} के लिए {astro} के साथ बुकिंग की याद दिला रहे हैं।\n?booker|नमस्ते {bookerName} जी, {fullName} के लिए {astro} के साथ आपकी बुकिंग की याद दिला रहे हैं।\n\nसेवा: {service}\nसमय: {when}\n?meet|कैसे: Google Meet पर वीडियो कॉल। नीचे दिए बटन से जुड़ें।\n?phone|कैसे: फ़ोन कॉल। {astroShort} आपको कॉल करेंगे।\n?visit|कहाँ: {meeting}\n?!meet,!phone,!visit|कैसे: {astroShort} आपसे संपर्क करके तय करेंगे।\nशुल्क: {fee}\nबुकिंग नंबर: {number}\n\nबदलाव या रद्द करने के लिए कृपया {astroShort} से {herPhone} पर संपर्क करें।",
+     "footer": "[brand]",
+     "buttons": [
+      {
+       "t": "कॉल से जुड़ें",
+       "u": "meet",
+       "if": "meet"
+      },
+      {
+       "t": "मेरी बुकिंग",
+       "u": "myBooking"
+      }
+     ]
+    },
+    "hi-Latn": {
+     "header": "Booking ki yaad",
+     "body": "?self|Namaste {name} ji, {astro} ke saath aapki booking ki yaad dila rahe hain.\n?other,!booker|Namaste, {fullName} ke liye {astro} ke saath booking ki yaad dila rahe hain.\n?booker|Namaste {bookerName} ji, {fullName} ke liye {astro} ke saath aapki booking ki yaad dila rahe hain.\n\nService: {service}\nSamay: {when}\n?meet|Kaise: Google Meet par video call. Neeche diye button se judiye.\n?phone|Kaise: phone call. {astroShort} aapko call karenge.\n?visit|Kahan: {meeting}\n?!meet,!phone,!visit|Kaise: {astroShort} aapse sampark karke tay karenge.\nFees: {fee}\nBooking number: {number}\n\nBadlav ya cancel karne ke liye kripya {astroShort} se {herPhone} par sampark karein.",
+     "footer": "[brand]",
+     "buttons": [
+      {
+       "t": "Call se judiye",
+       "u": "meet",
+       "if": "meet"
+      },
+      {
+       "t": "Meri booking",
+       "u": "myBooking"
+      }
+     ]
+    }
+   },
+   "sms": {
+    "en": "Reminder: {service} with {astroShort}, {newShort}. Booking {number}. To change or cancel, call {herPhone}. [brand]",
+    "hi": "याद दिला दें: {service}, {astroShort} के साथ, {newShort}। बुकिंग {number}। बदलाव या रद्द के लिए {herPhone} पर कॉल करें। [brand]",
+    "hi-Latn": "Yaad dila dein: {service}, {astroShort} ke saath, {newShort}. Booking {number}. Badlav ya cancel ke liye {herPhone} par call karein. [brand]"
+   },
+   "email": {
+    "en": {
+     "subject": "Reminder: {newShort}",
+     "preview": "Reminder: {newShort}",
+     "heading": "?self|A reminder of your booking, {name}.\n?other,!booker|A reminder of the booking for {fullName}.\n?booker|A reminder of your booking for {fullName}, {bookerName}.",
+     "facts": [
+      [
+       {
+        "k": "Service",
+        "v": "{service}"
+       },
+       {
+        "k": "With",
+        "v": "{astro}"
+       },
+       {
+        "k": "When",
+        "v": "{when}"
+       },
+       {
+        "k": "How",
+        "v": "Video call on Google Meet",
+        "if": "meet"
+       },
+       {
+        "k": "How",
+        "v": "Phone call. {astroShort} will call you.",
+        "if": "phone"
+       },
+       {
+        "k": "Where",
+        "v": "{meeting}",
+        "if": "visit"
+       },
+       {
+        "k": "Map",
+        "v": "{mapUrl}",
+        "if": "visit"
+       },
+       {
+        "k": "How",
+        "v": "{astroShort} will contact you to arrange it.",
+        "if": "!meet,!phone,!visit"
+       }
+      ],
+      [
+       {
+        "k": "Fee",
+        "v": "{fee}"
+       },
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       }
+      ]
+     ],
+     "after": "To change or cancel, please contact {astroShort} at {herPhone}.",
+     "foot": [
+      "[brand]",
+      "Questions? Reply to this email."
+     ],
+     "button": {
+      "t": "Join the call",
+      "u": "meet",
+      "if": "meet"
+     },
+     "links": [
+      {
+       "t": "See your booking",
+       "u": "myBooking"
+      }
+     ]
+    },
+    "hi": {
+     "subject": "याद दिला दें: {newShort}",
+     "preview": "याद दिला दें: {newShort}",
+     "heading": "?self|{name} जी, आपकी बुकिंग की याद।\n?other,!booker|{fullName} की बुकिंग की याद।\n?booker|{bookerName} जी, {fullName} की बुकिंग की याद।",
+     "facts": [
+      [
+       {
+        "k": "सेवा",
+        "v": "{service}"
+       },
+       {
+        "k": "किसके साथ",
+        "v": "{astro}"
+       },
+       {
+        "k": "समय",
+        "v": "{when}"
+       },
+       {
+        "k": "कैसे",
+        "v": "Google Meet पर वीडियो कॉल",
+        "if": "meet"
+       },
+       {
+        "k": "कैसे",
+        "v": "फ़ोन कॉल। {astroShort} आपको कॉल करेंगे।",
+        "if": "phone"
+       },
+       {
+        "k": "कहाँ",
+        "v": "{meeting}",
+        "if": "visit"
+       },
+       {
+        "k": "नक्शा",
+        "v": "{mapUrl}",
+        "if": "visit"
+       },
+       {
+        "k": "कैसे",
+        "v": "{astroShort} आपसे संपर्क करके तय करेंगे।",
+        "if": "!meet,!phone,!visit"
+       }
+      ],
+      [
+       {
+        "k": "शुल्क",
+        "v": "{fee}"
+       },
+       {
+        "k": "बुकिंग नंबर",
+        "v": "{number}",
+        "num": true
+       }
+      ]
+     ],
+     "after": "बदलाव या रद्द करने के लिए कृपया {astroShort} से {herPhone} पर संपर्क करें।",
+     "foot": [
+      "[brand]",
+      "कोई सवाल? इस ईमेल का जवाब दें।"
+     ],
+     "button": {
+      "t": "कॉल से जुड़ें",
+      "u": "meet",
+      "if": "meet"
+     },
+     "links": [
+      {
+       "t": "अपनी बुकिंग देखें",
+       "u": "myBooking"
+      }
+     ]
+    },
+    "hi-Latn": {
+     "subject": "Yaad dila dein: {newShort}",
+     "preview": "Yaad dila dein: {newShort}",
+     "heading": "?self|{name} ji, aapki booking ki yaad.\n?other,!booker|{fullName} ki booking ki yaad.\n?booker|{bookerName} ji, {fullName} ki booking ki yaad.",
+     "facts": [
+      [
+       {
+        "k": "Service",
+        "v": "{service}"
+       },
+       {
+        "k": "Kiske saath",
+        "v": "{astro}"
+       },
+       {
+        "k": "Samay",
+        "v": "{when}"
+       },
+       {
+        "k": "Kaise",
+        "v": "Google Meet par video call",
+        "if": "meet"
+       },
+       {
+        "k": "Kaise",
+        "v": "Phone call. {astroShort} aapko call karenge.",
+        "if": "phone"
+       },
+       {
+        "k": "Kahan",
+        "v": "{meeting}",
+        "if": "visit"
+       },
+       {
+        "k": "Map",
+        "v": "{mapUrl}",
+        "if": "visit"
+       },
+       {
+        "k": "Kaise",
+        "v": "{astroShort} aapse sampark karke tay karenge.",
+        "if": "!meet,!phone,!visit"
+       }
+      ],
+      [
+       {
+        "k": "Fees",
+        "v": "{fee}"
+       },
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       }
+      ]
+     ],
+     "after": "Badlav ya cancel karne ke liye kripya {astroShort} se {herPhone} par sampark karein.",
+     "foot": [
+      "[brand]",
+      "Koi sawal? Is email ka jawab dijiye."
+     ],
+     "button": {
+      "t": "Call se judiye",
+      "u": "meet",
+      "if": "meet"
+     },
+     "links": [
+      {
+       "t": "Apni booking dekhiye",
+       "u": "myBooking"
+      }
+     ]
+    }
+   }
+  },
+  "cancelled": {
+   "to": "visitor",
+   "grid": "booking_changed",
+   "channels": [
+    "whatsapp",
+    "sms",
+    "email"
+   ],
+   "states": [
+    "other",
+    "booker"
+   ],
+   "whatsapp": {
+    "en": {
+     "header": "Booking cancelled",
+     "body": "?self|Hello {name}, your booking with {astro} on {when} is cancelled.\n?other,!booker|Hello, the booking for {fullName} with {astro} on {when} is cancelled.\n?booker|Hello {bookerName}, your booking for {fullName} with {astro} on {when} is cancelled.\n\nService: {service}\nBooking number: {number}\n\nFor any questions, please contact {astroShort} at {herPhone}.",
+     "footer": "[brand]"
+    },
+    "hi": {
+     "header": "बुकिंग रद्द",
+     "body": "?self|नमस्ते {name} जी, {when} को {astro} के साथ आपकी बुकिंग रद्द हो गई है।\n?other,!booker|नमस्ते, {when} को {astro} के साथ {fullName} की बुकिंग रद्द हो गई है।\n?booker|नमस्ते {bookerName} जी, {when} को {astro} के साथ {fullName} की बुकिंग रद्द हो गई है।\n\nसेवा: {service}\nबुकिंग नंबर: {number}\n\nकिसी भी सवाल के लिए कृपया {astroShort} से {herPhone} पर संपर्क करें।",
+     "footer": "[brand]"
+    },
+    "hi-Latn": {
+     "header": "Booking cancel",
+     "body": "?self|Namaste {name} ji, {when} ko {astro} ke saath aapki booking cancel ho gayi hai.\n?other,!booker|Namaste, {when} ko {astro} ke saath {fullName} ki booking cancel ho gayi hai.\n?booker|Namaste {bookerName} ji, {when} ko {astro} ke saath {fullName} ki booking cancel ho gayi hai.\n\nService: {service}\nBooking number: {number}\n\nKoi bhi sawal ho to kripya {astroShort} se {herPhone} par sampark karein.",
+     "footer": "[brand]"
+    }
+   },
+   "sms": {
+    "en": "Booking {number} with {astroShort} on {newShort} is cancelled. Questions? Call {herPhone}. [brand]",
+    "hi": "बुकिंग {number}, {newShort}, {astroShort} के साथ, रद्द हो गई है। सवाल हो तो {herPhone} पर कॉल करें। [brand]",
+    "hi-Latn": "Booking {number}, {newShort}, {astroShort} ke saath, cancel ho gayi hai. Sawal ho to {herPhone} par call karein. [brand]"
+   },
+   "email": {
+    "en": {
+     "subject": "Booking cancelled: {newShort}",
+     "preview": "Booking cancelled: {newShort}",
+     "heading": "?self|Your booking is cancelled, {name}.\n?other,!booker|The booking for {fullName} is cancelled.\n?booker|Your booking for {fullName} is cancelled, {bookerName}.",
+     "facts": [
+      [
+       {
+        "k": "Service",
+        "v": "{service}"
+       },
+       {
+        "k": "With",
+        "v": "{astro}"
+       },
+       {
+        "k": "When",
+        "v": "{when}"
+       }
+      ],
+      [
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       }
+      ]
+     ],
+     "after": "For any questions, please contact {astroShort} at {herPhone}.",
+     "foot": [
+      "[brand]",
+      "Questions? Reply to this email."
+     ]
+    },
+    "hi": {
+     "subject": "बुकिंग रद्द: {newShort}",
+     "preview": "बुकिंग रद्द: {newShort}",
+     "heading": "?self|{name} जी, आपकी बुकिंग रद्द हो गई है।\n?other,!booker|{fullName} की बुकिंग रद्द हो गई है।\n?booker|{bookerName} जी, {fullName} की बुकिंग रद्द हो गई है।",
+     "facts": [
+      [
+       {
+        "k": "सेवा",
+        "v": "{service}"
+       },
+       {
+        "k": "किसके साथ",
+        "v": "{astro}"
+       },
+       {
+        "k": "समय",
+        "v": "{when}"
+       }
+      ],
+      [
+       {
+        "k": "बुकिंग नंबर",
+        "v": "{number}",
+        "num": true
+       }
+      ]
+     ],
+     "after": "किसी भी सवाल के लिए कृपया {astroShort} से {herPhone} पर संपर्क करें।",
+     "foot": [
+      "[brand]",
+      "कोई सवाल? इस ईमेल का जवाब दें।"
+     ]
+    },
+    "hi-Latn": {
+     "subject": "Booking cancel: {newShort}",
+     "preview": "Booking cancel: {newShort}",
+     "heading": "?self|{name} ji, aapki booking cancel ho gayi hai.\n?other,!booker|{fullName} ki booking cancel ho gayi hai.\n?booker|{bookerName} ji, {fullName} ki booking cancel ho gayi hai.",
+     "facts": [
+      [
+       {
+        "k": "Service",
+        "v": "{service}"
+       },
+       {
+        "k": "Kiske saath",
+        "v": "{astro}"
+       },
+       {
+        "k": "Samay",
+        "v": "{when}"
+       }
+      ],
+      [
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       }
+      ]
+     ],
+     "after": "Koi bhi sawal ho to kripya {astroShort} se {herPhone} par sampark karein.",
+     "foot": [
+      "[brand]",
+      "Koi sawal? Is email ka jawab dijiye."
+     ]
+    }
+   }
+  },
+  "bookingTeacher": {
+   "to": "her",
+   "grid": "booking_new",
+   "channels": [
+    "whatsapp",
+    "sms",
+    "email"
+   ],
+   "states": [
+    "booker",
+    "minor",
+    "q",
+    "birth"
+   ],
+   "whatsapp": {
+    "en": {
+     "header": "New booking",
+     "body": "New booking for {when}.\n\nName: {nameAge}\n?booker|Booked by: {bookedBy}\n?minor|Guardian agreed: {guardianAgreed}\nContact: {visitorContact}\n?birth|Birth: {births}\n?q|Note: “{question}”\n\nService: {service}\nHow: {meeting}\nFee: {feeHer}\nBooking number: {number}.",
+     "footer": "[brand]"
+    },
+    "hi": {
+     "header": "नई बुकिंग",
+     "body": "नई बुकिंग: {when}।\n\nनाम: {nameAge}\n?booker|बुक करने वाले: {bookedBy}\n?minor|अभिभावक की सहमति: {guardianAgreed}\nसंपर्क: {visitorContact}\n?birth|जन्म: {births}\n?q|नोट: “{question}”\n\nसेवा: {service}\nकैसे: {meeting}\nशुल्क: {feeHer}\nबुकिंग नंबर: {number}.",
+     "footer": "[brand]"
+    },
+    "hi-Latn": {
+     "header": "Nayi booking",
+     "body": "Nayi booking: {when}.\n\nNaam: {nameAge}\n?booker|Book karne wale: {bookedBy}\n?minor|Abhibhavak ki sahmati: {guardianAgreed}\nSampark: {visitorContact}\n?birth|Janm: {births}\n?q|Note: “{question}”\n\nService: {service}\nKaise: {meeting}\nFees: {feeHer}\nBooking number: {number}.",
+     "footer": "[brand]"
+    }
+   },
+   "sms": {
+    "en": "New booking: {fullName}, {service}, {newShort}. Booking {number}. Details are in your WhatsApp or email. [brand]",
+    "hi": "नई बुकिंग: {fullName}, {service}, {newShort}। बुकिंग {number}। पूरी जानकारी व्हाट्सऐप या ईमेल में है। [brand]",
+    "hi-Latn": "Nayi booking: {fullName}, {service}, {newShort}. Booking {number}. Poori jankari WhatsApp ya email mein hai. [brand]"
+   },
+   "email": {
+    "en": {
+     "subject": "New booking: {newShort}",
+     "preview": "New booking: {newShort}",
+     "heading": "New booking for {when}.",
+     "facts": [
+      [
+       {
+        "k": "Name",
+        "v": "{nameAge}"
+       },
+       {
+        "k": "Booked by",
+        "v": "{bookedBy}",
+        "if": "booker"
+       },
+       {
+        "k": "Guardian agreed",
+        "v": "{guardianAgreed}",
+        "if": "minor"
+       },
+       {
+        "k": "Contact",
+        "v": "{visitorContact}"
+       },
+       {
+        "k": "Birth",
+        "v": "{births}",
+        "if": "birth"
+       },
+       {
+        "k": "Note",
+        "v": "{question}",
+        "if": "q"
+       }
+      ],
+      [
+       {
+        "k": "Service",
+        "v": "{service}"
+       },
+       {
+        "k": "When",
+        "v": "{when}"
+       },
+       {
+        "k": "How",
+        "v": "{meeting}"
+       },
+       {
+        "k": "Fee",
+        "v": "{feeHer}"
+       },
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       }
+      ]
+     ],
+     "foot": [
+      "[brand]"
+     ]
+    },
+    "hi": {
+     "subject": "नई बुकिंग: {newShort}",
+     "preview": "नई बुकिंग: {newShort}",
+     "heading": "नई बुकिंग: {when}।",
+     "facts": [
+      [
+       {
+        "k": "नाम",
+        "v": "{nameAge}"
+       },
+       {
+        "k": "बुक करने वाले",
+        "v": "{bookedBy}",
+        "if": "booker"
+       },
+       {
+        "k": "अभिभावक की सहमति",
+        "v": "{guardianAgreed}",
+        "if": "minor"
+       },
+       {
+        "k": "संपर्क",
+        "v": "{visitorContact}"
+       },
+       {
+        "k": "जन्म",
+        "v": "{births}",
+        "if": "birth"
+       },
+       {
+        "k": "नोट",
+        "v": "{question}",
+        "if": "q"
+       }
+      ],
+      [
+       {
+        "k": "सेवा",
+        "v": "{service}"
+       },
+       {
+        "k": "समय",
+        "v": "{when}"
+       },
+       {
+        "k": "कैसे",
+        "v": "{meeting}"
+       },
+       {
+        "k": "शुल्क",
+        "v": "{feeHer}"
+       },
+       {
+        "k": "बुकिंग नंबर",
+        "v": "{number}",
+        "num": true
+       }
+      ]
+     ],
+     "foot": [
+      "[brand]"
+     ]
+    },
+    "hi-Latn": {
+     "subject": "Nayi booking: {newShort}",
+     "preview": "Nayi booking: {newShort}",
+     "heading": "Nayi booking: {when}.",
+     "facts": [
+      [
+       {
+        "k": "Naam",
+        "v": "{nameAge}"
+       },
+       {
+        "k": "Book karne wale",
+        "v": "{bookedBy}",
+        "if": "booker"
+       },
+       {
+        "k": "Abhibhavak ki sahmati",
+        "v": "{guardianAgreed}",
+        "if": "minor"
+       },
+       {
+        "k": "Sampark",
+        "v": "{visitorContact}"
+       },
+       {
+        "k": "Janm",
+        "v": "{births}",
+        "if": "birth"
+       },
+       {
+        "k": "Note",
+        "v": "{question}",
+        "if": "q"
+       }
+      ],
+      [
+       {
+        "k": "Service",
+        "v": "{service}"
+       },
+       {
+        "k": "Samay",
+        "v": "{when}"
+       },
+       {
+        "k": "Kaise",
+        "v": "{meeting}"
+       },
+       {
+        "k": "Fees",
+        "v": "{feeHer}"
+       },
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       }
+      ]
+     ],
+     "foot": [
+      "[brand]"
+     ]
+    }
+   }
+  },
+  "movedTeacher": {
+   "to": "her",
+   "grid": "booking_new",
+   "channels": [
+    "whatsapp",
+    "sms",
+    "email"
+   ],
+   "states": [
+    "booker",
+    "minor",
+    "q",
+    "birth"
+   ],
+   "whatsapp": {
+    "en": {
+     "header": "Booking time changed",
+     "body": "A booking has a new time.\n\nNew time: {newWhen}\nEarlier: {when}\n\nName: {nameAge}\n?booker|Booked by: {bookedBy}\n?minor|Guardian agreed: {guardianAgreed}\nContact: {visitorContact}\n?birth|Birth: {births}\n?q|Note: “{question}”\n\nService: {service}\nHow: {meeting}\nBooking number: {number}.",
+     "footer": "[brand]"
+    },
+    "hi": {
+     "header": "बुकिंग का समय बदला",
+     "body": "एक बुकिंग का समय बदल गया है।\n\nनया समय: {newWhen}\nपहले: {when}\n\nनाम: {nameAge}\n?booker|बुक करने वाले: {bookedBy}\n?minor|अभिभावक की सहमति: {guardianAgreed}\nसंपर्क: {visitorContact}\n?birth|जन्म: {births}\n?q|नोट: “{question}”\n\nसेवा: {service}\nकैसे: {meeting}\nबुकिंग नंबर: {number}.",
+     "footer": "[brand]"
+    },
+    "hi-Latn": {
+     "header": "Booking ka samay badla",
+     "body": "Ek booking ka samay badal gaya hai.\n\nNaya samay: {newWhen}\nPehle: {when}\n\nNaam: {nameAge}\n?booker|Book karne wale: {bookedBy}\n?minor|Abhibhavak ki sahmati: {guardianAgreed}\nSampark: {visitorContact}\n?birth|Janm: {births}\n?q|Note: “{question}”\n\nService: {service}\nKaise: {meeting}\nBooking number: {number}.",
+     "footer": "[brand]"
+    }
+   },
+   "sms": {
+    "en": "Booking {number} has a new time: {fullName}, {newShort}. [brand]",
+    "hi": "बुकिंग {number} का नया समय: {fullName}, {newShort}। [brand]",
+    "hi-Latn": "Booking {number} ka naya samay: {fullName}, {newShort}. [brand]"
+   },
+   "email": {
+    "en": {
+     "subject": "New time: {newShort}",
+     "preview": "New time: {newShort}",
+     "heading": "A booking has a new time.",
+     "facts": [
+      [
+       {
+        "k": "New time",
+        "v": "{newWhen}"
+       },
+       {
+        "k": "Earlier",
+        "v": "{when}"
+       },
+       {
+        "k": "Service",
+        "v": "{service}"
+       },
+       {
+        "k": "How",
+        "v": "{meeting}"
+       },
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       }
+      ],
+      [
+       {
+        "k": "Name",
+        "v": "{nameAge}"
+       },
+       {
+        "k": "Booked by",
+        "v": "{bookedBy}",
+        "if": "booker"
+       },
+       {
+        "k": "Guardian agreed",
+        "v": "{guardianAgreed}",
+        "if": "minor"
+       },
+       {
+        "k": "Contact",
+        "v": "{visitorContact}"
+       },
+       {
+        "k": "Birth",
+        "v": "{births}",
+        "if": "birth"
+       },
+       {
+        "k": "Note",
+        "v": "{question}",
+        "if": "q"
+       }
+      ]
+     ],
+     "foot": [
+      "[brand]"
+     ]
+    },
+    "hi": {
+     "subject": "नया समय: {newShort}",
+     "preview": "नया समय: {newShort}",
+     "heading": "एक बुकिंग का समय बदल गया है।",
+     "facts": [
+      [
+       {
+        "k": "नया समय",
+        "v": "{newWhen}"
+       },
+       {
+        "k": "पहले",
+        "v": "{when}"
+       },
+       {
+        "k": "सेवा",
+        "v": "{service}"
+       },
+       {
+        "k": "कैसे",
+        "v": "{meeting}"
+       },
+       {
+        "k": "बुकिंग नंबर",
+        "v": "{number}",
+        "num": true
+       }
+      ],
+      [
+       {
+        "k": "नाम",
+        "v": "{nameAge}"
+       },
+       {
+        "k": "बुक करने वाले",
+        "v": "{bookedBy}",
+        "if": "booker"
+       },
+       {
+        "k": "अभिभावक की सहमति",
+        "v": "{guardianAgreed}",
+        "if": "minor"
+       },
+       {
+        "k": "संपर्क",
+        "v": "{visitorContact}"
+       },
+       {
+        "k": "जन्म",
+        "v": "{births}",
+        "if": "birth"
+       },
+       {
+        "k": "नोट",
+        "v": "{question}",
+        "if": "q"
+       }
+      ]
+     ],
+     "foot": [
+      "[brand]"
+     ]
+    },
+    "hi-Latn": {
+     "subject": "Naya samay: {newShort}",
+     "preview": "Naya samay: {newShort}",
+     "heading": "Ek booking ka samay badal gaya hai.",
+     "facts": [
+      [
+       {
+        "k": "Naya samay",
+        "v": "{newWhen}"
+       },
+       {
+        "k": "Pehle",
+        "v": "{when}"
+       },
+       {
+        "k": "Service",
+        "v": "{service}"
+       },
+       {
+        "k": "Kaise",
+        "v": "{meeting}"
+       },
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       }
+      ],
+      [
+       {
+        "k": "Naam",
+        "v": "{nameAge}"
+       },
+       {
+        "k": "Book karne wale",
+        "v": "{bookedBy}",
+        "if": "booker"
+       },
+       {
+        "k": "Abhibhavak ki sahmati",
+        "v": "{guardianAgreed}",
+        "if": "minor"
+       },
+       {
+        "k": "Sampark",
+        "v": "{visitorContact}"
+       },
+       {
+        "k": "Janm",
+        "v": "{births}",
+        "if": "birth"
+       },
+       {
+        "k": "Note",
+        "v": "{question}",
+        "if": "q"
+       }
+      ]
+     ],
+     "foot": [
+      "[brand]"
+     ]
+    }
+   }
+  },
+  "cancelledTeacher": {
+   "to": "her",
+   "grid": "booking_new",
+   "channels": [
+    "whatsapp",
+    "sms",
+    "email"
+   ],
+   "states": [
+    "booker"
+   ],
+   "whatsapp": {
+    "en": {
+     "header": "Booking cancelled",
+     "body": "A booking is cancelled.\n\nWhen: {when}\nService: {service}\n\nName: {nameAge}\n?booker|Booked by: {bookedBy}\nContact: {visitorContact}\n\nBooking number: {number}.",
+     "footer": "[brand]"
+    },
+    "hi": {
+     "header": "बुकिंग रद्द",
+     "body": "एक बुकिंग रद्द हो गई है।\n\nसमय: {when}\nसेवा: {service}\n\nनाम: {nameAge}\n?booker|बुक करने वाले: {bookedBy}\nसंपर्क: {visitorContact}\n\nबुकिंग नंबर: {number}.",
+     "footer": "[brand]"
+    },
+    "hi-Latn": {
+     "header": "Booking cancel",
+     "body": "Ek booking cancel ho gayi hai.\n\nSamay: {when}\nService: {service}\n\nNaam: {nameAge}\n?booker|Book karne wale: {bookedBy}\nSampark: {visitorContact}\n\nBooking number: {number}.",
+     "footer": "[brand]"
+    }
+   },
+   "sms": {
+    "en": "Booking {number} cancelled: {fullName}, {service}, {newShort}. [brand]",
+    "hi": "बुकिंग {number} रद्द: {fullName}, {service}, {newShort}। [brand]",
+    "hi-Latn": "Booking {number} cancel: {fullName}, {service}, {newShort}. [brand]"
+   },
+   "email": {
+    "en": {
+     "subject": "Cancelled: {newShort}",
+     "preview": "Cancelled: {newShort}",
+     "heading": "A booking is cancelled.",
+     "facts": [
+      [
+       {
+        "k": "When",
+        "v": "{when}"
+       },
+       {
+        "k": "Service",
+        "v": "{service}"
+       },
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       }
+      ],
+      [
+       {
+        "k": "Name",
+        "v": "{nameAge}"
+       },
+       {
+        "k": "Booked by",
+        "v": "{bookedBy}",
+        "if": "booker"
+       },
+       {
+        "k": "Contact",
+        "v": "{visitorContact}"
+       }
+      ]
+     ],
+     "foot": [
+      "[brand]"
+     ]
+    },
+    "hi": {
+     "subject": "रद्द: {newShort}",
+     "preview": "रद्द: {newShort}",
+     "heading": "एक बुकिंग रद्द हो गई है।",
+     "facts": [
+      [
+       {
+        "k": "समय",
+        "v": "{when}"
+       },
+       {
+        "k": "सेवा",
+        "v": "{service}"
+       },
+       {
+        "k": "बुकिंग नंबर",
+        "v": "{number}",
+        "num": true
+       }
+      ],
+      [
+       {
+        "k": "नाम",
+        "v": "{nameAge}"
+       },
+       {
+        "k": "बुक करने वाले",
+        "v": "{bookedBy}",
+        "if": "booker"
+       },
+       {
+        "k": "संपर्क",
+        "v": "{visitorContact}"
+       }
+      ]
+     ],
+     "foot": [
+      "[brand]"
+     ]
+    },
+    "hi-Latn": {
+     "subject": "Cancel: {newShort}",
+     "preview": "Cancel: {newShort}",
+     "heading": "Ek booking cancel ho gayi hai.",
+     "facts": [
+      [
+       {
+        "k": "Samay",
+        "v": "{when}"
+       },
+       {
+        "k": "Service",
+        "v": "{service}"
+       },
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       }
+      ],
+      [
+       {
+        "k": "Naam",
+        "v": "{nameAge}"
+       },
+       {
+        "k": "Book karne wale",
+        "v": "{bookedBy}",
+        "if": "booker"
+       },
+       {
+        "k": "Sampark",
+        "v": "{visitorContact}"
+       }
+      ]
+     ],
+     "foot": [
+      "[brand]"
+     ]
+    }
+   }
+  },
+  "paymentReview": {
+   "to": "her",
+   "grid": "booking_new",
+   "channels": [
+    "whatsapp",
+    "sms",
+    "email"
+   ],
+   "states": [],
+   "whatsapp": {
+    "en": {
+     "header": "Payment to check",
+     "body": "A payment needs your attention. It does not confirm a booking.\n\nBooking number: {number}\nPayment: {ref}\nAmount: {total}\n\nPlease check it in your Razorpay account.",
+     "footer": "[brand]"
+    },
+    "hi": {
+     "header": "भुगतान देखना है",
+     "body": "एक भुगतान पर आपका ध्यान चाहिए। इससे कोई बुकिंग पक्की नहीं होती।\n\nबुकिंग नंबर: {number}\nभुगतान: {ref}\nराशि: {total}\n\nकृपया इसे अपने Razorpay खाते में देखें।",
+     "footer": "[brand]"
+    },
+    "hi-Latn": {
+     "header": "Payment dekhna hai",
+     "body": "Ek payment par aapka dhyan chahiye. Isse koi booking pakki nahin hoti.\n\nBooking number: {number}\nPayment: {ref}\nRashi: {total}\n\nKripya ise apne Razorpay account mein dekhiye.",
+     "footer": "[brand]"
+    }
+   },
+   "sms": {
+    "en": "A payment for booking {number} needs your check in Razorpay. It does not confirm a booking. [brand]",
+    "hi": "बुकिंग {number} का एक भुगतान Razorpay में देखना है। इससे बुकिंग पक्की नहीं होती। [brand]",
+    "hi-Latn": "Booking {number} ka ek payment Razorpay mein dekhna hai. Isse booking pakki nahin hoti. [brand]"
+   },
+   "email": {
+    "en": {
+     "subject": "Payment to check: booking {number}",
+     "heading": "A payment needs your attention. It does not confirm a booking.",
+     "facts": [
+      [
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       },
+       {
+        "k": "Payment",
+        "v": "{ref}"
+       },
+       {
+        "k": "Amount",
+        "v": "{total}"
+       }
+      ]
+     ],
+     "after": "Please check it in your Razorpay account.",
+     "foot": [
+      "[brand]"
+     ],
+     "preview": "Payment to check: booking {number}"
+    },
+    "hi": {
+     "subject": "भुगतान देखना है: बुकिंग {number}",
+     "heading": "एक भुगतान पर आपका ध्यान चाहिए। इससे कोई बुकिंग पक्की नहीं होती।",
+     "facts": [
+      [
+       {
+        "k": "बुकिंग नंबर",
+        "v": "{number}",
+        "num": true
+       },
+       {
+        "k": "भुगतान",
+        "v": "{ref}"
+       },
+       {
+        "k": "राशि",
+        "v": "{total}"
+       }
+      ]
+     ],
+     "after": "कृपया इसे अपने Razorpay खाते में देखें।",
+     "foot": [
+      "[brand]"
+     ],
+     "preview": "भुगतान देखना है: बुकिंग {number}"
+    },
+    "hi-Latn": {
+     "subject": "Payment dekhna hai: booking {number}",
+     "heading": "Ek payment par aapka dhyan chahiye. Isse koi booking pakki nahin hoti.",
+     "facts": [
+      [
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true
+       },
+       {
+        "k": "Payment",
+        "v": "{ref}"
+       },
+       {
+        "k": "Rashi",
+        "v": "{total}"
+       }
+      ]
+     ],
+     "after": "Kripya ise apne Razorpay account mein dekhiye.",
+     "foot": [
+      "[brand]"
+     ],
+     "preview": "Payment dekhna hai: booking {number}"
+    }
+   }
+  },
+  "enqTeacher": {
+   "to": "her",
+   "grid": "enquiry_new",
+   "channels": [
+    "whatsapp",
+    "sms",
+    "email"
+   ],
+   "states": [
+    "course",
+    "email",
+    "topics",
+    "note"
+   ],
+   "whatsapp": {
+    "en": {
+     "header": "New course enquiry",
+     "body": "New course enquiry from {learnerFull}.\n\nMobile: {lMobile}\n?email|Email: {lEmail}\n?course|Course: {course}\n?nocourse|Course: not decided yet\n?topics|Topics: {topics}\n?note|Note: “{note}”\n\nEnquiry {interestId}, sent {sentOn}.",
+     "footer": "[brand]"
+    },
+    "hi": {
+     "header": "कोर्स की नई पूछताछ",
+     "body": "कोर्स के बारे में नई पूछताछ, {learnerFull} से।\n\nमोबाइल: {lMobile}\n?email|ईमेल: {lEmail}\n?course|कोर्स: {course}\n?nocourse|कोर्स: अभी तय नहीं\n?topics|विषय: {topics}\n?note|नोट: “{note}”\n\nपूछताछ {interestId}, भेजी गई {sentOn}।",
+     "footer": "[brand]"
+    },
+    "hi-Latn": {
+     "header": "Course ki nayi enquiry",
+     "body": "Course ke baare mein nayi enquiry, {learnerFull} se.\n\nMobile: {lMobile}\n?email|Email: {lEmail}\n?course|Course: {course}\n?nocourse|Course: abhi tay nahin\n?topics|Vishay: {topics}\n?note|Note: “{note}”\n\nEnquiry {interestId}, bheji gayi {sentOn}.",
+     "footer": "[brand]"
+    }
+   },
+   "sms": {
+    "en": "Course enquiry: {learnerFull}, {lMobile}. Details are in your WhatsApp or email. [brand]",
+    "hi": "कोर्स की पूछताछ: {learnerFull}, {lMobile}। पूरी जानकारी व्हाट्सऐप या ईमेल में है। [brand]",
+    "hi-Latn": "Course enquiry: {learnerFull}, {lMobile}. Poori jankari WhatsApp ya email mein hai. [brand]"
+   },
+   "email": {
+    "en": {
+     "subject": "Course enquiry: {learnerFull}",
+     "heading": "New course enquiry from {learnerFull}.",
+     "facts": [
+      [
+       {
+        "k": "Mobile",
+        "v": "{lMobile}"
+       },
+       {
+        "k": "Email",
+        "v": "{lEmail}",
+        "if": "email"
+       }
+      ],
+      [
+       {
+        "k": "Course",
+        "v": "{course}",
+        "if": "course"
+       },
+       {
+        "k": "Course",
+        "v": "not decided yet",
+        "if": "nocourse"
+       },
+       {
+        "k": "Topics",
+        "v": "{topics}",
+        "if": "topics"
+       },
+       {
+        "k": "Note",
+        "v": "{note}",
+        "if": "note"
+       }
+      ]
+     ],
+     "after": "Enquiry {interestId}, sent {sentOn}.",
+     "foot": [
+      "[brand]"
+     ],
+     "preview": "Course enquiry: {learnerFull}"
+    },
+    "hi": {
+     "subject": "कोर्स की पूछताछ: {learnerFull}",
+     "heading": "कोर्स के बारे में नई पूछताछ, {learnerFull} से।",
+     "facts": [
+      [
+       {
+        "k": "मोबाइल",
+        "v": "{lMobile}"
+       },
+       {
+        "k": "ईमेल",
+        "v": "{lEmail}",
+        "if": "email"
+       }
+      ],
+      [
+       {
+        "k": "कोर्स",
+        "v": "{course}",
+        "if": "course"
+       },
+       {
+        "k": "कोर्स",
+        "v": "अभी तय नहीं",
+        "if": "nocourse"
+       },
+       {
+        "k": "विषय",
+        "v": "{topics}",
+        "if": "topics"
+       },
+       {
+        "k": "नोट",
+        "v": "{note}",
+        "if": "note"
+       }
+      ]
+     ],
+     "after": "पूछताछ {interestId}, भेजी गई {sentOn}।",
+     "foot": [
+      "[brand]"
+     ],
+     "preview": "कोर्स की पूछताछ: {learnerFull}"
+    },
+    "hi-Latn": {
+     "subject": "Course enquiry: {learnerFull}",
+     "heading": "Course ke baare mein nayi enquiry, {learnerFull} se.",
+     "facts": [
+      [
+       {
+        "k": "Mobile",
+        "v": "{lMobile}"
+       },
+       {
+        "k": "Email",
+        "v": "{lEmail}",
+        "if": "email"
+       }
+      ],
+      [
+       {
+        "k": "Course",
+        "v": "{course}",
+        "if": "course"
+       },
+       {
+        "k": "Course",
+        "v": "abhi tay nahin",
+        "if": "nocourse"
+       },
+       {
+        "k": "Vishay",
+        "v": "{topics}",
+        "if": "topics"
+       },
+       {
+        "k": "Note",
+        "v": "{note}",
+        "if": "note"
+       }
+      ]
+     ],
+     "after": "Enquiry {interestId}, bheji gayi {sentOn}.",
+     "foot": [
+      "[brand]"
+     ],
+     "preview": "Course enquiry: {learnerFull}"
+    }
+   }
+  },
+  "enqAck": {
+   "to": "visitor",
+   "grid": "enquiry_received",
+   "channels": [
+    "whatsapp",
+    "sms",
+    "email"
+   ],
+   "states": [
+    "course"
+   ],
+   "whatsapp": {
+    "en": {
+     "header": "Enquiry received",
+     "body": "Hello {learner}, your course enquiry has reached {astroShort}.\n\n?course|Course: {course}\n?nocourse|Course: not decided yet\n\nYou will hear back from {astroShort} on this number. To talk sooner, call {herPhone}.",
+     "footer": "[brand]"
+    },
+    "hi": {
+     "header": "पूछताछ मिल गई",
+     "body": "नमस्ते {learner} जी, कोर्स के बारे में आपकी पूछताछ {astroShort} तक पहुँच गई है।\n\n?course|कोर्स: {course}\n?nocourse|कोर्स: अभी तय नहीं\n\nआपसे इसी नंबर पर संपर्क किया जाएगा। पहले बात करनी हो तो {herPhone} पर कॉल करें।",
+     "footer": "[brand]"
+    },
+    "hi-Latn": {
+     "header": "Enquiry mil gayi",
+     "body": "Namaste {learner} ji, course ke baare mein aapki enquiry {astroShort} tak pahunch gayi hai.\n\n?course|Course: {course}\n?nocourse|Course: abhi tay nahin\n\nAapse isi number par sampark kiya jayega. Pehle baat karni ho to {herPhone} par call karein.",
+     "footer": "[brand]"
+    }
+   },
+   "sms": {
+    "en": "Your course enquiry has reached {astroShort}. To reach {astroShort} first, call {herPhone}. [brand]",
+    "hi": "आपकी पूछताछ {astroShort} तक पहुँच गई है। पहले बात करनी हो तो {herPhone} पर कॉल करें। [brand]",
+    "hi-Latn": "Aapki enquiry {astroShort} tak pahunch gayi hai. Pehle baat karni ho to {herPhone} par call karein. [brand]"
+   },
+   "email": {
+    "en": {
+     "subject": "Your enquiry has reached {astroShort}",
+     "heading": "Hello {learner}, your course enquiry has reached {astroShort}.",
+     "facts": [
+      [
+       {
+        "k": "Course",
+        "v": "{course}",
+        "if": "course"
+       },
+       {
+        "k": "Course",
+        "v": "not decided yet",
+        "if": "nocourse"
+       }
+      ]
+     ],
+     "after": "You will hear back from {astroShort} on this number. To talk sooner, call {herPhone}.",
+     "foot": [
+      "[brand]",
+      "Questions? Reply to this email."
+     ],
+     "preview": "Your enquiry has reached {astroShort}"
+    },
+    "hi": {
+     "subject": "आपकी पूछताछ {astroShort} तक पहुँच गई",
+     "heading": "नमस्ते {learner} जी, कोर्स के बारे में आपकी पूछताछ {astroShort} तक पहुँच गई है।",
+     "facts": [
+      [
+       {
+        "k": "कोर्स",
+        "v": "{course}",
+        "if": "course"
+       },
+       {
+        "k": "कोर्स",
+        "v": "अभी तय नहीं",
+        "if": "nocourse"
+       }
+      ]
+     ],
+     "after": "आपसे इसी नंबर पर संपर्क किया जाएगा। पहले बात करनी हो तो {herPhone} पर कॉल करें।",
+     "foot": [
+      "[brand]",
+      "कोई सवाल? इस ईमेल का जवाब दें।"
+     ],
+     "preview": "आपकी पूछताछ {astroShort} तक पहुँच गई"
+    },
+    "hi-Latn": {
+     "subject": "Aapki enquiry {astroShort} tak pahunch gayi",
+     "heading": "Namaste {learner} ji, course ke baare mein aapki enquiry {astroShort} tak pahunch gayi hai.",
+     "facts": [
+      [
+       {
+        "k": "Course",
+        "v": "{course}",
+        "if": "course"
+       },
+       {
+        "k": "Course",
+        "v": "abhi tay nahin",
+        "if": "nocourse"
+       }
+      ]
+     ],
+     "after": "Aapse isi number par sampark kiya jayega. Pehle baat karni ho to {herPhone} par call karein.",
+     "foot": [
+      "[brand]",
+      "Koi sawal? Is email ka jawab dijiye."
+     ],
+     "preview": "Aapki enquiry {astroShort} tak pahunch gayi"
+    }
+   }
+  },
+  "code": {
+   "to": "visitor",
+   "grid": "security",
+   "channels": [
+    "sms"
+   ],
+   "states": [],
+   "sms": {
+    "en": "Your booking code is {code}. It works for 10 minutes. Do not share it with anyone. [brand]",
+    "hi": "आपका बुकिंग कोड {code} है। यह 10 मिनट तक चलेगा। इसे किसी को न बताएँ। [brand]",
+    "hi-Latn": "Aapka booking code {code} hai. Yeh 10 minute tak chalega. Ise kisi ko na batayein. [brand]"
+   }
+  },
+  "lookupCode": {
+   "to": "visitor",
+   "grid": "security",
+   "channels": [
+    "sms",
+    "email"
+   ],
+   "states": [],
+   "sms": {
+    "en": "Your code to see your bookings is {code}. It works for 10 minutes. Do not share it with anyone. [brand]",
+    "hi": "अपनी बुकिंग देखने का कोड {code} है। यह 10 मिनट तक चलेगा। इसे किसी को न बताएँ। [brand]",
+    "hi-Latn": "Apni booking dekhne ka code {code} hai. Yeh 10 minute tak chalega. Ise kisi ko na batayein. [brand]"
+   },
+   "email": {
+    "en": {
+     "subject": "Your code to see your bookings",
+     "heading": "Your code to see your bookings",
+     "facts": [
+      [
+       {
+        "k": "Code",
+        "v": "{code}",
+        "num": true
+       }
+      ]
+     ],
+     "after": "It works for 10 minutes. Do not share it with anyone. If you did not ask for it, you can ignore this email.",
+     "foot": [
+      "[brand]"
+     ],
+     "preview": "Your code to see your bookings"
+    },
+    "hi": {
+     "subject": "अपनी बुकिंग देखने का कोड",
+     "heading": "अपनी बुकिंग देखने का कोड",
+     "facts": [
+      [
+       {
+        "k": "कोड",
+        "v": "{code}",
+        "num": true
+       }
+      ]
+     ],
+     "after": "यह 10 मिनट तक चलेगा। इसे किसी को न बताएँ। अगर आपने यह नहीं माँगा, तो इस ईमेल को छोड़ दें।",
+     "foot": [
+      "[brand]"
+     ],
+     "preview": "अपनी बुकिंग देखने का कोड"
+    },
+    "hi-Latn": {
+     "subject": "Apni booking dekhne ka code",
+     "heading": "Apni booking dekhne ka code",
+     "facts": [
+      [
+       {
+        "k": "Code",
+        "v": "{code}",
+        "num": true
+       }
+      ]
+     ],
+     "after": "Yeh 10 minute tak chalega. Ise kisi ko na batayein. Agar aapne yeh nahin maanga, to is email ko chhod dijiye.",
+     "foot": [
+      "[brand]"
+     ],
+     "preview": "Apni booking dekhne ka code"
+    }
+   }
+  },
+  "teamNotice": {
+   "to": "team",
+   "grid": "team",
+   "channels": [
+    "email"
+   ],
+   "states": [
+    "form"
+   ],
+   "languages": [
+    "en"
+   ],
+   "email": {
+    "en": {
+     "subject": "?account|A payment account needs attention\n?meetwait|A confirmation is waiting for its Meet\n?daylimit|The daily message limit was reached",
+     "heading": "?refused|Razorpay refused the payment account's keys.\n?nokeys|The payment account's keys are missing on the host.\n?mismatch|The payment account's keys belong to another Razorpay account.\n?meetwait|A confirmation is still waiting for its Google Meet link.\n?daylimit|Today's limit of {limit} WhatsApp and SMS messages was reached.",
+     "facts": [
+      [
+       {
+        "k": "Account",
+        "v": "{astro}",
+        "if": "account"
+       },
+       {
+        "k": "Marked",
+        "v": "{markedAt}",
+        "if": "account"
+       },
+       {
+        "k": "Booking number",
+        "v": "{number}",
+        "num": true,
+        "if": "meetwait"
+       },
+       {
+        "k": "Service",
+        "v": "{service}",
+        "if": "meetwait"
+       },
+       {
+        "k": "When",
+        "v": "{when}",
+        "if": "meetwait"
+       }
+      ]
+     ],
+     "after": "?daylimit|Messages after the limit are not sent today. Sending starts again after midnight, India time.",
+     "foot": [
+      "[brand]"
+     ],
+     "preview": "?account|A payment account needs attention\n?meetwait|A confirmation is waiting for its Meet\n?daylimit|The daily message limit was reached"
+    }
+   }
+  }
+ }
+}

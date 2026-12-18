@@ -101,3 +101,84 @@ class EnquiryBoundaries(TestCase):
         with self.assertRaises(ValueError):public_enquiry(None)
         with self.assertRaises(ValueError):public_enquiry({'code':'ok'})
         self.assertEqual(public_enquiry({'code':'please_wait','payload':'private'}),{'code':'please_wait'})
+
+    def test_email_code_enquiries_and_course_interests_never_accept_each_other(self):
+        # Two contracts, two routes (D11): neither model silently reads the other's request.
+        from appointment_system.contact import InterestInput
+        from .test_interest_input import body as interest
+        with self.assertRaises(ValueError):EnquiryInput(**interest())
+        with self.assertRaises(ValueError):InterestInput(**self.body())
+        value,_=enquiry_payload(EnquiryInput(**self.body()))
+        self.assertNotIn('format',value);self.assertNotIn('teacher_id',value)
+        protected=keys()
+        self.assertNotEqual(protected.digest('phone-quota','+919999999999'),protected.digest('email-quota','+919999999999'))
+
+
+class EmailCodeRoutes(TestCase):
+    """The version 1/2 email-code routes over real HTTP with a stub store; unchanged by course interests."""
+    def setUp(self):
+        from .test_interest_routes import InterestRoute
+        self.harness=InterestRoute();self.harness.setUp()
+        self.client,self.store,self.secrets=self.harness.client,self.harness.store,self.harness.secrets
+        self.headers=self.harness.headers;self.reference=str(uuid4())
+        now='2026-11-15T10:00:00+00:00'
+        self.view=dict(code='ok',request_id=self.reference,state='awaiting_verification',generation=1,server_now=now,
+            code_expires_at=now,resend_after=now,sends_remaining=2,verification_delivery='queued')
+        self.sent=[]
+        def answer(name):
+            def call(*arguments):
+                self.sent.append((name,arguments));return self.answer
+            return call
+        for name in ('start_enquiry','enquiry_status','resend_enquiry','verify_enquiry'):
+            setattr(self.store,name,answer(name))
+        self.context={'generation':1,'email':'person@example.com','code_digest_key_id':'k2','code_digest_format':'v1'}
+        self.store.enquiry_verification_context=lambda request,receipt:self.context
+        self.answer=self.view
+
+    def enquiry(self):
+        return dict(request_id=self.reference,name='Synthetic Person',email='person@example.com',subject='General question',message='Please share consultation details.')
+
+    def test_start_sends_the_email_code_contract_and_answers_the_public_view(self):
+        response=self.client.post('/api/contact/start',json=self.enquiry(),headers=self.headers)
+        self.assertEqual(response.status_code,200);self.assertEqual(response.json(),self.view)
+        [(name,arguments)]=self.sent
+        self.assertEqual(name,'start_enquiry');self.assertEqual(len(arguments),9)
+        self.assertEqual(arguments[6],self.secrets.digest('email-quota','person@example.com'))
+        self.assertEqual((arguments[7],arguments[8]),('k2','k2'))
+        self.assertEqual(self.harness.publisher.published,1)
+
+    def test_status_resend_and_verify_reach_their_store_calls(self):
+        self.assertEqual(self.client.post('/api/contact/status',json={'request_id':self.reference},headers=self.headers).json(),self.view)
+        resend=self.client.post('/api/contact/resend',json={'request_id':self.reference,'operation_id':str(uuid4())},headers=self.headers)
+        self.assertEqual(resend.status_code,200)
+        verify=self.client.post('/api/contact/verify',json={'request_id':self.reference,'generation':1,'code':'123456'},headers=self.headers)
+        self.assertEqual(verify.status_code,200)
+        self.assertEqual([name for name,_ in self.sent],['enquiry_status','resend_enquiry','verify_enquiry'])
+        self.assertEqual(self.sent[1][1][3],2)
+        self.assertEqual(self.sent[2][1][3],self.secrets.digest('code',self.reference,1,'person@example.com','123456',key_id='k2'))
+        self.context=None
+        for path,value in (('/api/contact/resend',{'request_id':self.reference,'operation_id':str(uuid4())}),
+                           ('/api/contact/verify',{'request_id':self.reference,'generation':1,'code':'123456'})):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.post(path,json=value,headers=self.headers).status_code,403)
+
+    def test_each_answer_code_keeps_its_status(self):
+        codes={'request_conflict':409,'contact_unavailable':503,'invalid_request':422,'please_wait':429,'verification_limit':429,
+               'verification_changed':409,'verification_expired':410,'verification_incorrect':422,'access_unavailable':403,
+               'invented':503}
+        for code,status in codes.items():
+            with self.subTest(code=code):
+                self.answer={'code':code}
+                response=self.client.post('/api/contact/status',json={'request_id':self.reference},headers=self.headers)
+                self.assertEqual(response.status_code,status)
+                if status==429:self.assertEqual(response.headers['retry-after'],'60')
+        self.answer=self.view|{'state':'invented'}
+        self.assertEqual(self.client.post('/api/contact/status',json={'request_id':self.reference},headers=self.headers).status_code,503)
+
+    def test_delivery_not_ready_and_policy(self):
+        self.assertEqual(self.client.get('/api/contact/policy').json(),{'version':1,'receipt_key_id':'k2'})
+        client=self.harness.application(ready=False)
+        headers={'Origin':installation()['origin'],'X-Enquiry-Receipt':self.harness.secrets.receipt_keys.issue()}
+        for path,value in (('/api/contact/start',self.enquiry()),('/api/contact/resend',{'request_id':self.reference,'operation_id':str(uuid4())})):
+            with self.subTest(path=path):self.assertEqual(client.post(path,json=value,headers=headers).status_code,503)
+        self.assertEqual(self.harness.application(secrets=None).get('/api/contact/policy').status_code,503)

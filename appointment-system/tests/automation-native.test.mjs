@@ -21,13 +21,14 @@ const guards=sources.flatMap(name=>{
 function fixture(){return {
  github:{repository:'ExampleOwner/ExamplePractice',ref:'refs/heads/main',event_name:'workflow_dispatch',
   event:{repository:{visibility:'public',private:false,fork:false},schedule:'37 1 * * *',workflow_run:{conclusion:'success'}}},
- vars:{BOOKING_REPOSITORY:'ExampleOwner/ExamplePractice',BOOKING_BACKUP_CRON:'37 1 * * *'},needs:{verify:{result:'success'}}};}
+ vars:{BOOKING_REPOSITORY:'ExampleOwner/ExamplePractice',BOOKING_BACKUP_CRON:'37 1 * * *'},needs:{verify:{result:'success'},export:{result:'success'}}};}
 function evaluate(guard,context){
  const tree=new Parser(new Lexer(guard.expression).lex().tokens,['github','vars','needs'],[]).parse();
  return new Evaluator(tree,value(context)).evaluate().coerceString()==='true';
 }
+// Chunk 04 D7: the backup workflow's second job (the daily removal) is the fifth guard.
 test('every job has an independent pre-allocation guard and standard bounded runner',()=>{
- assert.equal(guards.length,4);
+ assert.equal(guards.length,5);
  for(const name of sources){
   const source=readFileSync(new URL('../deploy/workflows/'+name,import.meta.url),'utf8');
   assert.equal([...source.matchAll(/^    runs-on: ubuntu-24\.04$/gm)].length,[...source.matchAll(/^    if: /gm)].length);
@@ -63,12 +64,21 @@ for(const guard of guards){
  });
 }
 test('dependent retention cannot allocate after failed, skipped or cancelled validation',()=>{
+ const retain=guards.find(guard=>guard.name==='appointment-backup-validation.yml:1');
  for(const status of ['failure','skipped','cancelled',null]){
-  const context=fixture();context.needs.verify.result=status;assert(!evaluate(guards[2],context));
+  const context=fixture();context.needs.verify.result=status;assert(!evaluate(retain,context));
+ }
+});
+// Chunk 04 D7: the daily removal runs only after a successful export.
+test('the daily removal cannot allocate after a failed, skipped or cancelled export',()=>{
+ const removal=guards.find(guard=>guard.name==='appointment-database-backup.yml:1');
+ assert(evaluate(removal,fixture()));
+ for(const status of ['failure','skipped','cancelled',null]){
+  const context=fixture();context.needs.export.result=status;assert(!evaluate(removal,context));
  }
 });
 
-// Exercise the official renderer's real output with GitHub's expression engine.
+// Chunk 04 D6 (ported from 1.0.2-rc.3): the official renderer's real output, with GitHub's expression engine.
 const packageRoot=fileURLToPath(new URL('..',import.meta.url));
 const renderer='import sys;from pathlib import Path;sys.path.insert(0,sys.argv[1]);from tools.automation.production import render_workflow;name=sys.argv[2];print(render_workflow(name,(Path(sys.argv[1])/"deploy/workflows"/name).read_bytes(),"prod").decode(),end="")';
 const prodGuards=sources.flatMap(name=>{
@@ -76,8 +86,8 @@ const prodGuards=sources.flatMap(name=>{
  if(name==='appointment-backup-validation.yml')assert(source.includes('branches: [prod]'));
  return [...source.matchAll(/^    if: (.+)$/gm)].map((match,index)=>({name:name+':'+index,expression:match[1],source}));
 });
-test('rendered prod workflows keep four independent guards and standard runner boundaries',()=>{
- assert.equal(prodGuards.length,4);
+test('rendered prod workflows keep five independent guards and standard runner boundaries',()=>{
+ assert.equal(prodGuards.length,5);
  for(const guard of prodGuards){
   assert(!guard.source.includes('refs/heads/main'));
   assert(guard.source.includes('persist-credentials: false'));

@@ -26,7 +26,10 @@ class RecoveryOrchestration(TestCase):
         self.store=Mock(spec=['claim_payment_recovery','finish_payment_recovery','abandon_unattempted',
             'advance_order_search','record_order_creation','order_intent','observe_payment','claim_financial_resources',
             'finish_financial_resource','observe_financial_resource','claim_payment_events','find_order',
-            'wake_payment_recovery','finish_payment_event'])
+            'wake_payment_recovery','finish_payment_event',
+            # The account mix-up alarm and foreign notices (P3, `recovery.py:202-236`, review A findings 2, 7, 8)
+            # made the event lane ask these too; the mock lists them so every path is the engine's own.
+            'find_order_any_merchant','booking_exists','close_foreign_payment_event','note_payment_account_mismatch'])
         self.store.claim_payment_recovery.return_value=[self.job]
         self.store.finish_payment_recovery.return_value=True
         self.store.order_intent.return_value=self.job
@@ -36,6 +39,9 @@ class RecoveryOrchestration(TestCase):
         self.store.finish_payment_event.return_value=True
         self.store.observe_financial_resource.return_value={}
         self.store.find_order.return_value=self.job
+        self.store.find_order_any_merchant.return_value=None
+        self.store.booking_exists.return_value=True
+        self.store.close_foreign_payment_event.return_value=True
         self.adapter.payment.side_effect=lambda identifier:self.payment(identifier)
         self.event=dict(account_id='acc_SyntheticMerchant',environment='live',attempts=1,
             payload={'payment_id':'pay_saved','order_id':'order_saved'},body_hash='a'*64)
@@ -155,8 +161,14 @@ class RecoveryOrchestration(TestCase):
         self.event['payload']={'order_id':'order_saved'};self.store.claim_payment_events.return_value=[self.event]
         self.assertEqual(self.run_event(),{'processed':1,'retry':False})
         self.store.wake_payment_recovery.assert_called_once_with(self.job['booking_id']);self.store.observe_payment.assert_not_called()
-        self.store.find_order.return_value=None
+        # An order this engine made (its own receipt, its booking here) that is not recorded yet stays not
+        # linked and retried; it is found under no other merchant, and nothing is closed (P3, C15/C16).
+        self.store.find_order.return_value=None;self.adapter.order.return_value=self.order()
         self.assertTrue(self.run_event()['retry']);self.assertFalse(self.store.finish_payment_event.call_args.kwargs['done'])
+        self.assertEqual(self.store.finish_payment_event.call_args.kwargs['error'],'payment_order_not_linked')
+        self.store.find_order_any_merchant.assert_called_with('order_saved');self.adapter.order.assert_called_with('order_saved')
+        self.store.booking_exists.assert_called_with(self.job['booking_id'])
+        self.store.close_foreign_payment_event.assert_not_called();self.store.wake_payment_recovery.assert_called_once()
         self.store.finish_payment_event.return_value=False
         self.assertEqual(self.run_event(),{'processed':0,'retry':True})
 
@@ -165,10 +177,22 @@ class RecoveryOrchestration(TestCase):
         self.assertEqual(self.run_event(),{'processed':1,'retry':False})
         self.store.find_order.assert_called_once_with('acc_SyntheticMerchant','live','order_saved')
         self.store.observe_payment.assert_called_once()
-        for payment in (None,self.payment(id='pay_other'),self.payment(order_id=None)):
+        for payment in (None,self.payment(id='pay_other')):
             self.adapter.payment.side_effect=None;self.adapter.payment.return_value=payment
             self.assertTrue(self.run_event()['retry'])
             self.assertEqual(self.store.finish_payment_event.call_args.kwargs['error'],'payment_response_invalid')
+        self.store.close_foreign_payment_event.assert_not_called()
+        # A payment with no order at all is not a website payment (P3's C15, `recovery.py:194-196`): its notice
+        # is closed as foreign (the body erased, never retried) instead of being retried as an invalid answer.
+        self.adapter.payment.return_value=self.payment(order_id=None);self.store.finish_payment_event.reset_mock()
+        self.assertEqual(self.run_event(),{'processed':1,'retry':False})
+        self.store.close_foreign_payment_event.assert_called_once_with(self.event)
+        self.store.finish_payment_event.assert_not_called()
+        # When the database finds it is ours after all, it is never closed: released and retried as not linked.
+        self.store.close_foreign_payment_event.return_value=False
+        self.assertTrue(self.run_event()['retry'])
+        self.assertEqual(self.store.finish_payment_event.call_args.kwargs['error'],'payment_order_not_linked')
+        self.assertFalse(self.store.finish_payment_event.call_args.kwargs['done'])
         self.event['payload']={};self.assertTrue(self.run_event()['retry'])
 
     def test_signed_refund_is_not_finished_until_fetched_money_reflects_it(self):

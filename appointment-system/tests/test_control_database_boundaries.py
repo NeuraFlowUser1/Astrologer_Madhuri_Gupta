@@ -7,7 +7,7 @@ from uuid import uuid4
 import psycopg
 from appointment_system.configuration import installation
 from appointment_system.serialization import canonical
-from appointment_system.service_control import ControlDatabase, ControlSettings, ControlError, settings_from_environment
+from appointment_system.service_control import ControlDatabase, ControlSettings, ControlError, REFUSALS, settings_from_environment
 from appointment_system.connection import StorageUnavailable
 from .test_keys import ring, document
 
@@ -96,6 +96,29 @@ class CompanyConnectionBoundaries(TestCase):
             self.assertEqual((error.exception.code, error.exception.status), (expected, status))
             self.assertNotIn('synthetic-connection', str(error.exception))
 
+    def fail_with(self, code, text):
+        class Failure(psycopg.Error):
+            sqlstate = code
+            diag = Mock(message_primary=text)
+        with patch('appointment_system.service_control.psycopg.connect', side_effect=Failure()):
+            with self.assertRaises(ControlError) as error:
+                self.database.call('SELECT protected_operation()')
+        return error.exception
+
+    def test_each_fixed_refusal_keeps_its_own_code_and_words(self):
+        # 069 (build map 7.1): read_too_large added.
+        self.assertEqual(len(REFUSALS), 14)
+        for (code, text), (expected, status, message) in REFUSALS.items():
+            with self.subTest(text):
+                error = self.fail_with(code, text)
+                self.assertEqual((error.code, error.status, error.message), (expected, status, message))
+
+    def test_a_listed_text_under_another_code_or_any_other_text_stays_generic(self):
+        self.assertEqual(self.fail_with('P0409', 'reason required').code, 'company_state_changed')
+        self.assertEqual(self.fail_with('P0422', 'provider incomplete: asha').code, 'invalid_company_request')
+        self.assertEqual(self.fail_with('P0422', None).code, 'invalid_company_request')
+        self.assertIsNone(self.fail_with('P0422', 'settings version not supported here').message)
+
     def test_changed_connection_or_session_audience_is_rejected_before_connecting(self):
         for changed in ({'dsn': self.dsn.replace('abs_company', 'appointment_system_web')},
             {'session_keys': ring()}, {'session_keys': replace(self.settings.session_keys, installation_id=str(uuid4()))},
@@ -144,8 +167,9 @@ class CompanyConnectionBoundaries(TestCase):
             self.assertEqual(call.call_args.args[1][1].obj, {'observed': True})
             self.database.probe_retry(job, 'retry')
             self.assertEqual(call.call_args.args[1], (job['operation_id'], job['lease_token'], 'retry'))
+            # 068 (ruling B4-R): `incidents` is gone with the company login's reach to read_operation_incidents.
+            self.assertFalse(hasattr(self.database, 'incidents'))
             for method, sql, args in [('status', 'control_control_status', ('token',)),
-                ('incidents', 'read_operation_incidents', ('token',)),
                 ('claim_probe', 'control_claim_probe', ()), ('claim_publication', 'control_claim_publication', ())]:
                 self.assertEqual(getattr(self.database, method)(*args), {'code': 'ok'})
                 self.assertEqual(call.call_args.args[0], 'SELECT appointment_system.' + sql + ('(%s)' if args else '()'))

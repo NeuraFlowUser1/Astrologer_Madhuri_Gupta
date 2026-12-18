@@ -1,29 +1,43 @@
 """Real HTTP → purpose SQL → encrypted challenge → verify/save flows."""
-import os,unittest
+import json,os,unittest
 from uuid import uuid4
 from fastapi.testclient import TestClient
 from appointment_system.application import create_application
 from appointment_system.secret_configuration import booking_settings
 from appointment_system.configuration import installation as current_installation
-from appointment_system.settings import BusinessSettings
 from appointment_system.receipt_view import timestamp
 from tools.checks.sql_target import SQLTarget,literal
-from .fixtures import installation,business
+from .fixtures import installation
+from .format_3_twin import business_3
 from .test_application import environment,Reader
 from .test_contact_protection import keys
 from .sql_store import IsolatedStore
+from .test_mail_contracts import document
+from appointment_system.email_configuration import connection
 
 @unittest.skipUnless(os.environ.get('BOOKING_SQL_TEST_TARGET'),'Owned isolated SQL target required.')
 class EnquiryFixture(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.db=SQLTarget(os.environ['BOOKING_SQL_TEST_TARGET']);cls.db.check_owned()
+        # Chunk 03 (lane VR): the format 3 twin of `fixtures.business()` (versions 1 and 2 leave the engine, plan §8).
         cls.db.value('SELECT appointment_system.configure_installation('+literal(installation())+'::jsonb,'+
-            literal(BusinessSettings.parse(business()).document)+'::jsonb,true);')
+            literal(business_3())+'::jsonb,true);')
         for role,purpose in [('appointment_system_web','web'),('abs_worker','worker')]:
             cls.db.scalar('SELECT appointment_system.provision_login('+literal(role)+','+literal(purpose)+');')
 
     def setUp(self):
+        # Chunk 03 (lane VR): format 3 queues the enquiry emails only while email is ready (042's
+        # `public_read_email_ready`: a mail connection with room beyond the codes); version 1 queued them regardless, so
+        # the connection is configured here instead of being left to whichever module ran before.
+        declared=connection(json.dumps(document()))
+        self.db.scalar('SELECT appointment_system.configure_mail_connection('+literal({'account_id':declared.account_id,
+            'active_key_id':declared.active_key_id,'retained_keys':list(declared.keys),
+            'legacy_identities':document()['legacy_identities']})+'::jsonb,20,600);')
+        # Chunk 03 (T4's sweep, lane S): a claimed message is stamped with the installed writer release (001's
+        # stamp_transport_claim refuses `installed writer release required` without one), so it is configured here as
+        # `test_sql_staff_enquiries` does, instead of being left to whichever module ran before.
+        self.db.scalar("SELECT appointment_system.configure_worker_release('"+'a'*64+"');")
         self.db.sql('TRUNCATE appointment_system.enquiries CASCADE;TRUNCATE appointment_system.request_limits;'
             'UPDATE appointment_system.contact_intake SET public_open=true;'
             'UPDATE appointment_system.control_product_state SET enabled=false;')

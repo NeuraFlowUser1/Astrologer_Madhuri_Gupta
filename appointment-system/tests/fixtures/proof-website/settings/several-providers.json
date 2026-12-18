@@ -1,0 +1,206 @@
+{
+ "business": {
+  "version": 3,
+  "timezone": "Asia/Kolkata",
+  "languages": [
+   "en"
+  ],
+  "provider_word": {
+   "en": "Doctor"
+  },
+  "offer_word": {
+   "en": "Course"
+  },
+  "slot_step_minutes": 30,
+  "notice_minutes": 30,
+  "horizon_days": 10,
+  "buffer_before_minutes": 0,
+  "buffer_after_minutes": 0,
+  "meeting": "in_person",
+  "location": {
+   "name": "Lotus Lane Clinic",
+   "address": "12 Example Road, Pune",
+   "maps_url": "https://maps.example.test/lotus-lane"
+  },
+  "display_duration": false,
+  "appointment_changes": "staff_discretion",
+  "booking_verification": {
+   "email": false,
+   "sms": false
+  },
+  "required_contacts": [
+   "phone"
+  ],
+  "email_budget": {
+   "daily": 20,
+   "rolling": 600,
+   "verification_daily": 8,
+   "verification_rolling": 240
+  },
+  "site": {
+   "online_payment": false,
+   "offers": false,
+   "enquiry": true,
+   "booking_for_someone_else": false,
+   "birth_details": false
+  },
+  "messages": {
+   "channels": {
+    "whatsapp": true,
+    "sms": true,
+    "email": true
+   },
+   "grid": {
+    "booking_confirmation": {
+     "whatsapp": true,
+     "sms": true,
+     "email": true
+    },
+    "booking_new": {
+     "whatsapp": true,
+     "sms": true,
+     "email": true
+    },
+    "booking_changed": {
+     "whatsapp": true,
+     "sms": true,
+     "email": true
+    },
+    "enquiry_new": {
+     "whatsapp": true,
+     "sms": true,
+     "email": true
+    },
+    "enquiry_received": {
+     "whatsapp": true,
+     "sms": true,
+     "email": true
+    }
+   },
+   "team_copy": false,
+   "daily_limit": 200,
+   "code_daily_limit": 50
+  },
+  "providers": [
+   {
+    "id": "nisha",
+    "status": "active",
+    "shown": true,
+    "names": {
+     "en": "Nisha Verma"
+    },
+    "booking": true,
+    "payment": {
+     "online": false,
+     "direct_note": {
+      "en": "Pay at the clinic desk."
+     }
+    },
+    "cancellation": {
+     "rule": "talk",
+     "hours": null
+    },
+    "self_service": {
+     "hours_and_leave": true,
+     "contact_lines": true,
+     "see_enquiries": true
+    },
+    "message_language": "en",
+    "seller": {
+     "legal_name": {
+      "en": "Nisha Verma"
+     },
+     "address": null,
+     "phone": "+919800000021",
+     "email": "nisha@example.test",
+     "gstin": null,
+     "receipt_prefix": "NV"
+    }
+   },
+   {
+    "id": "rohan",
+    "status": "active",
+    "shown": true,
+    "names": {
+     "en": "Rohan Das"
+    },
+    "booking": true,
+    "payment": {
+     "online": false,
+     "direct_note": {
+      "en": "Pay at the clinic desk."
+     }
+    },
+    "cancellation": {
+     "rule": "talk",
+     "hours": null
+    },
+    "self_service": {
+     "hours_and_leave": true,
+     "contact_lines": true,
+     "see_enquiries": true
+    },
+    "message_language": "en",
+    "seller": {
+     "legal_name": {
+      "en": "Rohan Das"
+     },
+     "address": null,
+     "phone": "+919800000022",
+     "email": "rohan@example.test",
+     "gstin": null,
+     "receipt_prefix": "RD"
+    }
+   }
+  ],
+  "services": [
+   {
+    "id": "general-visit",
+    "provider_id": "nisha",
+    "enabled": true,
+    "names": {
+     "en": "General visit"
+    },
+    "duration_minutes": 20,
+    "pricing": {
+     "kind": "fixed",
+     "amount_paise": 60000,
+     "maximum_questions": 1
+    },
+    "required_preparation": []
+   },
+   {
+    "id": "review-visit",
+    "provider_id": "rohan",
+    "enabled": true,
+    "names": {
+     "en": "Review visit"
+    },
+    "duration_minutes": 15,
+    "pricing": {
+     "kind": "fixed",
+     "amount_paise": 40000,
+     "maximum_questions": 1
+    },
+    "required_preparation": []
+   }
+  ],
+  "offers": []
+ },
+ "site": {
+  "brand": "Lotus Lane Clinic",
+  "enquiry": {
+   "style": "field",
+   "message": "required",
+   "phone": "optional",
+   "reference": true,
+   "forms": [
+    {
+     "path": "/contact",
+     "channel": "contact",
+     "source": "contact"
+    }
+   ]
+  }
+ }
+}

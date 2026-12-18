@@ -1,0 +1,2309 @@
+{
+ "cases": [
+  {
+   "name": "label-changed",
+   "new": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example practice, moved",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "old": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "python": "replace",
+   "sql": "replace"
+  },
+  {
+   "name": "public-contacts-added",
+   "new": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "public_contacts": [
+     {
+      "label": "Front desk",
+      "phone": "+919800000010"
+     }
+    ],
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "old": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "python": "replace",
+   "sql": "replace"
+  },
+  {
+   "name": "sender-changed",
+   "new": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "old": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "python": "replace",
+   "sql": "replace"
+  },
+  {
+   "name": "already-replaced",
+   "new": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "old": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "An older copy",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "python": "unchanged",
+   "sql": "unchanged"
+  },
+  {
+   "name": "old-differs",
+   "new": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example practice, moved",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "old": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "An older copy",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "python": "installation changed",
+   "sql": "installation changed"
+  },
+  {
+   "name": "installation-id-changed",
+   "new": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "7d1b6c55-2f0e-4c6b-9a3d-5e8f1a2b3c4d",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "old": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "python": "installation identity cannot be replaced",
+   "sql": "installation identity cannot be replaced"
+  },
+  {
+   "name": "origin-changed",
+   "new": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://moved.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "old": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "python": "installation identity cannot be replaced",
+   "sql": "installation identity cannot be replaced"
+  },
+  {
+   "name": "environment-changed",
+   "new": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "development",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "old": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "python": "installation identity cannot be replaced",
+   "sql": "installation identity cannot be replaced"
+  },
+  {
+   "name": "version-2",
+   "new": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 2,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "old": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "python": "invalid installation settings",
+   "sql": "invalid installation settings"
+  },
+  {
+   "name": "unknown-member",
+   "new": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "theme": "dark",
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "old": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "python": "invalid installation settings",
+   "sql": "invalid installation settings"
+  },
+  {
+   "name": "bad-public-contact",
+   "new": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "public_contacts": [
+     {
+      "label": "Desk",
+      "phone": "12345"
+     }
+    ],
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "note": "the database names which member",
+   "old": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "python": "invalid installation settings",
+   "sql": "invalid public contacts"
+  },
+  {
+   "name": "bad-schedule-management",
+   "new": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "schedule_management": [
+     "owner"
+    ],
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "note": "the database names which member",
+   "old": {
+    "aliases": [],
+    "database_targets": {
+     "backup": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_backup"
+     },
+     "company": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_company"
+     },
+     "journal": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_journal"
+     },
+     "maintenance": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_maintenance"
+     },
+     "staff": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_staff"
+     },
+     "web": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "appointment_system_web"
+     },
+     "worker": {
+      "database": "postgres",
+      "host": "localhost",
+      "pooling": false,
+      "port": 5432,
+      "role": "abs_worker"
+     }
+    },
+    "environment": "test",
+    "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+    "label": "Example Practice",
+    "origin": "https://practice.example.test",
+    "owners": {
+     "agency_email": "agency@example.test",
+     "client_email": "practice@example.test"
+    },
+    "project_id": "example-practice",
+    "providers": {
+     "calendar": "google",
+     "email": "resend",
+     "payment": "razorpay",
+     "sms": null
+    },
+    "sender": {
+     "email": "booking@example.test",
+     "name": "Example Practice",
+     "reply_to": "practice@example.test"
+    },
+    "surfaces": [
+     {
+      "class": "general",
+      "path": "/"
+     },
+     {
+      "class": "booking",
+      "path": "/booking"
+     }
+    ],
+    "version": 1,
+    "worker": {
+     "name": "example-recovery",
+     "origin": "https://worker.example.test"
+    }
+   },
+   "python": "invalid installation settings",
+   "sql": "invalid schedule management"
+  }
+ ],
+ "contract": 1,
+ "how_to_run": "Booking closed and `stored` stored. Python: settings_legacy.installation_replacement(stored, old, new). SQL: operator_replace_installation(old, new) as the maintenance login; `replace` and `unchanged` are the answer's `replaced` true and false, a refusal is the error's message.",
+ "stored": {
+  "aliases": [],
+  "database_targets": {
+   "backup": {
+    "database": "postgres",
+    "host": "localhost",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_backup"
+   },
+   "company": {
+    "database": "postgres",
+    "host": "localhost",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_company"
+   },
+   "journal": {
+    "database": "postgres",
+    "host": "localhost",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_journal"
+   },
+   "maintenance": {
+    "database": "postgres",
+    "host": "localhost",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_maintenance"
+   },
+   "staff": {
+    "database": "postgres",
+    "host": "localhost",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_staff"
+   },
+   "web": {
+    "database": "postgres",
+    "host": "localhost",
+    "pooling": false,
+    "port": 5432,
+    "role": "appointment_system_web"
+   },
+   "worker": {
+    "database": "postgres",
+    "host": "localhost",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_worker"
+   }
+  },
+  "environment": "test",
+  "installation_id": "891d05ec-8ab2-4a87-b537-1c30f2b694b6",
+  "label": "Example Practice",
+  "origin": "https://practice.example.test",
+  "owners": {
+   "agency_email": "agency@example.test",
+   "client_email": "practice@example.test"
+  },
+  "project_id": "example-practice",
+  "providers": {
+   "calendar": "google",
+   "email": "resend",
+   "payment": "razorpay",
+   "sms": null
+  },
+  "sender": {
+   "email": "booking@example.test",
+   "name": "Example Practice",
+   "reply_to": "practice@example.test"
+  },
+  "surfaces": [
+   {
+    "class": "general",
+    "path": "/"
+   },
+   {
+    "class": "booking",
+    "path": "/booking"
+   }
+  ],
+  "version": 1,
+  "worker": {
+   "name": "example-recovery",
+   "origin": "https://worker.example.test"
+  }
+ }
+}

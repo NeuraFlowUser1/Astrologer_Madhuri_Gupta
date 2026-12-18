@@ -18,13 +18,14 @@ class MonitorTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.root=Path(self.temp.name)
         self.package=self.root/'appointment-system';(self.package/'engine/appointment_system').mkdir(parents=True)
-        (self.package/'engine/appointment_system/application.py').write_text('VALUE=1\n');build(self.package)
+        (self.package/'engine/appointment_system/application.py').write_text('VALUE=1\n');build(self.package,release='2.0.0-rc.1',test_copy=True)
         self.settings=self.root/'appointment-settings';self.settings.mkdir();facts=installation();facts['environment']='production'
         (self.settings/'project.json').write_text(json.dumps(facts))
         self.repository={'full_name':'ExampleOwner/Practice','visibility':'public','private':False,'fork':False,'archived':False,'disabled':False,'default_branch':'main'}
-        (self.settings/'monitor.json').write_text(json.dumps(dict(version=1,installation_id=facts['installation_id'],environment='production',repository=self.repository['full_name'],cron=monitor.CRON)))
+        # RD-41 (chunk 02, lane C): the repository's name is the repository variable BOOKING_REPOSITORY, not a file value.
+        (self.settings/'monitor.json').write_text(json.dumps(dict(version=1,installation_id=facts['installation_id'],environment='production',cron=monitor.CRON)))
         self.event=self.root/'event.json';self.event.write_text(json.dumps({'repository':self.repository,'schedule':monitor.CRON}))
-        self.env={'BOOKING_PROFILE':str(self.settings/'project.json'),'BOOKING_MONITOR_KEY':'a'*43+'=',
+        self.env={'BOOKING_PROFILE':str(self.settings/'project.json'),'BOOKING_MONITOR_KEY':'a'*43+'=','BOOKING_REPOSITORY':self.repository['full_name'],
           'GITHUB_TOKEN':'synthetic-token','GITHUB_REPOSITORY':self.repository['full_name'],'GITHUB_EVENT_PATH':str(self.event),
           'GITHUB_EVENT_NAME':'schedule','GITHUB_REF':'refs/heads/main','RUNNER_ENVIRONMENT':'github-hosted','RUNNER_OS':'Linux'}
         self.responses={'https://api.github.com/repos/'+self.repository['full_name']:self.repository,
@@ -95,6 +96,17 @@ class MonitorTests(unittest.TestCase):
                 self.run_monitor(self.env|change)
         self.event.write_text('[]')
         with self.assertRaisesRegex(monitor.MonitorError,'event'):self.run_monitor()
+        self.assertEqual(self.calls,[])
+
+    def test_the_repository_comes_only_from_its_variable(self):
+        # RD-41 (chunk 02, lane C): changed behaviour, a new check; the file may not carry it and the variable must.
+        config=self.settings/'monitor.json';settings=json.loads(config.read_text())
+        config.write_text(json.dumps(settings|{'repository':self.repository['full_name']}))
+        with self.assertRaisesRegex(monitor.MonitorError,'profile_invalid'):self.run_monitor()
+        config.write_text(json.dumps(settings))
+        for value in (None,'no-slash','Owner/Repo\n'):
+            with self.subTest(value=value),self.assertRaisesRegex(monitor.MonitorError,'profile_invalid'):
+                self.run_monitor({k:v for k,v in self.env.items() if k!='BOOKING_REPOSITORY'}|({'BOOKING_REPOSITORY':value} if value else {}))
         self.assertEqual(self.calls,[])
 
     def test_wrong_project_identity_and_unsafe_origins_are_rejected(self):

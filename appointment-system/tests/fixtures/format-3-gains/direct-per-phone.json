@@ -1,0 +1,1820 @@
+{
+ "contract": "docs/format-3-gains.md section 5 (G3, removed by chunk 04: RD-89), section 15",
+ "documents": [
+  {
+   "document": {
+    "appointment_changes": "staff_discretion",
+    "booking_verification": {
+     "email": false,
+     "sms": false
+    },
+    "buffer_after_minutes": 10,
+    "buffer_before_minutes": 0,
+    "direct_per_phone": 1,
+    "display_duration": true,
+    "email_budget": {
+     "daily": 200,
+     "rolling": 1000,
+     "verification_daily": 0,
+     "verification_rolling": 0
+    },
+    "horizon_days": 21,
+    "languages": [
+     "hi",
+     "en"
+    ],
+    "location": null,
+    "meeting": "google_meet",
+    "messages": {
+     "channels": {
+      "email": true,
+      "sms": true,
+      "whatsapp": true
+     },
+     "code_daily_limit": 50,
+     "daily_limit": 200,
+     "grid": {
+      "booking_changed": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_confirmation": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_received": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      }
+     },
+     "team_copy": false
+    },
+    "notice_minutes": 120,
+    "offer_word": {
+     "en": "Course",
+     "hi": "कोर्स"
+    },
+    "offers": [
+     {
+      "enabled": true,
+      "id": "intro-course",
+      "names": {
+       "en": "Introduction course",
+       "hi": "परिचय कोर्स"
+      },
+      "teachers": [
+       {
+        "enabled": true,
+        "provider_id": "asha"
+       }
+      ]
+     }
+    ],
+    "provider_word": {
+     "en": "Advisor",
+     "hi": "सलाहकार"
+    },
+    "providers": [
+     {
+      "booking": true,
+      "cancellation": {
+       "hours": null,
+       "rule": "talk"
+      },
+      "id": "asha",
+      "message_language": "hi",
+      "names": {
+       "en": "Asha ji",
+       "hi": "आशा जी"
+      },
+      "payment": {
+       "direct_note": {
+        "en": "Before the conversation, as shown after booking",
+        "hi": "बातचीत से पहले, बुकिंग के बाद बताए तरीके से"
+       },
+       "online": true
+      },
+      "self_service": {
+       "contact_lines": true,
+       "hours_and_leave": true,
+       "see_enquiries": true
+      },
+      "seller": {
+       "address": null,
+       "email": "asha@example.test",
+       "gstin": null,
+       "legal_name": {
+        "en": "Asha Sharma",
+        "hi": "आशा शर्मा"
+       },
+       "phone": "+919800000001",
+       "receipt_prefix": "AS"
+      },
+      "shown": true,
+      "status": "active"
+     }
+    ],
+    "required_contacts": [
+     "phone"
+    ],
+    "services": [
+     {
+      "duration_minutes": 45,
+      "enabled": true,
+      "id": "asha-first",
+      "names": {
+       "en": "First consultation",
+       "hi": "पहली सलाह"
+      },
+      "pricing": {
+       "amount_paise": 60000,
+       "kind": "fixed",
+       "maximum_questions": 1
+      },
+      "provider_id": "asha",
+      "required_preparation": [
+       "birth_date",
+       "birth_time"
+      ]
+     }
+    ],
+    "site": {
+     "birth_details": true,
+     "booking_for_someone_else": true,
+     "enquiry": true,
+     "offers": true,
+     "online_payment": true
+    },
+    "slot_step_minutes": 30,
+    "timezone": "Asia/Kolkata",
+    "version": 3
+   },
+   "field": "settings",
+   "name": "one",
+   "valid": false
+  },
+  {
+   "document": {
+    "appointment_changes": "staff_discretion",
+    "booking_verification": {
+     "email": false,
+     "sms": false
+    },
+    "buffer_after_minutes": 10,
+    "buffer_before_minutes": 0,
+    "direct_per_phone": 2,
+    "display_duration": true,
+    "email_budget": {
+     "daily": 200,
+     "rolling": 1000,
+     "verification_daily": 0,
+     "verification_rolling": 0
+    },
+    "horizon_days": 21,
+    "languages": [
+     "hi",
+     "en"
+    ],
+    "location": null,
+    "meeting": "google_meet",
+    "messages": {
+     "channels": {
+      "email": true,
+      "sms": true,
+      "whatsapp": true
+     },
+     "code_daily_limit": 50,
+     "daily_limit": 200,
+     "grid": {
+      "booking_changed": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_confirmation": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_received": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      }
+     },
+     "team_copy": false
+    },
+    "notice_minutes": 120,
+    "offer_word": {
+     "en": "Course",
+     "hi": "कोर्स"
+    },
+    "offers": [
+     {
+      "enabled": true,
+      "id": "intro-course",
+      "names": {
+       "en": "Introduction course",
+       "hi": "परिचय कोर्स"
+      },
+      "teachers": [
+       {
+        "enabled": true,
+        "provider_id": "asha"
+       }
+      ]
+     }
+    ],
+    "provider_word": {
+     "en": "Advisor",
+     "hi": "सलाहकार"
+    },
+    "providers": [
+     {
+      "booking": true,
+      "cancellation": {
+       "hours": null,
+       "rule": "talk"
+      },
+      "id": "asha",
+      "message_language": "hi",
+      "names": {
+       "en": "Asha ji",
+       "hi": "आशा जी"
+      },
+      "payment": {
+       "direct_note": {
+        "en": "Before the conversation, as shown after booking",
+        "hi": "बातचीत से पहले, बुकिंग के बाद बताए तरीके से"
+       },
+       "online": true
+      },
+      "self_service": {
+       "contact_lines": true,
+       "hours_and_leave": true,
+       "see_enquiries": true
+      },
+      "seller": {
+       "address": null,
+       "email": "asha@example.test",
+       "gstin": null,
+       "legal_name": {
+        "en": "Asha Sharma",
+        "hi": "आशा शर्मा"
+       },
+       "phone": "+919800000001",
+       "receipt_prefix": "AS"
+      },
+      "shown": true,
+      "status": "active"
+     }
+    ],
+    "required_contacts": [
+     "phone"
+    ],
+    "services": [
+     {
+      "duration_minutes": 45,
+      "enabled": true,
+      "id": "asha-first",
+      "names": {
+       "en": "First consultation",
+       "hi": "पहली सलाह"
+      },
+      "pricing": {
+       "amount_paise": 60000,
+       "kind": "fixed",
+       "maximum_questions": 1
+      },
+      "provider_id": "asha",
+      "required_preparation": [
+       "birth_date",
+       "birth_time"
+      ]
+     }
+    ],
+    "site": {
+     "birth_details": true,
+     "booking_for_someone_else": true,
+     "enquiry": true,
+     "offers": true,
+     "online_payment": true
+    },
+    "slot_step_minutes": 30,
+    "timezone": "Asia/Kolkata",
+    "version": 3
+   },
+   "field": "settings",
+   "name": "two",
+   "valid": false
+  },
+  {
+   "document": {
+    "appointment_changes": "staff_discretion",
+    "booking_verification": {
+     "email": false,
+     "sms": false
+    },
+    "buffer_after_minutes": 10,
+    "buffer_before_minutes": 0,
+    "direct_per_phone": 3,
+    "display_duration": true,
+    "email_budget": {
+     "daily": 200,
+     "rolling": 1000,
+     "verification_daily": 0,
+     "verification_rolling": 0
+    },
+    "horizon_days": 21,
+    "languages": [
+     "hi",
+     "en"
+    ],
+    "location": null,
+    "meeting": "google_meet",
+    "messages": {
+     "channels": {
+      "email": true,
+      "sms": true,
+      "whatsapp": true
+     },
+     "code_daily_limit": 50,
+     "daily_limit": 200,
+     "grid": {
+      "booking_changed": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_confirmation": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_received": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      }
+     },
+     "team_copy": false
+    },
+    "notice_minutes": 120,
+    "offer_word": {
+     "en": "Course",
+     "hi": "कोर्स"
+    },
+    "offers": [
+     {
+      "enabled": true,
+      "id": "intro-course",
+      "names": {
+       "en": "Introduction course",
+       "hi": "परिचय कोर्स"
+      },
+      "teachers": [
+       {
+        "enabled": true,
+        "provider_id": "asha"
+       }
+      ]
+     }
+    ],
+    "provider_word": {
+     "en": "Advisor",
+     "hi": "सलाहकार"
+    },
+    "providers": [
+     {
+      "booking": true,
+      "cancellation": {
+       "hours": null,
+       "rule": "talk"
+      },
+      "id": "asha",
+      "message_language": "hi",
+      "names": {
+       "en": "Asha ji",
+       "hi": "आशा जी"
+      },
+      "payment": {
+       "direct_note": {
+        "en": "Before the conversation, as shown after booking",
+        "hi": "बातचीत से पहले, बुकिंग के बाद बताए तरीके से"
+       },
+       "online": true
+      },
+      "self_service": {
+       "contact_lines": true,
+       "hours_and_leave": true,
+       "see_enquiries": true
+      },
+      "seller": {
+       "address": null,
+       "email": "asha@example.test",
+       "gstin": null,
+       "legal_name": {
+        "en": "Asha Sharma",
+        "hi": "आशा शर्मा"
+       },
+       "phone": "+919800000001",
+       "receipt_prefix": "AS"
+      },
+      "shown": true,
+      "status": "active"
+     }
+    ],
+    "required_contacts": [
+     "phone"
+    ],
+    "services": [
+     {
+      "duration_minutes": 45,
+      "enabled": true,
+      "id": "asha-first",
+      "names": {
+       "en": "First consultation",
+       "hi": "पहली सलाह"
+      },
+      "pricing": {
+       "amount_paise": 60000,
+       "kind": "fixed",
+       "maximum_questions": 1
+      },
+      "provider_id": "asha",
+      "required_preparation": [
+       "birth_date",
+       "birth_time"
+      ]
+     }
+    ],
+    "site": {
+     "birth_details": true,
+     "booking_for_someone_else": true,
+     "enquiry": true,
+     "offers": true,
+     "online_payment": true
+    },
+    "slot_step_minutes": 30,
+    "timezone": "Asia/Kolkata",
+    "version": 3
+   },
+   "field": "settings",
+   "name": "three",
+   "valid": false
+  },
+  {
+   "document": {
+    "appointment_changes": "staff_discretion",
+    "booking_verification": {
+     "email": false,
+     "sms": false
+    },
+    "buffer_after_minutes": 10,
+    "buffer_before_minutes": 0,
+    "direct_per_phone": 10,
+    "display_duration": true,
+    "email_budget": {
+     "daily": 200,
+     "rolling": 1000,
+     "verification_daily": 0,
+     "verification_rolling": 0
+    },
+    "horizon_days": 21,
+    "languages": [
+     "hi",
+     "en"
+    ],
+    "location": null,
+    "meeting": "google_meet",
+    "messages": {
+     "channels": {
+      "email": true,
+      "sms": true,
+      "whatsapp": true
+     },
+     "code_daily_limit": 50,
+     "daily_limit": 200,
+     "grid": {
+      "booking_changed": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_confirmation": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_received": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      }
+     },
+     "team_copy": false
+    },
+    "notice_minutes": 120,
+    "offer_word": {
+     "en": "Course",
+     "hi": "कोर्स"
+    },
+    "offers": [
+     {
+      "enabled": true,
+      "id": "intro-course",
+      "names": {
+       "en": "Introduction course",
+       "hi": "परिचय कोर्स"
+      },
+      "teachers": [
+       {
+        "enabled": true,
+        "provider_id": "asha"
+       }
+      ]
+     }
+    ],
+    "provider_word": {
+     "en": "Advisor",
+     "hi": "सलाहकार"
+    },
+    "providers": [
+     {
+      "booking": true,
+      "cancellation": {
+       "hours": null,
+       "rule": "talk"
+      },
+      "id": "asha",
+      "message_language": "hi",
+      "names": {
+       "en": "Asha ji",
+       "hi": "आशा जी"
+      },
+      "payment": {
+       "direct_note": {
+        "en": "Before the conversation, as shown after booking",
+        "hi": "बातचीत से पहले, बुकिंग के बाद बताए तरीके से"
+       },
+       "online": true
+      },
+      "self_service": {
+       "contact_lines": true,
+       "hours_and_leave": true,
+       "see_enquiries": true
+      },
+      "seller": {
+       "address": null,
+       "email": "asha@example.test",
+       "gstin": null,
+       "legal_name": {
+        "en": "Asha Sharma",
+        "hi": "आशा शर्मा"
+       },
+       "phone": "+919800000001",
+       "receipt_prefix": "AS"
+      },
+      "shown": true,
+      "status": "active"
+     }
+    ],
+    "required_contacts": [
+     "phone"
+    ],
+    "services": [
+     {
+      "duration_minutes": 45,
+      "enabled": true,
+      "id": "asha-first",
+      "names": {
+       "en": "First consultation",
+       "hi": "पहली सलाह"
+      },
+      "pricing": {
+       "amount_paise": 60000,
+       "kind": "fixed",
+       "maximum_questions": 1
+      },
+      "provider_id": "asha",
+      "required_preparation": [
+       "birth_date",
+       "birth_time"
+      ]
+     }
+    ],
+    "site": {
+     "birth_details": true,
+     "booking_for_someone_else": true,
+     "enquiry": true,
+     "offers": true,
+     "online_payment": true
+    },
+    "slot_step_minutes": 30,
+    "timezone": "Asia/Kolkata",
+    "version": 3
+   },
+   "field": "settings",
+   "name": "ten",
+   "valid": false
+  },
+  {
+   "document": {
+    "appointment_changes": "staff_discretion",
+    "booking_verification": {
+     "email": false,
+     "sms": false
+    },
+    "buffer_after_minutes": 10,
+    "buffer_before_minutes": 0,
+    "direct_per_phone": 0,
+    "display_duration": true,
+    "email_budget": {
+     "daily": 200,
+     "rolling": 1000,
+     "verification_daily": 0,
+     "verification_rolling": 0
+    },
+    "horizon_days": 21,
+    "languages": [
+     "hi",
+     "en"
+    ],
+    "location": null,
+    "meeting": "google_meet",
+    "messages": {
+     "channels": {
+      "email": true,
+      "sms": true,
+      "whatsapp": true
+     },
+     "code_daily_limit": 50,
+     "daily_limit": 200,
+     "grid": {
+      "booking_changed": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_confirmation": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_received": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      }
+     },
+     "team_copy": false
+    },
+    "notice_minutes": 120,
+    "offer_word": {
+     "en": "Course",
+     "hi": "कोर्स"
+    },
+    "offers": [
+     {
+      "enabled": true,
+      "id": "intro-course",
+      "names": {
+       "en": "Introduction course",
+       "hi": "परिचय कोर्स"
+      },
+      "teachers": [
+       {
+        "enabled": true,
+        "provider_id": "asha"
+       }
+      ]
+     }
+    ],
+    "provider_word": {
+     "en": "Advisor",
+     "hi": "सलाहकार"
+    },
+    "providers": [
+     {
+      "booking": true,
+      "cancellation": {
+       "hours": null,
+       "rule": "talk"
+      },
+      "id": "asha",
+      "message_language": "hi",
+      "names": {
+       "en": "Asha ji",
+       "hi": "आशा जी"
+      },
+      "payment": {
+       "direct_note": {
+        "en": "Before the conversation, as shown after booking",
+        "hi": "बातचीत से पहले, बुकिंग के बाद बताए तरीके से"
+       },
+       "online": true
+      },
+      "self_service": {
+       "contact_lines": true,
+       "hours_and_leave": true,
+       "see_enquiries": true
+      },
+      "seller": {
+       "address": null,
+       "email": "asha@example.test",
+       "gstin": null,
+       "legal_name": {
+        "en": "Asha Sharma",
+        "hi": "आशा शर्मा"
+       },
+       "phone": "+919800000001",
+       "receipt_prefix": "AS"
+      },
+      "shown": true,
+      "status": "active"
+     }
+    ],
+    "required_contacts": [
+     "phone"
+    ],
+    "services": [
+     {
+      "duration_minutes": 45,
+      "enabled": true,
+      "id": "asha-first",
+      "names": {
+       "en": "First consultation",
+       "hi": "पहली सलाह"
+      },
+      "pricing": {
+       "amount_paise": 60000,
+       "kind": "fixed",
+       "maximum_questions": 1
+      },
+      "provider_id": "asha",
+      "required_preparation": [
+       "birth_date",
+       "birth_time"
+      ]
+     }
+    ],
+    "site": {
+     "birth_details": true,
+     "booking_for_someone_else": true,
+     "enquiry": true,
+     "offers": true,
+     "online_payment": true
+    },
+    "slot_step_minutes": 30,
+    "timezone": "Asia/Kolkata",
+    "version": 3
+   },
+   "field": "settings",
+   "name": "zero",
+   "valid": false
+  },
+  {
+   "document": {
+    "appointment_changes": "staff_discretion",
+    "booking_verification": {
+     "email": false,
+     "sms": false
+    },
+    "buffer_after_minutes": 10,
+    "buffer_before_minutes": 0,
+    "direct_per_phone": 11,
+    "display_duration": true,
+    "email_budget": {
+     "daily": 200,
+     "rolling": 1000,
+     "verification_daily": 0,
+     "verification_rolling": 0
+    },
+    "horizon_days": 21,
+    "languages": [
+     "hi",
+     "en"
+    ],
+    "location": null,
+    "meeting": "google_meet",
+    "messages": {
+     "channels": {
+      "email": true,
+      "sms": true,
+      "whatsapp": true
+     },
+     "code_daily_limit": 50,
+     "daily_limit": 200,
+     "grid": {
+      "booking_changed": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_confirmation": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_received": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      }
+     },
+     "team_copy": false
+    },
+    "notice_minutes": 120,
+    "offer_word": {
+     "en": "Course",
+     "hi": "कोर्स"
+    },
+    "offers": [
+     {
+      "enabled": true,
+      "id": "intro-course",
+      "names": {
+       "en": "Introduction course",
+       "hi": "परिचय कोर्स"
+      },
+      "teachers": [
+       {
+        "enabled": true,
+        "provider_id": "asha"
+       }
+      ]
+     }
+    ],
+    "provider_word": {
+     "en": "Advisor",
+     "hi": "सलाहकार"
+    },
+    "providers": [
+     {
+      "booking": true,
+      "cancellation": {
+       "hours": null,
+       "rule": "talk"
+      },
+      "id": "asha",
+      "message_language": "hi",
+      "names": {
+       "en": "Asha ji",
+       "hi": "आशा जी"
+      },
+      "payment": {
+       "direct_note": {
+        "en": "Before the conversation, as shown after booking",
+        "hi": "बातचीत से पहले, बुकिंग के बाद बताए तरीके से"
+       },
+       "online": true
+      },
+      "self_service": {
+       "contact_lines": true,
+       "hours_and_leave": true,
+       "see_enquiries": true
+      },
+      "seller": {
+       "address": null,
+       "email": "asha@example.test",
+       "gstin": null,
+       "legal_name": {
+        "en": "Asha Sharma",
+        "hi": "आशा शर्मा"
+       },
+       "phone": "+919800000001",
+       "receipt_prefix": "AS"
+      },
+      "shown": true,
+      "status": "active"
+     }
+    ],
+    "required_contacts": [
+     "phone"
+    ],
+    "services": [
+     {
+      "duration_minutes": 45,
+      "enabled": true,
+      "id": "asha-first",
+      "names": {
+       "en": "First consultation",
+       "hi": "पहली सलाह"
+      },
+      "pricing": {
+       "amount_paise": 60000,
+       "kind": "fixed",
+       "maximum_questions": 1
+      },
+      "provider_id": "asha",
+      "required_preparation": [
+       "birth_date",
+       "birth_time"
+      ]
+     }
+    ],
+    "site": {
+     "birth_details": true,
+     "booking_for_someone_else": true,
+     "enquiry": true,
+     "offers": true,
+     "online_payment": true
+    },
+    "slot_step_minutes": 30,
+    "timezone": "Asia/Kolkata",
+    "version": 3
+   },
+   "field": "settings",
+   "name": "eleven",
+   "valid": false
+  },
+  {
+   "document": {
+    "appointment_changes": "staff_discretion",
+    "booking_verification": {
+     "email": false,
+     "sms": false
+    },
+    "buffer_after_minutes": 10,
+    "buffer_before_minutes": 0,
+    "direct_per_phone": "2",
+    "display_duration": true,
+    "email_budget": {
+     "daily": 200,
+     "rolling": 1000,
+     "verification_daily": 0,
+     "verification_rolling": 0
+    },
+    "horizon_days": 21,
+    "languages": [
+     "hi",
+     "en"
+    ],
+    "location": null,
+    "meeting": "google_meet",
+    "messages": {
+     "channels": {
+      "email": true,
+      "sms": true,
+      "whatsapp": true
+     },
+     "code_daily_limit": 50,
+     "daily_limit": 200,
+     "grid": {
+      "booking_changed": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_confirmation": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_received": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      }
+     },
+     "team_copy": false
+    },
+    "notice_minutes": 120,
+    "offer_word": {
+     "en": "Course",
+     "hi": "कोर्स"
+    },
+    "offers": [
+     {
+      "enabled": true,
+      "id": "intro-course",
+      "names": {
+       "en": "Introduction course",
+       "hi": "परिचय कोर्स"
+      },
+      "teachers": [
+       {
+        "enabled": true,
+        "provider_id": "asha"
+       }
+      ]
+     }
+    ],
+    "provider_word": {
+     "en": "Advisor",
+     "hi": "सलाहकार"
+    },
+    "providers": [
+     {
+      "booking": true,
+      "cancellation": {
+       "hours": null,
+       "rule": "talk"
+      },
+      "id": "asha",
+      "message_language": "hi",
+      "names": {
+       "en": "Asha ji",
+       "hi": "आशा जी"
+      },
+      "payment": {
+       "direct_note": {
+        "en": "Before the conversation, as shown after booking",
+        "hi": "बातचीत से पहले, बुकिंग के बाद बताए तरीके से"
+       },
+       "online": true
+      },
+      "self_service": {
+       "contact_lines": true,
+       "hours_and_leave": true,
+       "see_enquiries": true
+      },
+      "seller": {
+       "address": null,
+       "email": "asha@example.test",
+       "gstin": null,
+       "legal_name": {
+        "en": "Asha Sharma",
+        "hi": "आशा शर्मा"
+       },
+       "phone": "+919800000001",
+       "receipt_prefix": "AS"
+      },
+      "shown": true,
+      "status": "active"
+     }
+    ],
+    "required_contacts": [
+     "phone"
+    ],
+    "services": [
+     {
+      "duration_minutes": 45,
+      "enabled": true,
+      "id": "asha-first",
+      "names": {
+       "en": "First consultation",
+       "hi": "पहली सलाह"
+      },
+      "pricing": {
+       "amount_paise": 60000,
+       "kind": "fixed",
+       "maximum_questions": 1
+      },
+      "provider_id": "asha",
+      "required_preparation": [
+       "birth_date",
+       "birth_time"
+      ]
+     }
+    ],
+    "site": {
+     "birth_details": true,
+     "booking_for_someone_else": true,
+     "enquiry": true,
+     "offers": true,
+     "online_payment": true
+    },
+    "slot_step_minutes": 30,
+    "timezone": "Asia/Kolkata",
+    "version": 3
+   },
+   "field": "settings",
+   "name": "text",
+   "valid": false
+  },
+  {
+   "document": {
+    "appointment_changes": "staff_discretion",
+    "booking_verification": {
+     "email": false,
+     "sms": false
+    },
+    "buffer_after_minutes": 10,
+    "buffer_before_minutes": 0,
+    "direct_per_phone": 2.5,
+    "display_duration": true,
+    "email_budget": {
+     "daily": 200,
+     "rolling": 1000,
+     "verification_daily": 0,
+     "verification_rolling": 0
+    },
+    "horizon_days": 21,
+    "languages": [
+     "hi",
+     "en"
+    ],
+    "location": null,
+    "meeting": "google_meet",
+    "messages": {
+     "channels": {
+      "email": true,
+      "sms": true,
+      "whatsapp": true
+     },
+     "code_daily_limit": 50,
+     "daily_limit": 200,
+     "grid": {
+      "booking_changed": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_confirmation": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_received": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      }
+     },
+     "team_copy": false
+    },
+    "notice_minutes": 120,
+    "offer_word": {
+     "en": "Course",
+     "hi": "कोर्स"
+    },
+    "offers": [
+     {
+      "enabled": true,
+      "id": "intro-course",
+      "names": {
+       "en": "Introduction course",
+       "hi": "परिचय कोर्स"
+      },
+      "teachers": [
+       {
+        "enabled": true,
+        "provider_id": "asha"
+       }
+      ]
+     }
+    ],
+    "provider_word": {
+     "en": "Advisor",
+     "hi": "सलाहकार"
+    },
+    "providers": [
+     {
+      "booking": true,
+      "cancellation": {
+       "hours": null,
+       "rule": "talk"
+      },
+      "id": "asha",
+      "message_language": "hi",
+      "names": {
+       "en": "Asha ji",
+       "hi": "आशा जी"
+      },
+      "payment": {
+       "direct_note": {
+        "en": "Before the conversation, as shown after booking",
+        "hi": "बातचीत से पहले, बुकिंग के बाद बताए तरीके से"
+       },
+       "online": true
+      },
+      "self_service": {
+       "contact_lines": true,
+       "hours_and_leave": true,
+       "see_enquiries": true
+      },
+      "seller": {
+       "address": null,
+       "email": "asha@example.test",
+       "gstin": null,
+       "legal_name": {
+        "en": "Asha Sharma",
+        "hi": "आशा शर्मा"
+       },
+       "phone": "+919800000001",
+       "receipt_prefix": "AS"
+      },
+      "shown": true,
+      "status": "active"
+     }
+    ],
+    "required_contacts": [
+     "phone"
+    ],
+    "services": [
+     {
+      "duration_minutes": 45,
+      "enabled": true,
+      "id": "asha-first",
+      "names": {
+       "en": "First consultation",
+       "hi": "पहली सलाह"
+      },
+      "pricing": {
+       "amount_paise": 60000,
+       "kind": "fixed",
+       "maximum_questions": 1
+      },
+      "provider_id": "asha",
+      "required_preparation": [
+       "birth_date",
+       "birth_time"
+      ]
+     }
+    ],
+    "site": {
+     "birth_details": true,
+     "booking_for_someone_else": true,
+     "enquiry": true,
+     "offers": true,
+     "online_payment": true
+    },
+    "slot_step_minutes": 30,
+    "timezone": "Asia/Kolkata",
+    "version": 3
+   },
+   "field": "settings",
+   "name": "fraction",
+   "valid": false
+  },
+  {
+   "document": {
+    "appointment_changes": "staff_discretion",
+    "booking_verification": {
+     "email": false,
+     "sms": false
+    },
+    "buffer_after_minutes": 10,
+    "buffer_before_minutes": 0,
+    "direct_per_phone": true,
+    "display_duration": true,
+    "email_budget": {
+     "daily": 200,
+     "rolling": 1000,
+     "verification_daily": 0,
+     "verification_rolling": 0
+    },
+    "horizon_days": 21,
+    "languages": [
+     "hi",
+     "en"
+    ],
+    "location": null,
+    "meeting": "google_meet",
+    "messages": {
+     "channels": {
+      "email": true,
+      "sms": true,
+      "whatsapp": true
+     },
+     "code_daily_limit": 50,
+     "daily_limit": 200,
+     "grid": {
+      "booking_changed": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_confirmation": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_received": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      }
+     },
+     "team_copy": false
+    },
+    "notice_minutes": 120,
+    "offer_word": {
+     "en": "Course",
+     "hi": "कोर्स"
+    },
+    "offers": [
+     {
+      "enabled": true,
+      "id": "intro-course",
+      "names": {
+       "en": "Introduction course",
+       "hi": "परिचय कोर्स"
+      },
+      "teachers": [
+       {
+        "enabled": true,
+        "provider_id": "asha"
+       }
+      ]
+     }
+    ],
+    "provider_word": {
+     "en": "Advisor",
+     "hi": "सलाहकार"
+    },
+    "providers": [
+     {
+      "booking": true,
+      "cancellation": {
+       "hours": null,
+       "rule": "talk"
+      },
+      "id": "asha",
+      "message_language": "hi",
+      "names": {
+       "en": "Asha ji",
+       "hi": "आशा जी"
+      },
+      "payment": {
+       "direct_note": {
+        "en": "Before the conversation, as shown after booking",
+        "hi": "बातचीत से पहले, बुकिंग के बाद बताए तरीके से"
+       },
+       "online": true
+      },
+      "self_service": {
+       "contact_lines": true,
+       "hours_and_leave": true,
+       "see_enquiries": true
+      },
+      "seller": {
+       "address": null,
+       "email": "asha@example.test",
+       "gstin": null,
+       "legal_name": {
+        "en": "Asha Sharma",
+        "hi": "आशा शर्मा"
+       },
+       "phone": "+919800000001",
+       "receipt_prefix": "AS"
+      },
+      "shown": true,
+      "status": "active"
+     }
+    ],
+    "required_contacts": [
+     "phone"
+    ],
+    "services": [
+     {
+      "duration_minutes": 45,
+      "enabled": true,
+      "id": "asha-first",
+      "names": {
+       "en": "First consultation",
+       "hi": "पहली सलाह"
+      },
+      "pricing": {
+       "amount_paise": 60000,
+       "kind": "fixed",
+       "maximum_questions": 1
+      },
+      "provider_id": "asha",
+      "required_preparation": [
+       "birth_date",
+       "birth_time"
+      ]
+     }
+    ],
+    "site": {
+     "birth_details": true,
+     "booking_for_someone_else": true,
+     "enquiry": true,
+     "offers": true,
+     "online_payment": true
+    },
+    "slot_step_minutes": 30,
+    "timezone": "Asia/Kolkata",
+    "version": 3
+   },
+   "field": "settings",
+   "name": "boolean",
+   "valid": false
+  },
+  {
+   "document": {
+    "appointment_changes": "staff_discretion",
+    "booking_verification": {
+     "email": false,
+     "sms": false
+    },
+    "buffer_after_minutes": 10,
+    "buffer_before_minutes": 0,
+    "direct_per_phone": null,
+    "display_duration": true,
+    "email_budget": {
+     "daily": 200,
+     "rolling": 1000,
+     "verification_daily": 0,
+     "verification_rolling": 0
+    },
+    "horizon_days": 21,
+    "languages": [
+     "hi",
+     "en"
+    ],
+    "location": null,
+    "meeting": "google_meet",
+    "messages": {
+     "channels": {
+      "email": true,
+      "sms": true,
+      "whatsapp": true
+     },
+     "code_daily_limit": 50,
+     "daily_limit": 200,
+     "grid": {
+      "booking_changed": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_confirmation": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_received": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      }
+     },
+     "team_copy": false
+    },
+    "notice_minutes": 120,
+    "offer_word": {
+     "en": "Course",
+     "hi": "कोर्स"
+    },
+    "offers": [
+     {
+      "enabled": true,
+      "id": "intro-course",
+      "names": {
+       "en": "Introduction course",
+       "hi": "परिचय कोर्स"
+      },
+      "teachers": [
+       {
+        "enabled": true,
+        "provider_id": "asha"
+       }
+      ]
+     }
+    ],
+    "provider_word": {
+     "en": "Advisor",
+     "hi": "सलाहकार"
+    },
+    "providers": [
+     {
+      "booking": true,
+      "cancellation": {
+       "hours": null,
+       "rule": "talk"
+      },
+      "id": "asha",
+      "message_language": "hi",
+      "names": {
+       "en": "Asha ji",
+       "hi": "आशा जी"
+      },
+      "payment": {
+       "direct_note": {
+        "en": "Before the conversation, as shown after booking",
+        "hi": "बातचीत से पहले, बुकिंग के बाद बताए तरीके से"
+       },
+       "online": true
+      },
+      "self_service": {
+       "contact_lines": true,
+       "hours_and_leave": true,
+       "see_enquiries": true
+      },
+      "seller": {
+       "address": null,
+       "email": "asha@example.test",
+       "gstin": null,
+       "legal_name": {
+        "en": "Asha Sharma",
+        "hi": "आशा शर्मा"
+       },
+       "phone": "+919800000001",
+       "receipt_prefix": "AS"
+      },
+      "shown": true,
+      "status": "active"
+     }
+    ],
+    "required_contacts": [
+     "phone"
+    ],
+    "services": [
+     {
+      "duration_minutes": 45,
+      "enabled": true,
+      "id": "asha-first",
+      "names": {
+       "en": "First consultation",
+       "hi": "पहली सलाह"
+      },
+      "pricing": {
+       "amount_paise": 60000,
+       "kind": "fixed",
+       "maximum_questions": 1
+      },
+      "provider_id": "asha",
+      "required_preparation": [
+       "birth_date",
+       "birth_time"
+      ]
+     }
+    ],
+    "site": {
+     "birth_details": true,
+     "booking_for_someone_else": true,
+     "enquiry": true,
+     "offers": true,
+     "online_payment": true
+    },
+    "slot_step_minutes": 30,
+    "timezone": "Asia/Kolkata",
+    "version": 3
+   },
+   "field": "settings",
+   "name": "null",
+   "valid": false
+  },
+  {
+   "document": {
+    "appointment_changes": "staff_discretion",
+    "booking_verification": {
+     "email": false,
+     "sms": false
+    },
+    "buffer_after_minutes": 10,
+    "buffer_before_minutes": 0,
+    "direct_per_phone": -1,
+    "display_duration": true,
+    "email_budget": {
+     "daily": 200,
+     "rolling": 1000,
+     "verification_daily": 0,
+     "verification_rolling": 0
+    },
+    "horizon_days": 21,
+    "languages": [
+     "hi",
+     "en"
+    ],
+    "location": null,
+    "meeting": "google_meet",
+    "messages": {
+     "channels": {
+      "email": true,
+      "sms": true,
+      "whatsapp": true
+     },
+     "code_daily_limit": 50,
+     "daily_limit": 200,
+     "grid": {
+      "booking_changed": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_confirmation": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "booking_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_new": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      },
+      "enquiry_received": {
+       "email": true,
+       "sms": true,
+       "whatsapp": true
+      }
+     },
+     "team_copy": false
+    },
+    "notice_minutes": 120,
+    "offer_word": {
+     "en": "Course",
+     "hi": "कोर्स"
+    },
+    "offers": [
+     {
+      "enabled": true,
+      "id": "intro-course",
+      "names": {
+       "en": "Introduction course",
+       "hi": "परिचय कोर्स"
+      },
+      "teachers": [
+       {
+        "enabled": true,
+        "provider_id": "asha"
+       }
+      ]
+     }
+    ],
+    "provider_word": {
+     "en": "Advisor",
+     "hi": "सलाहकार"
+    },
+    "providers": [
+     {
+      "booking": true,
+      "cancellation": {
+       "hours": null,
+       "rule": "talk"
+      },
+      "id": "asha",
+      "message_language": "hi",
+      "names": {
+       "en": "Asha ji",
+       "hi": "आशा जी"
+      },
+      "payment": {
+       "direct_note": {
+        "en": "Before the conversation, as shown after booking",
+        "hi": "बातचीत से पहले, बुकिंग के बाद बताए तरीके से"
+       },
+       "online": true
+      },
+      "self_service": {
+       "contact_lines": true,
+       "hours_and_leave": true,
+       "see_enquiries": true
+      },
+      "seller": {
+       "address": null,
+       "email": "asha@example.test",
+       "gstin": null,
+       "legal_name": {
+        "en": "Asha Sharma",
+        "hi": "आशा शर्मा"
+       },
+       "phone": "+919800000001",
+       "receipt_prefix": "AS"
+      },
+      "shown": true,
+      "status": "active"
+     }
+    ],
+    "required_contacts": [
+     "phone"
+    ],
+    "services": [
+     {
+      "duration_minutes": 45,
+      "enabled": true,
+      "id": "asha-first",
+      "names": {
+       "en": "First consultation",
+       "hi": "पहली सलाह"
+      },
+      "pricing": {
+       "amount_paise": 60000,
+       "kind": "fixed",
+       "maximum_questions": 1
+      },
+      "provider_id": "asha",
+      "required_preparation": [
+       "birth_date",
+       "birth_time"
+      ]
+     }
+    ],
+    "site": {
+     "birth_details": true,
+     "booking_for_someone_else": true,
+     "enquiry": true,
+     "offers": true,
+     "online_payment": true
+    },
+    "slot_step_minutes": 30,
+    "timezone": "Asia/Kolkata",
+    "version": 3
+   },
+   "field": "settings",
+   "name": "negative",
+   "valid": false
+  }
+ ]
+}

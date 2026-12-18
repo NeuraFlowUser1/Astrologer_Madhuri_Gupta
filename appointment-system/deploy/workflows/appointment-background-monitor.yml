@@ -26,5 +26,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           BOOKING_PROFILE: appointment-settings/project.json
+          BOOKING_REPOSITORY: ${{ vars.BOOKING_REPOSITORY }}
           BOOKING_MONITOR_KEY: ${{ secrets.BOOKING_MONITOR_KEY }}
         run: python3 appointment-system/tools/automation/monitor.py

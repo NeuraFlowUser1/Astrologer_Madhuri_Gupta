@@ -19,6 +19,7 @@ class Appointment(StrEnum):
 
 
 class Order(StrEnum):
+    NOT_REQUIRED = "not_required"
     NOT_ATTEMPTED = "not_attempted"
     CREATING = "creating"
     UNKNOWN = "creation_unknown"
@@ -27,6 +28,8 @@ class Order(StrEnum):
 
 
 class Payment(StrEnum):
+    DUE_AT_CLINIC = "due_at_clinic"
+    DUE_TO_PROVIDER = "due_to_provider"
     UNOBSERVED = "unobserved"
     PENDING = "pending"
     CAPTURED = "captured"
@@ -34,6 +37,11 @@ class Payment(StrEnum):
     REFUNDED = "refunded"
     PARTIALLY_REFUNDED = "partially_refunded"
     ATTENTION = "needs_attention"
+
+
+# Paid outside the website: at the clinic (version 2) or to her directly at the consultation (format 3,
+# spec S12). Neither has an order, a hold or anything to observe; both read the same from here on.
+DUE_OUTSIDE = (Payment.DUE_AT_CLINIC, Payment.DUE_TO_PROVIDER)
 
 
 class Resolution(StrEnum):
@@ -49,7 +57,7 @@ class CheckoutEvidence:
     appointment: Appointment
     order: Order
     payment: Payment
-    hold_expires_at: datetime
+    hold_expires_at: datetime | None
     order_attempted_at: datetime | None = None
     order_id: str | None = None
     resolution: Resolution | None = None
@@ -67,12 +75,17 @@ class CheckoutEvidence:
         for value in (self.hold_expires_at, self.order_attempted_at, self.resolved_at):
             if value is not None and (value.tzinfo is None or value.utcoffset() is None):
                 raise ValueError("Timezone-aware timestamps required")
-        if self.order == Order.NOT_ATTEMPTED and (self.order_attempted_at or self.order_id):
+        if self.order in (Order.NOT_ATTEMPTED, Order.NOT_REQUIRED) and (self.order_attempted_at or self.order_id):
             raise ValueError("Contradictory unattempted order")
         if self.order == Order.READY and not self.order_id:
             raise ValueError("Ready order requires provider identity")
-        if self.order != Order.NOT_ATTEMPTED and self.order_attempted_at is None:
+        if self.order not in (Order.NOT_ATTEMPTED, Order.NOT_REQUIRED) and self.order_attempted_at is None:
             raise ValueError("Attempt evidence required")
+        if ((self.order == Order.NOT_REQUIRED) != (self.payment in DUE_OUTSIDE)
+                or self.order == Order.NOT_REQUIRED and (
+                    self.appointment not in (Appointment.CONFIRMED, Appointment.CANCELLED)
+                    or self.resolution is not None)):
+            raise ValueError("Contradictory at-clinic payment evidence")
         if self.resolution == Resolution.CONFIRMED and self.appointment not in (Appointment.CONFIRMED, Appointment.CANCELLED):
             raise ValueError("Confirmed resolution requires an established appointment")
         if self.resolution == Resolution.NEVER_ATTEMPTED and self.order != Order.NOT_ATTEMPTED:
@@ -93,7 +106,8 @@ def customer_actions(evidence, now):
         actions = ["check_status"]
         # A new, separately acknowledged appointment may follow a conclusively
         # settled one. An unresolved/changed financial fact cannot release it.
-        if evidence.payment == Payment.CAPTURED and evidence.resolution == Resolution.CONFIRMED:
+        if (evidence.payment == Payment.CAPTURED and evidence.resolution == Resolution.CONFIRMED
+                or evidence.payment in DUE_OUTSIDE):
             actions.append("choose_new_time")
         return {"customer_message_code": "appointment_confirmed", "next_actions": actions}
     if (evidence.appointment == Appointment.REVIEW or

@@ -65,7 +65,9 @@ def _prepare(root,config,expected_digest):
     from appointment_system.settings import Installation
     profile=root/'appointment-settings/project.json'
     if profile.is_symlink() or profile.parent.is_symlink() or profile.stat().st_size>131072:raise PackageError('Invalid project settings file.')
-    project=Installation.parse(decode(profile.read_bytes())).document
+    from appointment_system.configuration import with_team_email
+    # RD-41: the team's address from BOOKING_TEAM_EMAIL when the committed file holds none.
+    project=Installation.parse(with_team_email(decode(profile.read_bytes()))).document
     release=verify(root/'appointment-system')
     generated=configuration(decode(raw),project,release,Path(os.path.relpath(root/'appointment-system/worker/index.mjs',config.parent)).as_posix())
     encoded=(json.dumps(generated,indent=2)+'\n').encode()

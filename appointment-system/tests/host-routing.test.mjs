@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash,createHmac,randomUUID} from 'node:crypto';
 import {canonical} from '../worker/service-state.mjs';
 import {checkedManifest,checkedProjection,createRouting,readProjection} from '../hosting/routing.mjs';
-import {classify,normalizedPath} from '../hosting/surface-policy.mjs';
+import {classify,classifyPrebuilt,normalizedPath,retired} from '../hosting/surface-policy.mjs';
 
 const secret=Buffer.alloc(32,19),now=1790956800000;
 const project={installation_id:'891d05ec-8ab2-4a87-b537-1c30f2b694b6',project_id:'example-practice',environment:'test',
@@ -33,9 +33,13 @@ function setup(enabled=true,changes={}){
 const request=(path,options={})=>new Request(project.origin+path,options);
 
 test('host and application surface aliases are classified without receipt exceptions',()=>{
- for(const path of ['/BOOKING//receipt/','/booking.html','/booking/index.html','/STUDIO/','/api/checkout/status','/assets/appointment-system/a.js','/manual-calendar/one'])
+ // Chunk 04 D1: the page addresses are booking for this guard (prebuilt page variants), not in the shared classifier.
+ for(const path of ['/BOOKING//receipt/','/booking.html','/booking/index.html','/api/checkout/status','/assets/appointment-system/a.js','/manual-calendar/one'])
+  assert.equal(classifyPrebuilt(path,project.surfaces),'booking',path);
+ for(const path of ['/api/checkout/status','/assets/appointment-system/a.js','/manual-calendar/one'])
   assert.equal(classify(path,project.surfaces),'booking',path);
- for(const path of ['/company','/api/webhooks/razorpay','/api/internal/recovery','/enquiries-studio','/api/enquiry-studio/list','/api/studio/sign-in/callback'])
+ for(const path of ['/BOOKING//receipt/','/booking.html','/booking/index.html'])assert.equal(classify(path,project.surfaces),'general',path);
+ for(const path of ['/company/google-repair','/api/company/resources/callback','/api/webhooks/razorpay','/api/internal/recovery','/api/plug/v1/plug.hello','/API/Plug/v1/settings.save'])
   assert.equal(classify(path,project.surfaces),'private',path);
  for(const path of ['/contact','/api/contact/start','/services'])assert.equal(classify(path,project.surfaces),'general',path);
  for(const path of ['x','/a/../b','/a/./b','/a\\b','/%2f','/a?b','/a#b','/a\u0000','/a\u007f'])assert.throws(()=>normalizedPath(path));
@@ -45,7 +49,7 @@ test('host and application surface aliases are classified without receipt except
 test('off denies old pages, APIs, direct chunks and media regardless of receipt cookie or query',async()=>{
  const {route,calls}=setup(false);
  for(const path of ['/booking','/booking/receipt?receipt=saved','/BOOKING//receipt/','/booking.html','/booking/index.html',
-  '/%62ooking','/api/checkout/status','/api/booking','/studio','/admin','/dashboard','/booking-help',
+  '/%62ooking','/api/checkout/status','/api/booking','/dashboard','/booking-help',
   '/booking-policy','/manual-calendar','/assets/Booking-AbC123.js?preload=1','/media/meeting-guide.pdf']){
   const reply=await route(request(path,{headers:{Cookie:'saved-receipt=old'}}));assert.equal(reply.status,404,path);
   assert.equal(reply.headers.get('cache-control'),'private, no-store');assert.equal(reply.headers.get('location'),null);
@@ -55,10 +59,24 @@ test('off denies old pages, APIs, direct chunks and media regardless of receipt 
   assert.deepEqual(Object.keys(call.options.headers),['X-Booking-State-Nonce']);assert.equal(call.options.body,undefined);}
 });
 
+// Chunk 04 D2 (this replaces `/admin` in the OFF list above): `/admin` and everything under it go to the booking
+// application, booking on or off, every method, query kept for the application to drop; no state read.
+for(const enabled of [true,false])test(`/admin reaches the application (booking ${enabled?'on':'off'})`,async()=>{
+ const {route,calls}=setup(enabled);
+ for(const path of ['/admin','/admin/','/ADMIN','/admin/x/y','/admin?x=1','/admin.html','/admin/index.html'])
+  for(const method of ['GET','HEAD','POST']){
+   const reply=await route(request(path,{method,...(method==='POST'?{body:'{}'}:{})}));
+   assert.equal(reply.status,200,path);assert.equal(await reply.text(),'next',path);
+   assert.equal(reply.headers.get('cache-control'),'private, no-store');
+  }
+ for(const path of ['/administrator','/admins/x'])assert.equal((await route(request(path))).status,404,path);
+ assert.equal(calls.length,0);
+});
+
 test('general assets and independently authenticated work continue without a state read',async()=>{
  const {route,calls}=setup(false);
- for(const path of ['/api/contact/start','/company','/api/company/command','/api/webhooks/razorpay','/api/internal/recovery',
-  '/enquiries-studio','/api/enquiry-studio/list','/api/studio/sign-in/callback','/assets/framework-C2.js','/media/portrait.webp','/robots.txt']){
+ for(const path of ['/api/contact/start','/company/google-repair','/api/company/google-repair.js','/api/company/resources/callback',
+  '/api/webhooks/razorpay','/api/internal/recovery','/api/plug/v1/plug.hello','/assets/framework-C2.js','/media/portrait.webp','/robots.txt']){
   const reply=await route(request(path));assert.equal(reply.status,200);assert.equal(await reply.text(),'next',path);
  }
  assert.equal(calls.length,0);
@@ -69,10 +87,9 @@ test('fresh ON permits exact booking pages and assets and does not keep a positi
  assert.equal(await (await route(request('/booking'))).text(),'/__booking_display/on/booking.html');
  assert.equal(await (await route(request('/booking/receipt'))).text(),'/__booking_display/on/booking/receipt.html');
  assert.equal(await (await route(request('/assets/Booking-AbC123.js'))).text(),'next');
- assert.equal(await (await route(request('/studio'))).text(),'next');
  state.enabled=false;
- assert.equal((await route(request('/booking'))).status,404);assert.equal(calls.length,5);
- assert.equal(new Set(calls.map(call=>call.options.headers['X-Booking-State-Nonce'])).size,5);
+ assert.equal((await route(request('/booking'))).status,404);assert.equal(calls.length,4);
+ assert.equal(new Set(calls.map(call=>call.options.headers['X-Booking-State-Nonce'])).size,4);
 });
 
 test('general pages and sitemap select truthful OFF variants on projection failure',async()=>{
@@ -144,3 +161,43 @@ test('manifest refuses foreign installation, route conflicts, shadow assets and 
  assert.throws(()=>checkedManifest(manifest,{...project,aliases:['https://foreign.example.test/path']}));
  assert.throws(()=>checkedManifest(manifest,{...project,worker:{origin:'http://worker.example.test'}}));
 });
+
+// Contract §22 (after the security review's M4): every old page and staff data address, the pages clients used included,
+// answers exactly as an address this website never had, whether or not the room's address is set; a client website
+// never names or points to the room. The approval page and its steps remain.
+const RETIRED=['/company','/company/booking-control','/company/booking-support','/COMPANY/Booking-Control.html','/company/anything',
+ '/api/company/login','/api/company/sign-in/start','/api/company/control/status','/api/company/control/change','/api/company/settings',
+ '/api/company/assets/control.css','/api/company/support/lookup','/api/company/staff-actions.js','/api/company/resources/status',
+ '/api/company/resources/owner-link','/api/company/resources/start','/api/company/resources/finish','/api/company/resources/workbook',
+ '/api/provider','/api/provider/sign-in/password','/api/provider/calendar/list','/api/studio','/api/studio/status',
+ '/api/studio/sign-in/callback','/api/studio/calendar/close','/api/studio/resources/callback','/api/enquiry-studio/inbox/list',
+ '/studio/appointments','/studio/inbox','/enquiries-studio/anything'];
+const KEPT=['/company/google-repair','/api/company/google-repair.js','/api/company/resources/owner-start',
+ '/api/company/resources/connect-start','/api/company/resources/callback'];
+
+const PAGES=['/studio','/studio/calendar','/enquiries-studio','/STUDIO/','/studio.html','/Enquiries-Studio/index.html'];
+
+test('the retired addresses are classified once, by the shipped policy',()=>{
+ for(const path of [...PAGES,...RETIRED])assert.equal(retired(path),'absent',path);
+ for(const path of [...KEPT,'/COMPANY/google-repair.html','/','/booking','/api/plug/v1/plug.hello','/api/contact/start','/studios','/companyx'])
+  assert.equal(retired(path),null,path);
+});
+
+for(const enabled of [true,false])for(const issuer of [undefined,'https://room.example.test']){
+ test(`every old address answers as an unknown one (booking ${enabled?'on':'off'}, room address ${issuer?'set':'unset'})`,async()=>{
+  const {route,calls}=setup(enabled,{environment:{...environment,...(issuer?{BOOKING_PLUG_ISSUER:issuer}:{})}});
+  const same=async(path,unknown,method='GET')=>{
+   const reply=await route(request(path+'?connection=signed-in',{method,...(method==='POST'?{body:'{}'}:{})}));
+   const expected=await route(request(unknown,{method,...(method==='POST'?{body:'{}'}:{})}));
+   assert.equal(reply.status,expected.status,path);assert.equal(await reply.text(),await expected.text(),path);
+   assert.deepEqual([...reply.headers],[...expected.headers],path);assert.equal(reply.headers.get('location'),null,path);
+  };
+  for(const path of [...PAGES,...RETIRED].filter(path=>!path.toLowerCase().startsWith('/api')))
+   for(const method of ['GET','HEAD','POST'])await same(path,'/never-a-page-here',method);
+  for(const path of RETIRED.filter(path=>path.startsWith('/api')))
+   for(const method of ['GET','POST'])await same(path,'/api/never-an-address-here',method);
+  for(const path of PAGES){const reply=await route(request(path));assert.equal(reply.status,404,path);}
+  for(const path of KEPT){const reply=await route(request(path));assert.equal(reply.status,200,path);assert.equal(await reply.text(),'next',path);}
+  assert.equal(calls.length,0);
+ });
+}

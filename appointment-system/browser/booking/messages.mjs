@@ -2,6 +2,9 @@ const messages={
  booking_disabled:'Online booking is unavailable. Please contact the practice.',
  booking_unavailable:'Online booking is unavailable. Please contact the practice.',
  intake_closed:'Online booking is unavailable. Please contact the practice.',
+ // Since 073 this interface sends only format 3 requests, so the engine answers this only to a website whose settings
+ // are not yet format 3: the move's window, when booking is off.
+ upgrade_required:'Online booking is unavailable. Please contact the practice.',
  please_wait:'Please wait before trying again. Your saved booking has not been reset.',
  rate_limited:'Please wait before trying again.',
  invalid_request:'Please check your details, including your mobile number and country code.',
@@ -15,7 +18,8 @@ const messages={
  receipt_conflict:'This browser has conflicting saved booking details. Please contact the practice before trying another payment.',
  storage_unavailable:'This browser cannot safely save your receipt. Allow site storage before starting payment.',
  invalid_response:'We could not safely read the response. Please try checking again.',
- payment_not_configured:'We could not start payment. No appointment has been confirmed. Please try again later or contact the practice.',
+ payment_not_configured:'Online payment is not available for this booking. Your details are kept. Please choose another way to pay.',
+ payment_method_unavailable:'That way of paying is not available. Please choose another.',
  payment_unavailable:'The payment window could not load. Your booking has been kept. Please check it before trying again.',
  verification_required:'Please verify your email address before continuing.',
  verification_incorrect:'That email code is not correct. Please check it and try again.',
@@ -24,5 +28,19 @@ const messages={
  verification_limit:'Please wait before requesting another email code.',
  verification_unavailable:'We could not send the email code right now. Please try again later.',
  verification_changed:'The email verification requirements have changed. Please verify your email again.',
+ promise_changed:'The consultation details have changed. Please review your choice again.',
+ meeting_required:'Please choose how you would like to meet.',
+ meeting_unavailable:'That way of meeting is not available now. Please choose another.',
+ turnstile_required:'Please complete the check below, then try again.',
+ turnstile_unavailable:'Booking is unavailable just now. Please try again shortly.',
+ // Chunk 04: the route when both are offered (A1, RD-88) and a child's booking (B4, RD-79).
+ payment_choice_required:'Choose how you want to pay.',
+ guardian_required:'A parent or guardian must book for a child and agree.',
+ // Chunk 04, B3 (lane K's lookup by code and the private link; build map 11 §13 row K-6).
+ lookup_unavailable:'We cannot send a code right now. Use the link in your confirmation, or call us.',
+ lookup_expired:'Please ask for a new code to see your bookings.',
+ link_unavailable:'This link no longer opens a booking. Ask for a code to see your bookings.',
+ lookup_by_code:'Find your booking with a one-time code.',
+ option_unavailable:'This option is not available. Please review your choice.',
 };
 export const messageFor=error=>messages[error?.code] || 'We could not complete that check. Please try again shortly. If you started payment, check its status before paying again.';

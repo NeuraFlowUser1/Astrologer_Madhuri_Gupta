@@ -140,5 +140,19 @@ test('PDF busy/error/ready states and product checking revoke the actual local B
  await page.evaluate(()=>proof.mode({checking:true,verified:false}));await page.waitForFunction(()=>!document.querySelector('a[download]'));
  assert.equal(await page.getByRole('button',{name:'Download appointment PDF',exact:true}).isDisabled(),true);
  await page.evaluate(()=>proof.mode({checking:false,verified:true}));await button.click();await link.waitFor();
+ // F12: after five seconds the links end, and the ready line goes with them; the same button makes the PDF again.
+ const ready=page.getByText('Your PDF is ready. Use Download PDF or Open PDF.',{exact:true});assert.equal(await ready.count(),1);
+ await page.waitForFunction(()=>!document.querySelector('a[download]'),null,{timeout:10000});assert.equal(await ready.count(),0);
+ assert.equal(await button.isEnabled(),true);await button.click();await link.waitFor();assert.equal(await ready.count(),1);
  await page.evaluate(()=>proof.unmount());assert.equal(await page.getByRole('link').count(),0);
+}));
+
+test('physical appointment shows doctor, amount due and clinic without duration or online meeting text',{skip:!available},()=>pageFor(async page=>{
+ await page.evaluate(()=>proof.change({facts_version:2,resource_id:'doctor-a',resource_name:'Doctor A',payment_method:'at_clinic',hold_expires_at:null,amount_due_paise:210000,
+  location:{name:'Synthetic clinic',address:'1 Test Road',maps_url:'https://maps.example.test/clinic'},display_duration:false,
+  order_state:'not_required',payment_state:'due_at_clinic',captured_paise:0,refunded_paise:0,meeting_mode:'in_person',meeting_state:'not_created',meet_url:null}));
+ await page.getByText('Amount to pay at the clinic',{exact:true}).waitFor();const facts=await page.locator('.abs-receipt-facts').innerText();
+ assert.ok(facts.includes('Doctor A'));assert.ok(facts.includes('1 Test Road'));assert.ok(!facts.includes('Duration'));assert.ok(!facts.includes('minutes'));assert.ok(!facts.includes('Meeting-details email'));
+ assert.equal(await page.getByRole('link',{name:'Get directions'}).getAttribute('href'),'https://maps.example.test/clinic');
+ await page.setViewportSize({width:320,height:780});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 }));

@@ -41,6 +41,8 @@ class PublicStore:
     def require_booking_admission(self):return '546d4db9-b5ce-42e9-84ce-85aa356be8a8'
     def public_policy(self):
         self.calls.append(('policy',));return {'policy':business(),'quote_version':'x','schedule_browsing_open':True}
+    def booking_browsing_open(self):
+        self.calls.append(('browsing',));return True
     def context_snapshot(self,identifier):
         return {'server_now':'2026-10-02T18:00:00Z','context':self.contexts.get(str(identifier))}
     def create_context(self,identifier,digest,metadata):
@@ -69,6 +71,29 @@ class HTTPApplication(unittest.TestCase):
         self.assertIn('HttpOnly',cookie);self.assertIn('Secure',cookie);self.assertIn('SameSite=strict',cookie)
         self.assertEqual(self.client.post('/api/checkout-context',json={},headers=self.headers).status_code,200)
         self.assertEqual(len([call for call in self.store.calls if call[0]=='context']),1)
+        # The context asks only whether browsing is open; it never reads the document.
+        self.assertEqual(self.store.calls.count(('browsing',)),2)
+        self.assertEqual(self.store.calls.count(('policy',)),1)
+
+    def test_format_3_policy_adds_only_the_receipt_key_and_never_a_document_or_payment_state(self):
+        # The store's v3 answer is exactly migration 044's six keys; the route adds the receipt key only.
+        narrowed={'settings_version':3,'server_now':'2026-11-14T10:00:00Z','schedule_browsing_open':True,
+                  'booking_verification_policy_hash':'a'*64,'required_contacts':['phone'],
+                  'booking_verification':{'email':False,'sms':False}}
+        def public_policy():
+            self.store.calls.append(('policy',));return deepcopy(narrowed)
+        self.store.public_policy=public_policy
+        # Chunk 03 (plan section 8.1): version 2's payment branch (and its merchant read) left the route; the
+        # answer below still carries no payment state.
+        result=self.client.get('/api/booking-policy')
+        self.assertEqual(result.status_code,200)
+        answer=result.json()
+        self.assertEqual(set(answer),set(narrowed)|{'receipt_access'})
+        self.assertEqual({key:answer[key] for key in narrowed},narrowed)
+        self.assertEqual(answer['receipt_access'],{'version':1,'key_id':'current'})
+        self.assertNotIn('policy',answer);self.assertNotIn('payment_availability',answer)
+        self.assertNotIn('quote_version',answer)
+        self.assertEqual(self.store.calls.count(('policy',)),1)
 
     def test_off_routes_cannot_reach_database_but_enquiries_health_and_company_survive(self):
         self.reader.enabled=False
@@ -78,7 +103,8 @@ class HTTPApplication(unittest.TestCase):
         self.assertEqual(self.store.calls,[])
         self.assertEqual(self.client.get('/api/health').status_code,200)
         self.assertEqual(self.client.post('/api/contact/start',json={},headers=self.headers).status_code,422)
-        self.assertEqual(self.client.get('/company/booking-control').status_code,200)
+        # The Google approval page is the one company page left (contract §22); it survives OFF.
+        self.assertEqual(self.client.get('/company/google-repair').status_code,200)
 
     def test_off_or_new_activation_during_request_cannot_return_booking_content(self):
         original=self.store.public_policy
@@ -123,7 +149,7 @@ class HTTPApplication(unittest.TestCase):
     def test_missing_purpose_never_falls_back_to_public_store(self):
         missing=UnavailableStore()
         from appointment_system.connection import StorageUnavailable
-        with self.assertRaises(StorageUnavailable):missing.studio_session('opaque','client','origin')
+        with self.assertRaises(StorageUnavailable):missing.studio_calendar_list('opaque','client','origin',None,None)
         self.assertEqual(self.store.calls,[])
 
     def test_retired_worker_consumers_cannot_bypass_common_turn_authority(self):

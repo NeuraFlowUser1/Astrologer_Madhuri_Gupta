@@ -97,6 +97,3 @@ class ProjectionReader:
 
     async def read(self):
         return (await self.attestation())["snapshot"]
-
-    def read_sync(self):
-        return asyncio.run(self.read())

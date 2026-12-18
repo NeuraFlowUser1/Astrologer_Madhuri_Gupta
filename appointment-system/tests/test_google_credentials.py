@@ -7,8 +7,6 @@ from cryptography.fernet import Fernet
 from appointment_system.google_oauth import Attempt,Grant,GrantCipher,GoogleFailure,OAuthSettings,scopes_for
 from appointment_system.keys import encode
 from appointment_system.serialization import canonical
-from appointment_system.studio import StudioServices
-from appointment_system.access import AccessDenied
 from .test_keys import ring,document,IDENTITY
 
 CLIENT='123456789-syntheticclient.apps.googleusercontent.com'
@@ -69,17 +67,12 @@ class GoogleCredentialTests(unittest.TestCase):
             with self.assertRaises(GoogleFailure):cipher().open(changed,role='client',subject='123456789',now=NOW,format='missing')
         with self.assertRaises(GoogleFailure):cipher().open(token[:-1]+',"version":1}',role='client',subject='123456789',now=NOW)
 
-    def test_staff_tokens_survive_retained_key_rotation_and_never_become_company_tokens(self):
-        class Google:
-            settings=OAuthSettings(CLIENT,'synthetic-client-secret','https://practice.example.test')
-        spec=document(purpose='staff-session');spec['active']='k1'
-        first=StudioServices(Google(),None,ring(spec,purpose='staff-session'))
-        token=first.issue('session');digest=first.digest('session',token)
-        current=StudioServices(Google(),None,ring(purpose='staff-session'))
-        self.assertEqual(current.digest('session',token),digest)
-        self.assertNotEqual(current.digest('csrf',token),digest)
-        state=current.attempt('client');self.assertTrue(state.state.startswith('a1.k2.'))
+    def test_a_sealed_consent_attempt_opens_only_as_itself(self):
+        # The studio's staff-session ring and its tokens are gone (2.0, chunk 01); the attempt cipher stays.
+        state=Attempt('client','a1.k2.'+'s'*43,'n'*43,'v'*43)
         self.assertEqual(cipher().open_attempt(cipher().seal_attempt(state,'connect'),
             state=state.state,role='client',purpose='connect'),state)
-        for purpose,bad in [('state',token),('session','x'*43),('company',token),('session','s1.missing.'+'x'*43)]:
-            with self.subTest(purpose=purpose),self.assertRaises(AccessDenied):current.digest(purpose,bad)
+        sealed=cipher().seal_attempt(state,'connect')
+        for changes in ({'state':'a1.k2.'+'t'*43},{'role':'agency'},{'purpose':'signin'}):
+            with self.subTest(changes=changes),self.assertRaises(GoogleFailure):
+                cipher().open_attempt(sealed,**({'state':state.state,'role':'client','purpose':'connect'}|changes))

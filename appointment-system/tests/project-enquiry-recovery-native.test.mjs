@@ -1,14 +1,15 @@
-// Actual contact pages, synthetic mail outcomes, booking OFF throughout.
+// Actual contact pages, synthetic mail outcomes, booking OFF throughout. Drives the neutral proof website (chunk 07
+// section 5.2) in its two enquiry settings: `field` (a question is required, the mobile number is optional, a booking
+// number may be named, one code field) and `digits` (a blank question is sent as the website's default words, the mobile
+// number is required, the code goes into six boxes in a dialog, with the contact lines and the help beside the form).
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
 import {displayProof} from '../tools/checks/website-display.mjs';
-const root=process.env.BOOKING_WEBSITE_PROOF_PROJECT,site=process.env.BOOKING_WEBSITE_PROOF_SITE;
-test('actual enquiry form preserves one request through uncertain save, wrong code, expiry and resend',{skip:!root||!site},async()=>{
- const {chromium}=await import(pathToFileURL(resolve(site,'node_modules/playwright-core/index.mjs')).href);
- const browser=await chromium.launch({headless:true,executablePath:process.env.BOOKING_CHROME_EXECUTABLE,args:['--no-sandbox']});
- const proof=await displayProof(root,site,{enabled:false}),context=await browser.newContext({reducedMotion:'reduce'});
+import {proofWebsite,chrome,words} from './proof-website-fixture.mjs';
+const website=proofWebsite(),w=words.enquiry;
+test('actual enquiry form preserves one request through uncertain save, wrong code, expiry and resend',{skip:!website && 'The run names no built proof website'},async()=>{
+ const {root,site,settings}=website,digits=settings.enquiry.style==='digits';
+ const browser=await chrome(site),proof=await displayProof(root,site,{enabled:false}),context=await browser.newContext({reducedMotion:'reduce'});
  const page=await context.newPage();page.setDefaultTimeout(10000);
  let startFailure=true,wrongCode=true,phase='awaiting_verification',generation=1,delivery='failed',id=null,secret=null;
  const calls=[],errors=[];page.on('pageerror',error=>errors.push(error.message));
@@ -32,85 +33,99 @@ test('actual enquiry form preserves one request through uncertain save, wrong co
   return send(reply());
  });
  try{
-  await page.goto(proof.origin+'/contact');await page.locator('#visitor-name,#name').first().waitFor();
-  const inline=await page.locator('#visitor-name').count()>0;
-  if(!inline){
-   const offlineHelp=page.getByRole('button',{name:'How do I arrange a consultation?',exact:true});
-   await offlineHelp.click();
-   await page.getByText('Please call the practice to discuss a suitable time and meeting arrangements.',{exact:true}).waitFor();
-   assert.equal(await page.getByText('How are website bookings conducted?',{exact:true}).count(),0);
-   await offlineHelp.click();
-   await page.getByText('Please call the practice to discuss a suitable time and meeting arrangements.',{exact:true}).waitFor({state:'hidden'});
-   await page.getByRole('button',{name:'Submit Message',exact:true}).click();
-   for(const text of ['Full name is required.','Email address is required.','Phone number is required.'])await page.getByText(text,{exact:false}).waitFor();
-   await page.locator('#email').fill('wrong');await page.locator('#phone').fill('abc');
-   await page.getByText('Please enter a valid email address.',{exact:false}).waitFor();
-   await page.getByText('Enter a valid phone number (7-15 digits).',{exact:false}).waitFor();
-   assert.equal(calls.length,0,'Invalid local fields must not create an enquiry');
-   // Isolated clipboard double: this never changes the owner's system clipboard.
-   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.__copiedPublicContact=value;}}}));
-   for(const button of await page.getByRole('button',{name:/^Copy /}).all()){
-    await button.click();assert.ok(await page.evaluate(()=>window.__copiedPublicContact));
-   }
+  await page.goto(proof.origin+'/contact');await page.locator('#contact-name,#name').first().waitFor();
+  if(!digits){
+   const form=page.locator('[data-contact-form]'),submit=form.locator('button[type=submit]'),code=form.locator('#contact-code');
+   await submit.click();
+   for(const text of [w.errors.name,w.errors.email,w.errors.message])await form.getByText(text,{exact:true}).waitFor();
+   assert.equal(calls.length,0);assert.equal(await form.locator('#contact-phone').getAttribute('required'),null);
+   await form.locator('#contact-email').fill('wrong');await form.locator('#contact-phone').fill('abc');await submit.click();
+   await form.getByText(w.errors.phone,{exact:true}).waitFor();assert.equal(calls.length,0);
+   // A named booking number goes in front of the question, and the whole must still fit the engine's 4,000 characters.
+   await form.locator('#contact-topic').selectOption(w.topics[1]);await form.locator('#contact-reference').fill('synthetic-ref');
+   await form.locator('#contact-message').fill('q'.repeat(4000));await form.locator('#contact-name').fill('  ');await submit.click();
+   await form.getByText(w.errors.tooLong,{exact:true}).waitFor();await form.getByText(w.errors.name,{exact:true}).waitFor();
+   await form.locator('#contact-message').fill('    ');
+   await form.getByText(w.errors.message,{exact:true}).waitFor();assert.equal(calls.length,0);
+   await form.locator('#contact-name').fill('Synthetic Customer');await form.locator('#contact-email').fill('customer@example.com');
+   await form.locator('#contact-phone').fill('+919876543210');await form.locator('#contact-message').fill('A synthetic question for the practice.');
+   await submit.click();const retry=form.locator('[data-contact-retry]');await retry.waitFor({state:'visible'});
+   assert.equal(await code.isVisible(),false,'A failed save is not a delivered code');
+   startFailure=false;await retry.click();await code.waitFor({state:'visible'});
+   const starts=calls.filter(call=>call.action==='start');assert.equal(starts.length,2);assert.deepEqual(starts[0],starts[1],'Retry preserves the exact enquiry and owned access');
+   assert.equal(starts[0].body.phone,'+919876543210');assert.equal(starts[0].body.subject,w.subject);
+   assert.equal(starts[0].body.message,w.referencePrefix+'synthetic-ref\n\nA synthetic question for the practice.');
+   await code.fill('123456');await form.locator('[data-contact-verify]').click();
+   await form.locator('[data-contact-error-summary]').filter({hasText:/\S/}).waitFor({state:'visible'});
+   assert.notEqual(await form.locator('[data-contact-status]').innerText(),w.received);
+   phase='expired';await form.locator('[data-contact-check]').click();
+   await form.locator('[data-contact-status]').filter({hasText:w.expired}).waitFor();
+   assert.equal(await form.locator('[data-contact-verify]').isDisabled(),true);assert.equal(await code.count(),0,'An expired code cannot be typed');
+   await form.locator('[data-contact-resend]').click();await page.waitForFunction(()=>!document.querySelector('[data-contact-verify]').disabled);
+   assert.equal(generation,2);assert.equal(await code.inputValue(),'');
+   wrongCode=false;await code.fill('123456');await form.locator('[data-contact-verify]').click();
+   await form.locator('[data-contact-status]').filter({hasText:new RegExp('^'+w.received.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$')}).waitFor();
+   assert.equal(calls.filter(call=>call.action==='start').length,2);assert.equal(calls.filter(call=>call.action==='resend').length,1);
+   await form.locator('[data-contact-restart]').click();
+   await page.waitForFunction(()=>document.querySelector('#contact-name')?.value==='');
+   assert.equal(await form.locator('#contact-name').inputValue(),'');assert.deepEqual(errors,[]);return;
   }
-  await page.locator('#visitor-name,#name').fill('Synthetic Customer');await page.locator('#visitor-email,#email').fill('customer@example.com');
-  // AstroAdvice allows a blank message and normalises a local Indian number;
-  // Sarsa requires a question. Exercise each actual project's input contract.
-  await page.locator('#visitor-phone,#phone').fill(inline?'+919876543210':'98765 43210');
-  await page.locator('#message').fill(inline?'A synthetic question for the practice.':'');
-  if(inline){
-   const topicLink=page.locator('[data-route]').first();if(await topicLink.count())await topicLink.click();
-   await page.locator('#topic').selectOption('Payment question');await page.locator('#reference').fill('synthetic-reference');
-   await page.locator('#message').fill('q'.repeat(4000));await page.getByRole('button',{name:/^Continue to email verification/}).click();
-   await page.getByText('Please shorten your question slightly to leave room for the booking reference.',{exact:true}).waitFor();
-   await page.locator('#visitor-name').fill('  ');await page.locator('#message').fill('     ');
-   await page.getByRole('button',{name:/^Continue to email verification/}).click();
-   await page.getByText('Please enter your name and a question of at least five characters.',{exact:true}).waitFor();
-   assert.equal(calls.length,0);
-   await page.locator('#visitor-name').fill('Synthetic Customer');await page.locator('#message').fill('A synthetic question for the practice.');
+  const offlineHelp=page.getByRole('button',{name:words.help.button,exact:true});
+  await offlineHelp.click();
+  await page.getByText(words.help.text,{exact:true}).waitFor();
+  await offlineHelp.click();
+  await page.getByText(words.help.text,{exact:true}).waitFor({state:'hidden'});
+  await page.getByRole('button',{name:w.send,exact:true}).click();
+  for(const text of [w.errors.name,w.errors.email,w.errors.phoneRequired])await page.getByText(text,{exact:true}).waitFor();
+  await page.locator('#email').fill('wrong');await page.locator('#phone').fill('abc');
+  await page.getByText(w.errors.email,{exact:true}).waitFor();
+  await page.getByText(w.errors.phone,{exact:true}).waitFor();
+  assert.equal(calls.length,0,'Invalid local fields must not create an enquiry');
+  // Isolated clipboard double: this never changes the owner's system clipboard.
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.__copiedPublicContact=value;}}}));
+  const copies=await page.getByRole('button',{name:/^Copy /}).all();assert.equal(copies.length,words.contactLines.length);
+  for(const [index,button] of copies.entries()){
+   await button.click();await page.waitForFunction(value=>window.__copiedPublicContact===value,words.contactLines[index].value);
   }
-  await page.getByRole('button',{name:/^(Continue to email verification|Submit Message)/}).click();
-  await page.getByRole('button',{name:'Retry the same request',exact:true}).waitFor();
-  assert.equal(await page.locator('#code,input[aria-label="Verification digit 1"]').count(),0,'A failed save is not a delivered code');
-  startFailure=false;await page.getByRole('button',{name:'Retry the same request',exact:true}).click();
-  await page.locator('#code,input[aria-label="Verification digit 1"]').waitFor();
+  await page.locator('#name').fill('Synthetic Customer');await page.locator('#email').fill('customer@example.com');
+  // A local Indian number is normalised, and a blank question is sent as the website's own default words.
+  await page.locator('#phone').fill('98765 43210');await page.locator('#message').fill('');
+  await page.getByRole('button',{name:w.send,exact:true}).click();
+  await page.getByRole('button',{name:w.retry,exact:true}).waitFor();
+  assert.equal(await page.locator('input[aria-label="'+w.digit+'1"]').count(),0,'A failed save is not a delivered code');
+  startFailure=false;await page.getByRole('button',{name:w.retry,exact:true}).click();
+  const first=page.getByLabel(w.digit+'1',{exact:true}),dialog=page.getByRole('dialog',{name:w.dialogTitle});
+  await first.waitFor();
   const starts=calls.filter(call=>call.action==='start');assert.equal(starts.length,2);assert.deepEqual(starts[0],starts[1],'Retry preserves the exact enquiry and owned access');
-  if(inline)assert.match(starts[0].body.message,/^Booking reference: synthetic-reference\n\n/);
-  else{
-   assert.equal(starts[0].body.phone,'+919876543210');
-   assert.equal(starts[0].body.message,'Please contact me about this inquiry.');
-   await page.getByLabel('Verification digit 1',{exact:true}).fill('x');assert.equal(await page.getByLabel('Verification digit 1',{exact:true}).inputValue(),'');
-   await page.getByLabel('Verification digit 2',{exact:true}).focus();await page.keyboard.press('Backspace');
-   assert.equal(await page.getByLabel('Verification digit 1',{exact:true}).evaluate(node=>document.activeElement===node),true);
-   await page.keyboard.press('Escape');await page.getByRole('dialog',{name:'Verify your enquiry'}).waitFor({state:'hidden'});
-   await page.getByRole('button',{name:'Continue saved enquiry',exact:true}).click();
-   const dialog=page.getByRole('dialog',{name:'Verify your enquiry'});
-   const focusable=dialog.locator('button:not(:disabled), input:not(:disabled)');
-   await focusable.first().focus();await page.keyboard.press('Shift+Tab');assert.equal(await focusable.last().evaluate(node=>document.activeElement===node),true);
-   await page.keyboard.press('Tab');assert.equal(await focusable.first().evaluate(node=>document.activeElement===node),true);
-   await page.getByLabel('Verification digit 1',{exact:true}).evaluate(node=>{
-    const clipboardData=new DataTransfer();clipboardData.setData('text','123456');node.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,clipboardData}));
-   });
-   assert.equal(await page.getByLabel('Verification digit 6',{exact:true}).inputValue(),'6');
-  }
-  async function fillCode(){if(inline)await page.locator('#code').fill('123456');else for(let i=1;i<=6;i++)await page.getByLabel('Verification digit '+i,{exact:true}).fill(String(i));}
-  const verify=()=>page.getByRole('button',{name:inline?/^Verify & send enquiry/:/^Verify and send enquiry$/});
+  assert.equal(starts[0].body.phone,'+919876543210');
+  assert.equal(starts[0].body.message,w.defaultMessage);
+  await first.fill('x');assert.equal(await first.inputValue(),'');
+  await page.getByLabel(w.digit+'2',{exact:true}).focus();await page.keyboard.press('Backspace');
+  assert.equal(await first.evaluate(node=>document.activeElement===node),true);
+  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+  await page.getByRole('button',{name:w.continue,exact:true}).click();
+  const focusable=dialog.locator('button:not(:disabled), input:not(:disabled)');
+  await focusable.first().focus();await page.keyboard.press('Shift+Tab');assert.equal(await focusable.last().evaluate(node=>document.activeElement===node),true);
+  await page.keyboard.press('Tab');assert.equal(await focusable.first().evaluate(node=>document.activeElement===node),true);
+  await first.evaluate(node=>{
+   const clipboardData=new DataTransfer();clipboardData.setData('text','123456');node.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,clipboardData}));
+  });
+  assert.equal(await page.getByLabel(w.digit+'6',{exact:true}).inputValue(),'6');
+  const fillCode=async()=>{for(let i=1;i<=6;i++)await page.getByLabel(w.digit+i,{exact:true}).fill(String(i));};
+  const verify=()=>page.getByRole('button',{name:w.verify,exact:true});
   await fillCode();await verify().click();
-  await page.locator(inline?'#form-status':'[role=alert]').filter({hasText:/\S/}).first().waitFor();
-  assert.equal(await page.locator('#outcome').count(),0);assert.equal(await page.getByRole('heading',{name:'Message Submitted!',exact:true}).count(),0);
-  const check=()=>page.getByRole('button',{name:inline?'Check enquiry status':'Check saved enquiry',exact:true});
-  phase='expired';await check().click();
-  await page.getByText(inline?/This code is no longer usable/:/This code has expired/).waitFor();
-  if(inline)assert.equal(await page.locator('#code').count(),0);else assert.equal(await verify().isDisabled(),true);
-  const resend=()=>page.getByRole('button',{name:inline?'Request a new code':'Resend Code',exact:true});
-  await resend().click();await page.locator('#code,input[aria-label="Verification digit 1"]').waitFor();
-  await page.waitForFunction(()=>{const input=document.querySelector('#code,input[aria-label="Verification digit 1"]');return input&&!input.disabled;});
-  assert.equal(generation,2);assert.equal(await page.locator('#code,input[aria-label="Verification digit 1"]').inputValue(),'');
+  await dialog.locator('[role=alert]').filter({hasText:/\S/}).first().waitFor();
+  assert.equal(await page.getByRole('heading',{name:w.receivedTitle,exact:true}).count(),0);
+  phase='expired';await page.getByRole('button',{name:w.check,exact:true}).click();
+  await page.getByText(w.expired,{exact:true}).waitFor();
+  assert.equal(await verify().isDisabled(),true);
+  await page.getByRole('button',{name:w.resend,exact:true}).click();await first.waitFor();
+  await page.waitForFunction(label=>{const input=document.querySelector('input[aria-label="'+label+'"]');return input&&!input.disabled;},w.digit+'1');
+  assert.equal(generation,2);assert.equal(await first.inputValue(),'');
   wrongCode=false;await fillCode();await verify().click();
-  if(inline)await page.locator('#outcome').waitFor();else await page.getByRole('heading',{name:'Message Submitted!',exact:true}).waitFor();
+  await page.getByRole('heading',{name:w.receivedTitle,exact:true}).waitFor();await dialog.waitFor({state:'hidden'});
   assert.equal(calls.filter(call=>call.action==='start').length,2);assert.equal(calls.filter(call=>call.action==='resend').length,1);
   assert.deepEqual(errors,[]);
-  if(inline){await page.getByRole('button',{name:'Write another enquiry',exact:true}).click();await page.locator('#visitor-name').waitFor();assert.equal(await page.locator('#visitor-name').inputValue(),'');}
-  else{await page.getByRole('button',{name:'Send Another Message',exact:true}).click();await page.locator('#name').waitFor();assert.equal(await page.locator('#name').inputValue(),'');}
+  await page.getByRole('button',{name:w.another,exact:true}).click();await page.locator('#name').waitFor();assert.equal(await page.locator('#name').inputValue(),'');
  }finally{await context.close();await browser.close();await proof.close();}
 });

@@ -4,7 +4,8 @@ import hmac
 import json
 from unittest import TestCase
 from unittest.mock import Mock
-from appointment_system.webhook import WebhookAccount, WebhookRegistry, InvalidWebhook, EventConflict, accept_webhook
+from appointment_system.webhook import (WebhookAccount, WebhookRegistry, InvalidWebhook, EventConflict, accept_webhook,
+                                        MAX_WEBHOOK_ACCOUNTS)
 
 
 class WebhookBoundaries(TestCase):
@@ -28,7 +29,11 @@ class WebhookBoundaries(TestCase):
         for secrets in ((), ('short',), [self.secret], (self.secret,) * 3):
             with self.assertRaises(ValueError):
                 WebhookAccount('SyntheticMerchant', 'test', secrets)
-        for accounts in ((), [self.account], (object(),), (self.account,) * 9):
+        # The cap is version 1's 8 identities plus each provider's own (50 providers x 4 records; P3, `webhook.py:14`):
+        # nine identities are valid since P3, so the refused case is one past the cap (P3 B6).
+        self.assertEqual(MAX_WEBHOOK_ACCOUNTS, 208)
+        self.assertEqual(len(WebhookRegistry((self.account,) * MAX_WEBHOOK_ACCOUNTS).accounts), 208)
+        for accounts in ((), [self.account], (object(),), (self.account,) * (MAX_WEBHOOK_ACCOUNTS + 1)):
             with self.assertRaises(ValueError):
                 WebhookRegistry(accounts)
         with self.assertRaises(InvalidWebhook):
@@ -93,3 +98,74 @@ class WebhookBoundaries(TestCase):
         with self.assertRaises(EventConflict):
             self.accept(self.event())
         self.saved.assert_not_called()
+
+
+class RegistryAcrossMerchants(TestCase):
+    """P3 B6: one registry holding version 1's account and each provider's own (her active and retired merchants)."""
+
+    SECRETS = {'version_1': 'synthetic-version-1-secret', 'asha': 'synthetic-asha-first-secret',
+               'asha_second': 'synthetic-asha-second-secret', 'retired': 'synthetic-asha-retired-secret',
+               'ravi': 'synthetic-ravi-only-secret', 'unknown': 'synthetic-secret-of-nobody'}
+
+    def setUp(self):
+        s = self.SECRETS
+        self.registry = WebhookRegistry((WebhookAccount('SyntheticMerchant', 'test', (s['version_1'],)),
+                                         WebhookAccount('AshaMerchant', 'live', (s['asha'], s['asha_second'])),
+                                         WebhookAccount('AshaOldMerchant', 'live', (s['retired'],)),
+                                         WebhookAccount('RaviMerchant', 'test', (s['ravi'],))))
+        self.store = Mock(spec=['save_provider_event'])
+        self.store.save_provider_event.side_effect = lambda *args: args[4]
+
+    def send(self, account_id, secret, event_id='event_synthetic'):
+        body = json.dumps({'entity': 'event', 'account_id': account_id, 'event': 'payment.captured', 'payload': {
+            'payment': {'entity': {'id': 'pay_Synthetic', 'order_id': 'order_Synthetic'}}}}).encode()
+        signature = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+        return accept_webhook(self.store, self.registry, body, signature, event_id)
+
+    def saved_under(self):
+        provider, merchant, mode = self.store.save_provider_event.call_args.args[:3]
+        self.store.reset_mock()
+        return provider, merchant, mode
+
+    def test_each_merchant_s_own_secret_saves_its_notice_under_that_merchant(self):
+        s = self.SECRETS
+        for account_id, secret, merchant, mode in (('acc_AshaMerchant', s['asha'], 'AshaMerchant', 'live'),
+                                                   ('acc_AshaMerchant', s['asha_second'], 'AshaMerchant', 'live'),
+                                                   ('acc_AshaOldMerchant', s['retired'], 'AshaOldMerchant', 'live'),
+                                                   ('acc_SyntheticMerchant', s['version_1'], 'SyntheticMerchant', 'test'),
+                                                   ('RaviMerchant', s['ravi'], 'RaviMerchant', 'test')):
+            with self.subTest(account_id=account_id, secret=secret):
+                self.assertEqual(self.send(account_id, secret), {'received': True})
+                self.assertEqual(self.saved_under(), ('razorpay', merchant, mode))
+
+    def test_a_secret_of_another_merchant_or_of_nobody_is_refused_before_storage(self):
+        s = self.SECRETS
+        # Another merchant's (or version 1's) right secret with her account id, and a secret nobody holds.
+        for account_id, secret in (('acc_AshaMerchant', s['ravi']), ('acc_AshaMerchant', s['version_1']),
+                                   ('acc_AshaMerchant', s['retired']), ('acc_AshaOldMerchant', s['asha']),
+                                   ('acc_SyntheticMerchant', s['asha']), ('acc_AshaMerchant', s['unknown']),
+                                   ('acc_UnknownMerchant', s['unknown'])):
+            with self.subTest(account_id=account_id, secret=secret), self.assertRaises(InvalidWebhook):
+                self.send(account_id, secret)
+        self.store.save_provider_event.assert_not_called()
+
+    def test_two_identities_holding_one_secret_authenticate_neither(self):
+        # Exactly one identity's secret must match (C6); the provider values refuse a shared secret before this.
+        shared = WebhookRegistry(self.registry.accounts + (WebhookAccount('ShareMerchant', 'live', (self.SECRETS['ravi'],)),))
+        self.registry = shared
+        for account_id in ('RaviMerchant', 'ShareMerchant'):
+            with self.subTest(account_id=account_id), self.assertRaises(InvalidWebhook):
+                self.send(account_id, self.SECRETS['ravi'])
+        self.store.save_provider_event.assert_not_called()
+
+    def test_holds_answers_for_each_merchant_and_mode_and_names_no_secret(self):
+        for merchant, mode in (('AshaMerchant', 'live'), ('acc_AshaMerchant', 'live'), ('AshaOldMerchant', 'live'),
+                               ('SyntheticMerchant', 'test'), ('RaviMerchant', 'test')):
+            with self.subTest(merchant=merchant, mode=mode):
+                self.assertTrue(self.registry.holds(merchant, mode))
+        for merchant, mode in (('AshaMerchant', 'test'), ('RaviMerchant', 'live'), ('UnknownMerchant', 'live'),
+                               ('bad merchant', 'live'), (None, 'live'), ('AshaMerchant', None)):
+            with self.subTest(merchant=merchant, mode=mode):
+                self.assertFalse(self.registry.holds(merchant, mode))
+        self.assertFalse(any(secret in repr(self.registry) or secret in repr(self.registry.accounts)
+                             for secret in self.SECRETS.values()))

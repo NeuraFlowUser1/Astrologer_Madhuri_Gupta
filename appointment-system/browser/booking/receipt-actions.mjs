@@ -7,17 +7,20 @@ const explanation={revision_changed:'Your appointment changed. Review its curren
  email_destination_conflict:'Use the email address already saved with this appointment.',booking_not_confirmed:'Email copies are available for confirmed appointments.',
  copy_pending:'Your earlier email copy is still being checked.',copy_limit:'The daily limit for email copies has been reached.',
  copy_cooldown:'Please wait before requesting another email copy.',email_destination_unavailable:'This address cannot receive the copy. Check the address or contact the practice.',
- copy_unavailable:'Email copies are temporarily unavailable. Your appointment remains saved.'};
+ copy_unavailable:'Email copies are not available for this appointment. Your appointment remains saved.'};
+const ready='Your PDF is ready. Use Download PDF or Open PDF.';
 const copyFacts=value=>JSON.stringify(Object.keys(value).sort().map(key=>[key,value[key]]));
 
 /** Independent actions, with no draft storage, payment calls or additional status timer. */
-export function createReceiptActions({api,product,getCredential,getReceipt,onReceipt,brand,loadPDF,
+export function createReceiptActions({api,product,getCredential,getReceipt,onReceipt,brand,loadPDF,contacts=[],
  cryptoSource=globalThis.crypto,urls=globalThis.URL,setTimer=setTimeout,clearTimer=clearTimeout}){
  let alive=false,sequence=0,operation=null,operationBase=null,observedOperation=null,emailError=false,url=null,expiry=null,prepared=null,pdfWrite=null,emailWrite=null,stopProduct;
  let state=Object.freeze({pdfBusy:false,emailBusy:false,emailUncertain:false,pdfURL:null,filename:null,message:'',error:''});
  const listeners=new Set(),notify=change=>{state=Object.freeze({...state,...change});for(const listener of listeners)listener();};
  const allowed=()=>alive && admissionAllowed(product.getSnapshot());
- function revoke(){if(url)urls.revokeObjectURL(url);url=null;clearTimer(expiry);expiry=null;notify({pdfURL:null,filename:null});}
+ // The ready line names the links, so it goes with them; an email-copy line shares `message` and stays.
+ function revoke(){if(url)urls.revokeObjectURL(url);url=null;clearTimer(expiry);expiry=null;
+  notify({pdfURL:null,filename:null,...state.message===ready?{message:''}:{}});}
  const mark=()=>({sequence,epoch:product.getSnapshot().activation_epoch,credential:getCredential()});
  const same=m=>alive && m.sequence===sequence && m.epoch===product.getSnapshot().activation_epoch
   && m.credential?.request_id===getCredential()?.request_id && m.credential?.secret===getCredential()?.secret;
@@ -32,14 +35,14 @@ export function createReceiptActions({api,product,getCredential,getReceipt,onRec
  }
  function offer(file,facts){
   revoke();prepared={...file,facts};url=urls.createObjectURL(new Blob([file.bytes],{type:'application/pdf'}));
-  notify({pdfURL:url,filename:file.filename,message:'Your PDF is ready. Use Download PDF or Open PDF.'});
+  notify({pdfURL:url,filename:file.filename,message:ready});
   expiry=setTimer(()=>revoke(),5000);
  }
  async function pdf(){
   if(!allowed() || state.pdfBusy)return;const m=mark(),abort=pdfWrite=new AbortController();emailError=false;notify({pdfBusy:true,error:'',message:''});
   try{
    const {file,facts}=await prepareVerifiedPDF({read:()=>fresh(m,abort.signal),current:getReceipt,
-    valid:()=>same(m)&&allowed(),prepared,brand,loadPDF});
+    valid:()=>same(m)&&allowed(),prepared,brand,loadPDF,contacts});
    offer(file,facts);
   }catch(error){prepared=null;revoke();if(same(m) && !abort.signal.aborted){emailError=false;notify({error:error.message==='receipt_changed'?
    'Your appointment details changed. Review them and download again.':error.message==='pdf_font_unavailable'?

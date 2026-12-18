@@ -1,11 +1,17 @@
+import {isV2,resourceId,v2FactKeys} from './experience-contract.mjs';
 import {createTransport,RequestError} from '../transport.mjs';
 import {admissionAllowed} from '../product-state.mjs';
-import {checkedReceiptFacts,instant,integer,requireValue} from './protocol.mjs';
+import {checkedReceiptFacts,instant,integer,requireValue,isFormat3Receipt} from './protocol.mjs';
 
 const reference=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const states=['held','expired','confirmed','cancelled','payment_review'];
 const summaryKeys='appointment_state,booking_revision,ends_at,request_id,service_name,starts_at,timezone';
 const factKeys='acknowledgement_state,amount_paise,appointment_state,booking_revision,captured_paise,currency,ends_at,hold_expires_at,meet_url,meeting_email_state,meeting_mode,meeting_state,order_state,payment_checked_at,payment_evidence_source,payment_state,refunded_paise,request_id,server_now,service_name,starts_at,timezone';
+const v2SummaryKeys=(summaryKeys+',facts_version,resource_id,resource_name,display_duration').split(',').sort().join(',');
+const v2DetailKeys=(factKeys+','+v2FactKeys.join(',')).split(',').sort().join(',');
+// A format 3 booking's row adds its booking number and service id; its detail is checked key by key by format-3.mjs.
+const v3SummaryKeys=(v2SummaryKeys+',booking_number,service_id').split(',').sort().join(',');
+const format3Row=row=>!!row && typeof row==='object' && Object.prototype.hasOwnProperty.call(row,'booking_number');
 const exact=(value,keys)=>!!value && typeof value==='object' && !Array.isArray(value) && Object.keys(value).sort().join(',')===keys;
 const validReference=value=>typeof value==='string' && reference.test(value) && value!=='00000000-0000-0000-0000-000000000000';
 const timezone=value=>{try{return typeof value==='string' && value.length<=100 && !!new Intl.DateTimeFormat('en',{timeZone:value});}catch{return false;}};
@@ -17,18 +23,25 @@ function checkedList(value){
   && instant(value.server_now) && Array.isArray(value.items) && value.items.length<=20
   && (value.next_cursor===null || typeof value.next_cursor==='string' && /^[A-Za-z0-9_-]{1,512}$/.test(value.next_cursor))
   && new Set(value.items.map(row=>row?.request_id)).size===value.items.length);
- for(const row of value.items)requireValue(exact(row,summaryKeys) && validReference(row.request_id)
+ for(const row of value.items)requireValue(exact(row,format3Row(row)?v3SummaryKeys:isV2(row)?v2SummaryKeys:summaryKeys) && validReference(row.request_id)
+  && (!format3Row(row) || isV2(row) && /^[1-9][0-9]{7}$/.test(row.booking_number) && resourceId(row.service_id))
   && integer(row.booking_revision,1) && typeof row.service_name==='string' && row.service_name.length>0 && row.service_name.length<=150
   && instant(row.starts_at) && instant(row.ends_at) && Date.parse(row.ends_at)>Date.parse(row.starts_at)
-  && timezone(row.timezone) && states.includes(row.appointment_state));
+  && timezone(row.timezone) && states.includes(row.appointment_state)
+  && (!isV2(row)||(resourceId(row.resource_id)&&typeof row.resource_name==='string'&&row.resource_name.trim().length>0&&row.resource_name.length<=150&&typeof row.display_duration==='boolean')));
  return value;
 }
 function checkedDetail(value,id){
+ if(isFormat3Receipt(value?.receipt)){
+  requireValue(exact(value,'capabilities,kind,receipt,version') && value.version===1 && value.kind==='detail'
+   && exact(value.capabilities,'download_pdf,refresh') && value.capabilities.refresh===true && typeof value.capabilities.download_pdf==='boolean');
+  return checkedReceiptFacts(value.receipt,id);
+ }
  requireValue(exact(value,'capabilities,kind,receipt,version') && value.version===1 && value.kind==='detail'
-  && exact(value.receipt,factKeys) && exact(value.capabilities,'download_pdf,refresh') && value.capabilities.refresh===true
+  && exact(value.receipt,isV2(value.receipt)?v2DetailKeys:factKeys) && exact(value.capabilities,'download_pdf,refresh') && value.capabilities.refresh===true
   && typeof value.capabilities.download_pdf==='boolean');
  const r=checkedReceiptFacts(value.receipt,id);
- requireValue(integer(r.booking_revision,1) && ['google_meet','internal'].includes(r.meeting_mode)
+ requireValue(integer(r.booking_revision,1) && (isV2(r)?['google_meet','internal','in_person']:['google_meet','internal']).includes(r.meeting_mode)
   && value.capabilities.download_pdf===(r.appointment_state==='confirmed'));
  return r;
 }
@@ -124,7 +137,9 @@ export function createBookingDetails({product,fetcher=globalThis.fetch}){
   try{return await readDetail(id,m,own.signal);}
   catch(error){failure(error,m,{detail:true});throw error;}
   finally{listeners.delete(stop);signal?.removeEventListener('abort',abortRead);parent?.signal.removeEventListener('abort',abortRead);
-   if(current(m))emit({busy:false});}
+   // F11-1: a display check (admission closed) that ends this read must not leave the page busy for good; only a new
+   // selection (a newer generation) owns the busy flag, as in search() and open().
+   if(m.generation===generation && state.busy)emit({busy:false});}
  }
  function start(windowObject=globalThis.window){
   if(alive)return cleanup;alive=true;

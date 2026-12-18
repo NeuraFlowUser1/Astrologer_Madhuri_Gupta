@@ -1,2 +1,5 @@
 -r requirements.txt
 coverage==7.16.2
+# The 1.x move proofs run the older releases' own code, which needs these (chunk 04 E2).
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.1.0

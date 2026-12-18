@@ -5,7 +5,10 @@ from .configuration import installation
 
 # The host router and application consume this same shipped policy.
 _policy=json.loads((Path(__file__).resolve().parents[2]/"contracts/surfaces.json").read_text())
-BOOKING_PREFIXES=tuple(_policy["booking_prefixes"])
+# The package's booking addresses, closed while booking is off. The page addresses (`page_prefixes`: `/booking`,
+# `/book`, ...) are not booking here (chunk 04 D1): the application serves no page, a website that draws its own pages
+# owns every address outside `/api`, and only `hosting/routing.mjs` (websites with prebuilt page variants) reads them.
+BOOKING_API_PREFIXES=tuple(_policy["booking_api_prefixes"])
 PROTECTED_PREFIXES=tuple(_policy["protected_prefixes"])
 
 
@@ -26,7 +29,7 @@ def classify(path):
     if path in _policy["protected_exact"] or any(within(path,prefix) for prefix in PROTECTED_PREFIXES):
         return "private"
     declared=installation()["surfaces"]
-    if any(within(path,prefix) for prefix in BOOKING_PREFIXES):return "booking"
+    if any(within(path,prefix) for prefix in BOOKING_API_PREFIXES):return "booking"
     exact=next((item["class"] for item in declared if item["path"].lower()==path),None)
     if exact is not None:return exact
     ancestors=[item for item in declared if item["path"]!="/" and within(path,item["path"].lower())]

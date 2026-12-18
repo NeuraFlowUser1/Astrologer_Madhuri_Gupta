@@ -66,7 +66,7 @@ class ResourceTests(unittest.TestCase):
             with self.assertRaises(Rejected):normalized_scopes(scopes)
 
     def test_retained_astro_sheet_reader_keeps_desktop_audience_and_literal_scopes(self):
-        key=encode(b'L'*32);prefix='astro003sheet1.'
+        key=encode(b'L'*32);prefix='siteasheet1.'
         legacy=dict(version=1,installation_id=IDENTITY,environment='test',purpose='google-resource-grant',
           readers={'astro-sheet':dict(algorithm='fernet-token-json',prefix=prefix,version=1,project='003',environment='production',
               purpose='drive_refresh',role='client_sheet',keys=[key])})

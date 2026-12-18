@@ -1,0 +1,3959 @@
+{
+ "version": 3,
+ "timezone": "Asia/Kolkata",
+ "languages": [
+  "hi",
+  "en"
+ ],
+ "provider_word": {
+  "hi": "सलाहकार",
+  "en": "Advisor"
+ },
+ "offer_word": {
+  "hi": "कोर्स",
+  "en": "Course"
+ },
+ "slot_step_minutes": 30,
+ "notice_minutes": 120,
+ "horizon_days": 21,
+ "buffer_before_minutes": 0,
+ "buffer_after_minutes": 10,
+ "meeting": "google_meet",
+ "location": null,
+ "display_duration": true,
+ "appointment_changes": "staff_discretion",
+ "booking_verification": {
+  "email": false,
+  "sms": false
+ },
+ "required_contacts": [
+  "phone"
+ ],
+ "email_budget": {
+  "daily": 200,
+  "rolling": 1000,
+  "verification_daily": 0,
+  "verification_rolling": 0
+ },
+ "site": {
+  "online_payment": true,
+  "offers": true,
+  "enquiry": true,
+  "booking_for_someone_else": true,
+  "birth_details": true
+ },
+ "messages": {
+  "channels": {
+   "whatsapp": true,
+   "sms": true,
+   "email": true
+  },
+  "grid": {
+   "booking_confirmation": {
+    "whatsapp": true,
+    "sms": true,
+    "email": true
+   },
+   "booking_new": {
+    "whatsapp": true,
+    "sms": true,
+    "email": true
+   },
+   "booking_changed": {
+    "whatsapp": true,
+    "sms": true,
+    "email": true
+   },
+   "enquiry_new": {
+    "whatsapp": true,
+    "sms": true,
+    "email": true
+   },
+   "enquiry_received": {
+    "whatsapp": true,
+    "sms": true,
+    "email": true
+   }
+  },
+  "team_copy": false,
+  "daily_limit": 200,
+  "code_daily_limit": 50
+ },
+ "providers": [
+  {
+   "id": "asha",
+   "status": "active",
+   "shown": true,
+   "names": {
+    "hi": "आशा जी",
+    "en": "Asha ji"
+   },
+   "booking": true,
+   "payment": {
+    "online": true,
+    "direct_note": {
+     "hi": "बातचीत से पहले, बुकिंग के बाद बताए तरीके से",
+     "en": "Before the conversation, as shown after booking"
+    }
+   },
+   "cancellation": {
+    "rule": "talk",
+    "hours": null
+   },
+   "self_service": {
+    "hours_and_leave": true,
+    "contact_lines": true,
+    "see_enquiries": true
+   },
+   "message_language": "hi",
+   "seller": {
+    "legal_name": {
+     "hi": "आशा शर्मा",
+     "en": "Asha Sharma"
+    },
+    "address": null,
+    "phone": "+919800000001",
+    "email": "asha@example.test",
+    "gstin": null,
+    "receipt_prefix": "AS"
+   }
+  }
+ ],
+ "services": [
+  {
+   "id": "item-0",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-1",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-2",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-3",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-4",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-5",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-6",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-7",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-8",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-9",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-10",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-11",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-12",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-13",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-14",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-15",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-16",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-17",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-18",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-19",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-20",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-21",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-22",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-23",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-24",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-25",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-26",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-27",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-28",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-29",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-30",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-31",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-32",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-33",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-34",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-35",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-36",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-37",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-38",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-39",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-40",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-41",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-42",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-43",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-44",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-45",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-46",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-47",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-48",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-49",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-50",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-51",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-52",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-53",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-54",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-55",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-56",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-57",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-58",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-59",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-60",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-61",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-62",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-63",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-64",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-65",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-66",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-67",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-68",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-69",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-70",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-71",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-72",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-73",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-74",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-75",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-76",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-77",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-78",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-79",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-80",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-81",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-82",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-83",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-84",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-85",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-86",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-87",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-88",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-89",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-90",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-91",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-92",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-93",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-94",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-95",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-96",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-97",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-98",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-99",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-100",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-101",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-102",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-103",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-104",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-105",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-106",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-107",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-108",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-109",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-110",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-111",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-112",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-113",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-114",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-115",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-116",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-117",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-118",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-119",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-120",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-121",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-122",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-123",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-124",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-125",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-126",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-127",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-128",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-129",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-130",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-131",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-132",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-133",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-134",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-135",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-136",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-137",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-138",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-139",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-140",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-141",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-142",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-143",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-144",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-145",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-146",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-147",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-148",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-149",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-150",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-151",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-152",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-153",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-154",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-155",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-156",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-157",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-158",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-159",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-160",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-161",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-162",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-163",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-164",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-165",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-166",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-167",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-168",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-169",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-170",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-171",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-172",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-173",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-174",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-175",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-176",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-177",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-178",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-179",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-180",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-181",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-182",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-183",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-184",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-185",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-186",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-187",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-188",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-189",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-190",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-191",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-192",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-193",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-194",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-195",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-196",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-197",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-198",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-199",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  },
+  {
+   "id": "item-200",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  }
+ ],
+ "offers": [
+  {
+   "id": "intro-course",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  }
+ ]
+}

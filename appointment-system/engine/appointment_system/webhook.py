@@ -10,6 +10,8 @@ from .financial_resources import RESOURCE_EVENTS,signed_resource
 from .razorpay import RazorpayFailure
 
 MAX_WEBHOOK_BYTES=131072
+# Version 1's 8 account identities plus each provider's own merchants (50 providers x 4 records).
+MAX_WEBHOOK_ACCOUNTS=8+50*4
 SUPPORTED_EVENTS=frozenset(('payment.authorized','payment.captured','payment.failed','order.paid')) | RESOURCE_EVENTS
 
 
@@ -23,7 +25,8 @@ class EventConflict(Exception):
 
 @dataclass(frozen=True)
 class WebhookAccount:
-    merchant_id: str
+    # No merchant or secret in its repr (register P3 B8; map §15 row T1-4): a log line names the mode only.
+    merchant_id: str = field(repr=False)
     mode: str
     signing_secrets: tuple[str,...] = field(repr=False)
 
@@ -38,10 +41,17 @@ class WebhookRegistry:
     accounts:tuple[WebhookAccount,...]=field(repr=False)
 
     def __post_init__(self):
-        if type(self.accounts) is not tuple or not 1<=len(self.accounts)<=8 or any(type(a) is not WebhookAccount for a in self.accounts):
+        if (type(self.accounts) is not tuple or not 1<=len(self.accounts)<=MAX_WEBHOOK_ACCOUNTS
+                or any(type(a) is not WebhookAccount for a in self.accounts)):
             raise ValueError('Invalid webhook registry.')
 
+    def holds(self,merchant,mode):
+        """Whether a merchant's notices in this mode can be authenticated (readiness; never a request)."""
+        identity=merchant_identity(merchant)
+        return identity is not None and any(merchant_identity(a.merchant_id)==identity and a.mode==mode for a in self.accounts)
+
     def authenticate(self,body,signature):
+        # Exactly one identity's secret must match (C6): the body is never read before its signature.
         matches=[account for account in self.accounts
                  if any(verify_signature(body,signature,secret) for secret in account.signing_secrets)]
         if len(matches)!=1:raise InvalidWebhook()

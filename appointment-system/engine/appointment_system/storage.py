@@ -97,8 +97,12 @@ class Store:
                     if not isinstance(job_authority,JobClaim):raise ValueError('job_claim_invalid')
                     connection.execute('SELECT appointment_system.require_job_claim(%s,%s,%s,%s,%s,%s,%s,%s)',job_authority.parameters())
                 result = connection.execute(statement, parameters).fetchone()[0]
+                # S16: the read's revision this transaction left (one more statement only while the clear link is on).
+                from .site_purge import committed,pending
+                revision=pending(connection)
                 remaining(.1)
             # Context manager commit completed before returning permission.
+            committed(revision)
             return result
         except psycopg.Error as error:
             if error.sqlstate in ('P0444','P0409'):
@@ -169,7 +173,11 @@ class Store:
             return self._call('SELECT appointment_system.claim_google_resource(%s)',(resource,))
         return self._call('SELECT appointment_system.claim_google_delivery()')
 
-    def finish_google_delivery(self, job, state, provider=None, meet=None, error=None, delay=15):
+    def finish_google_delivery(self, job, state, provider=None, meet=None, error=None, delay=15, ical_uid=None):
+        if ical_uid is not None:
+            # Session 3.4 (053): the created event's iCalUID is recorded with the meeting (plan §4.9).
+            return self._call('SELECT appointment_system.finish_google_delivery(%s,%s,%s,%s,%s,%s,%s,%s)',
+                (job['id'],job['lease_token'],state,provider,meet,error,delay,ical_uid),job_authority=_job('booking',job))
         return self._call('SELECT appointment_system.finish_google_delivery(%s,%s,%s,%s,%s,%s,%s)',
             (job['id'],job['lease_token'],state,provider,meet,error,delay),job_authority=_job('booking',job))
 
@@ -216,7 +224,7 @@ class Store:
                          (job['id'],job['lease_token'],encrypted,digest),job_authority=_job('contact',job))
 
     def finish_enquiry_delivery(self, job, provider, error, attention, delay,*,rejected=False):
-        if job['kind'] in ('verification','acknowledgement','practice_notice'):
+        if job['kind'] in ('verification','acknowledgement','practice_notice','teacher_notice'):
             return self._call('SELECT appointment_system.finish_mail_attempt(%s,%s,%s,%s,%s,%s,%s,%s,%s)',
                          ('contact',job['id'],job['lease_token'],provider,job.get('message_digest'),error,attention,delay,rejected),job_authority=_job('contact',job))
         return self._call('SELECT appointment_system.finish_enquiry_delivery(%s,%s,%s,%s,%s,%s)',
@@ -236,6 +244,15 @@ class Store:
         return self._call('SELECT appointment_system.api_start_enquiry(%s,%s,%s,%s,%s,%s,%s,%s,%s)',
                          (request_id,receipt,fingerprint,Jsonb(payload),digest,encrypted,email_key,receipt_key,code_key))
 
+    def start_interest(self, request_id, receipt, fingerprint, payload, phone_key, email_key, receipt_key, *, turnstile=None):
+        # A format-3 course interest (045): admitted and verified in one call, with no code step. From
+        # session 3.4 (053) Python's Turnstile verdict comes too, as its eighth argument.
+        if turnstile is not None:
+            return self._call('SELECT appointment_system.api_start_interest(%s,%s,%s,%s,%s,%s,%s,%s)',
+                             (request_id,receipt,fingerprint,Jsonb(payload),phone_key,email_key,receipt_key,turnstile))
+        return self._call('SELECT appointment_system.api_start_interest(%s,%s,%s,%s,%s,%s,%s)',
+                         (request_id,receipt,fingerprint,Jsonb(payload),phone_key,email_key,receipt_key))
+
     def enquiry_status(self, request_id, receipt):
         return self._call('SELECT appointment_system.enquiry_view(%s,%s)', (request_id,receipt))
 
@@ -252,12 +269,6 @@ class Store:
 
     def expire_enquiry_codes(self):
         return self._call('SELECT appointment_system.expire_enquiry_codes()')
-
-    def studio_inbox_list(self, session, client, origin, view, after):
-        return self._call('SELECT appointment_system.studio_inbox_list(%s,%s,%s,%s,%s)',(session,client,origin,view,after))
-
-    def studio_inbox_detail(self, session, client, origin, item):
-        return self._call('SELECT appointment_system.studio_inbox_detail(%s,%s,%s,%s)',(session,client,origin,item))
 
     def studio_inbox_review(self, session, client, origin, operation, item, revision, note):
         return self._call('SELECT appointment_system.studio_inbox_review(%s,%s,%s,%s,%s,%s,%s)',(session,client,origin,operation,item,revision,note))
@@ -278,23 +289,8 @@ class Store:
     def studio_inbox_resource_reviewed(self,session,client,origin,operation,item,revision,note):
         return self._call('SELECT appointment_system.studio_inbox_resource_reviewed(%s,%s,%s,%s,%s,%s,%s)',(session,client,origin,operation,item,revision,note))
 
-    def studio_inbox_retry(self,session,client,origin,operation,item,revision,note):
-        return self._call('SELECT appointment_system.studio_inbox_retry(%s,%s,%s,%s,%s,%s,%s)',(session,client,origin,operation,item,revision,note))
-
     def studio_booking_lookup(self,session,client,origin,reference):
         return self._call('SELECT appointment_system.studio_booking_lookup(%s,%s,%s,%s)',(session,client,origin,reference))
-
-    def studio_time_context(self,session,client,origin):
-        return self._call('SELECT appointment_system.studio_time_context(%s,%s,%s)',(session,client,origin))
-
-    def studio_resolve_time(self,session,client,origin,local,zone):
-        return self._call('SELECT appointment_system.studio_resolve_time(%s,%s,%s,%s,%s)',(session,client,origin,local,zone))
-
-    def studio_pending_result(self,session,client,origin,operation,purpose):
-        return self._call('SELECT appointment_system.studio_pending_result(%s,%s,%s,%s,%s)',(session,client,origin,operation,purpose))
-
-    def studio_action_result(self,session,client,origin,operation):
-        return self._call('SELECT appointment_system.studio_action_result(%s,%s,%s,%s)',(session,client,origin,operation))
 
     def studio_appointment_reschedule(self,session,client,origin,operation,claim,revision,reason,start):
         return self._call('SELECT appointment_system.studio_appointment_reschedule(%s,%s,%s,%s,%s,%s,%s,%s)',(session,client,origin,operation,claim,revision,reason,start))
@@ -312,32 +308,49 @@ class Store:
     def studio_calendar_month(self,session,client,origin,month):
         return self._call('SELECT appointment_system.studio_calendar_month(%s,%s,%s,%s)',(session,client,origin,month))
 
-    def studio_calendar_close(self, session, client, origin, operation, reason, start, end):
-        return self._call('SELECT appointment_system.studio_calendar_close(%s,%s,%s,%s,%s,%s,%s)',
-                         (session,client,origin,operation,reason,start,end))
+    def studio_calendar_range(self, session, client, origin, start, end):
+        return self._call('SELECT appointment_system.studio_calendar_range(%s,%s,%s,%s,%s)',(session,client,origin,start,end))
+
+    def studio_booking_by_number(self, session, client, origin, number):
+        return self._call('SELECT appointment_system.studio_booking_by_number(%s,%s,%s,%s)',(session,client,origin,number))
+
+    def studio_calendar_close_resource(self, session, client, origin, operation, reason, start, end, resource,
+                                       public=None):
+        # Chunk 04 (081, B6): the closure's public part, when given, as the ninth argument (a private closure: eight).
+        values = (session, client, origin, operation, reason, start, end, resource) + (() if public is None else (public,))
+        return self._call('SELECT appointment_system.studio_calendar_close_resource(' + ','.join(['%s'] * len(values))
+                          + ')', values)
 
     def studio_calendar_reopen(self, session, client, origin, operation, claim, reason):
         return self._call('SELECT appointment_system.studio_calendar_reopen(%s,%s,%s,%s,%s,%s)',
                          (session,client,origin,operation,claim,reason))
 
-    def studio_session(self, digest, client_id, origin):
-        return self._call('SELECT appointment_system.studio_session(%s,%s,%s)', (digest,client_id,origin))
+    def studio_site_state(self, session, client, origin):
+        return self._call('SELECT appointment_system.studio_site_state(%s,%s,%s)', (session,client,origin))
 
-    def start_google_attempt(self, state, browser, purpose, role, encrypted, session, client_id, origin,portal='booking'):
-        return self._call('SELECT appointment_system.staff_signin_start(%s,%s,%s,%s,%s,%s,%s,%s,%s)',
-                          (state,browser,purpose,role,encrypted,session,client_id,origin,portal))
+    def studio_site_retry(self, session, client, origin, operation, item, revision, note):
+        return self._call('SELECT appointment_system.studio_site_retry(%s,%s,%s,%s,%s,%s,%s)',
+                          (session,client,origin,operation,item,revision,note))
 
-    def consume_google_attempt(self, state, browser, purpose, client_id, origin):
-        return self._call('SELECT appointment_system.staff_signin_consume(%s,%s,%s,%s,%s)',
-                          (state,browser,purpose,client_id,origin))
+    def studio_move_times(self, session, client, origin, claim):
+        return self._call('SELECT appointment_system.studio_move_times(%s,%s,%s,%s)', (session,client,origin,claim))
 
-    def finish_google_signin(self, state, subject, digest):
-        return self._call('SELECT appointment_system.staff_signin_finish(%s,%s,%s)', (state,subject,digest))
+    # 070 (contract `docs/room-plug.md` §15.4): a team member's own hours, search and calendar link. Each answers its
+    # refusals as codes (build map §7.4, review M2), so no refusal map is needed here.
+    def plug_booking_search(self, session, client, origin, mobile, email, name):
+        return self._call('SELECT appointment_system.plug_booking_search(%s,%s,%s,%s,%s,%s)',
+                          (session,client,origin,mobile,email,name))
 
+    def staff_own_profile(self, session, client, origin):
+        return self._call('SELECT appointment_system.staff_own_profile(%s,%s,%s)', (session,client,origin))
 
-    def studio_logout(self, digest, client_id, origin):
-        return self._call('SELECT appointment_system.studio_logout(%s,%s,%s)', (digest,client_id,origin))
+    def staff_own_profile_save(self, session, client, origin, operation, provider, revision, profile, reason):
+        return self._call('SELECT appointment_system.staff_own_profile_save(%s,%s,%s,%s,%s,%s,%s,%s)',
+                          (session,client,origin,operation,provider,revision,Jsonb(profile),reason))
 
+    def staff_resource_connect_link(self, session, client, origin, operation, resource, reason, access, body_hash):
+        return self._call('SELECT appointment_system.staff_resource_connect_link(%s,%s,%s,%s,%s,%s,%s,%s)',
+                          (session,client,origin,operation,resource,reason,access,body_hash))
 
     def start_order_creation(self, context_id, booking_id):
         return self._call('SELECT appointment_system.start_order_creation(%s,%s)', (context_id,booking_id))
@@ -345,7 +358,7 @@ class Store:
     def abandon_unattempted(self, context_id, booking_id):
         return self._call('SELECT appointment_system.abandon_unattempted(%s,%s)', (context_id,booking_id))
 
-    def reserve(self, context_id, draft, receipt_secret, receipt_key, expected_merchant=None,*,verification_keys=None):
+    def reserve(self, context_id, draft, receipt_secret, receipt_key, expected_merchant=None,*,verification_keys=None,turnstile=None,phone_code_keys=None):
         """Caller must authorize context and pass the outer abuse/readiness gates.
 
         Both transactions recompute the same normalized payload binding. A lost
@@ -354,6 +367,18 @@ class Store:
         """
         draft = BookingRequest.model_validate(draft)
         payload = draft.model_dump(mode='json')
+        # Old retries must retain their exact original payload fingerprint:
+        # fields a request does not use never enter the payload or its hash.
+        for name in ('payment_method', 'quote_version', 'promise', 'booking_for', 'declaration',
+                     'phone_grant', 'language', 'person2', 'meeting'):
+            if payload.get(name) is None:
+                payload.pop(name, None)
+        # Turnstile (session 3.4, plan §4.14, C13): the visitor's token never reaches the database; only
+        # Python's verdict on it does, as `turnstile`, which no request may carry itself (models.py), and
+        # it is added after the fingerprint (review (b) M1), so a retry with another verdict keeps it.
+        payload.pop('turnstile_token', None)
+        if turnstile is not None and turnstile not in ('verified', 'unavailable'):
+            raise ValueError('Unsupported Turnstile outcome.')
         if payload.get('normalization_version') == 1:
             # Legacy fingerprints predate the explicit version field.
             payload.pop('normalization_version')
@@ -364,12 +389,20 @@ class Store:
         if payload.get('verification_grant') is not None:
             if verification_keys is None:raise StorageUnavailable('Booking verification is unavailable.')
             payload['verification_grant']=verification_keys.grant(payload['verification_grant'],context_id,payload['email'])
+        if payload.get('phone_grant') is not None:
+            # The phone code's grant reaches the database only as its keyed digest (review (b) M3).
+            if phone_code_keys is None:raise StorageUnavailable('The phone code is unavailable.')
+            payload['phone_grant']=phone_code_keys.grant_digest(context_id,payload['phone_grant'])
         digest = receipt_digest(draft.request_id, receipt_secret, receipt_key)
         fingerprint = request_fingerprint(payload)
+        if turnstile is not None:
+            payload['turnstile'] = turnstile
         args = (context_id, draft.request_id, digest, fingerprint)
         admission = self._call('SELECT appointment_system.admit_checkout(%s,%s,%s,%s)', args)
         if admission not in ('pending', 'committed'):
             return {'code': admission}
+        # Versions 1 and 2: the installation's one merchant (an object) or None. Settings format 3:
+        # the list of every provider's ready record (payment_readiness.ready_accounts), [] included.
         return self._call('SELECT appointment_system.reserve_configured_checkout(%s,%s,%s,%s,%s,%s)',
                           (*args, Jsonb(payload), Jsonb(expected_merchant) if expected_merchant is not None else None))
 
@@ -392,6 +425,70 @@ class Store:
     def verify_booking_code(self,context,operation,challenge,email,generation,digest,grant,cipher):
         return self._call('SELECT appointment_system.verify_booking_code(%s,%s,%s,%s,%s,%s,%s,%s)',
                           (context,operation,challenge,email,generation,digest,grant,cipher))
+
+    # The visitor's phone code (session 3.4, 054; phone_code.py). Web purpose. No code or number in clear
+    # leaves the database's answers; the grant comes back once from a passing check.
+    def phone_code_start(self,operation,context,phone,language,turnstile,digest,key_id,sealed):
+        return self._call('SELECT appointment_system.api_phone_code_start(%s,%s,%s,%s,%s,%s,%s,%s)',
+                          (operation,context,phone,language,turnstile,digest,key_id,sealed))
+
+    def phone_code_resend(self,operation,context,challenge,digest,key_id,sealed):
+        return self._call('SELECT appointment_system.api_phone_code_resend(%s,%s,%s,%s,%s,%s)',
+                          (operation,context,challenge,digest,key_id,sealed))
+
+    def phone_code_key(self,context,challenge):
+        return self._call('SELECT appointment_system.api_phone_code_key(%s,%s)',(context,challenge))
+
+    def phone_code_check(self,operation,context,challenge,digest,grant_digest,grant_sealed):
+        return self._call('SELECT appointment_system.api_phone_code_check(%s,%s,%s,%s,%s,%s)',
+                          (operation,context,challenge,digest,grant_digest,grant_sealed))
+
+    # "My booking" by one-time code and by private link (chunk 04 B3, 079; booking_lookup.py, booking_link.py). Web
+    # purpose. The lookup code is a phone code with the purpose `booking_lookup`; nothing answered carries a code, a
+    # number or an address, and the list and the link answer receipt facts only.
+    def booking_lookup_start(self,operation,context,phone,language,turnstile,digest,key_id,sealed):
+        return self._call('SELECT appointment_system.api_booking_lookup_start(%s,%s,%s,%s,%s,%s,%s,%s)',
+                          (operation,context,phone,language,turnstile,digest,key_id,sealed))
+
+    def booking_lookup_resend(self,operation,context,challenge,digest,key_id,sealed):
+        return self._call('SELECT appointment_system.api_booking_lookup_resend(%s,%s,%s,%s,%s,%s)',
+                          (operation,context,challenge,digest,key_id,sealed))
+
+    def booking_lookup_key(self,context,challenge):
+        return self._call('SELECT appointment_system.api_booking_lookup_key(%s,%s)',(context,challenge))
+
+    def booking_lookup_check(self,operation,context,challenge,digest,grant_digest,grant_sealed):
+        return self._call('SELECT appointment_system.api_booking_lookup_check(%s,%s,%s,%s,%s,%s)',
+                          (operation,context,challenge,digest,grant_digest,grant_sealed))
+
+    def booking_lookup_list(self,context,grant_digest,epoch,request_id,as_of,bucket,start,last_id):
+        return self._call('SELECT appointment_system.api_booking_lookup_list(%s,%s,%s,%s,%s,%s,%s,%s)',
+                          (context,grant_digest,epoch,request_id,as_of,bucket,start,last_id))
+
+    def booking_link(self,booking,epoch):
+        return self._call('SELECT appointment_system.api_booking_link(%s,%s)',(booking,epoch))
+
+    # WhatsApp, SMS and the team's emails (session 3.4, 053; message_delivery.py, msg91.py). Worker purpose,
+    # except note_message_delivery (web: MSG91's reports reach the web app).
+    def claim_message_job(self,lane):
+        return self._call('SELECT appointment_system.api_claim_message_job(%s)',(lane,))
+
+    def finish_message_job(self,job,outcome,provider_request_id=None,error=None,redirected=False):
+        return self._call('SELECT appointment_system.api_finish_message_job(%s,%s,%s,%s,%s,%s)',
+            (job['id'],job['lease_token'],outcome,provider_request_id,error,redirected))
+
+    def note_message_delivery(self,provider_request_id,status,failure,reported_at):
+        return self._call('SELECT appointment_system.api_note_message_delivery(%s,%s,%s,%s)',
+            (provider_request_id,status,failure,reported_at))
+
+    def message_pack_current(self):
+        # {revision, digest, pack} or None (no pack loaded); read by the message and email lanes.
+        return self._call('SELECT appointment_system.message_pack_current()')
+
+    def message_pack_at(self,revision):
+        # {revision, digest, pack} of the pack revision a queued message froze, or None (worker purpose).
+        if type(revision) is not int:raise ValueError('A pack revision is an integer.')
+        return self._call('SELECT appointment_system.message_pack_at(%s)',(revision,))
 
     def claim_booking_code(self,job=None):
         return self._call('SELECT appointment_system.claim_booking_code(%s)',(job,))
@@ -430,17 +527,19 @@ class Store:
         # Only the declared purpose-limited database entry can expose a receipt.
         return self._call('SELECT appointment_system.api_receipt_snapshot(%s)', (request_id,))
 
-    def payment_intake(self):
-        return self._call('SELECT appointment_system.api_payment_intake()')
-
     def public_policy(self):
         return self._call('SELECT appointment_system.public_policy()')
+
+    def booking_browsing_open(self):
+        # A boolean only: no settings document reaches the checkout context.
+        return self._call('SELECT appointment_system.booking_browsing_open()')
 
     def available_times(self, service_id, day, questions=1):
         return self._call('SELECT appointment_system.available_times(%s,%s,%s)', (service_id,day,questions))
 
-    def scheduling_snapshot(self, start, end):
-        return self._call('SELECT appointment_system.api_scheduling_snapshot(%s,%s)', (end,start))
+    def available_range(self, service_id, start, days, questions=1):
+        # Her whole window in one answer (056): the same locks and refusals as the day answer.
+        return self._call('SELECT appointment_system.available_times_range(%s,%s,%s,%s)', (service_id,start,days,questions))
 
     def context_snapshot(self, context_id):
         return self._call('SELECT appointment_system.api_context_snapshot(%s)', (context_id,))
@@ -487,3 +586,39 @@ class Store:
 
     def wake_payment_recovery(self, booking_id):
         return self._call('SELECT appointment_system.api_wake_payment_recovery(%s)', (booking_id,))
+
+    # Settings format 3: each provider's own payment account (049). Names, modes and versions only;
+    # the database never holds a key.
+    def note_provider_payment_problem(self, provider_id, merchant_id, mode, credential_version, problem):
+        if problem not in ('credentials_refused', 'host_keys_missing'):
+            raise ValueError('Unsupported payment account problem.')
+        return self._call('SELECT appointment_system.api_note_provider_payment_problem(%s,%s,%s,%s,%s)',
+                          (provider_id, merchant_id, mode, credential_version, problem))
+
+    def note_payment_account_mismatch(self, event_merchant, order_merchant, mode):
+        return self._call('SELECT appointment_system.api_note_payment_account_mismatch(%s,%s,%s)',
+                          (event_merchant, order_merchant, mode))
+
+    def claim_provider_payment_check(self):
+        return self._call('SELECT appointment_system.api_claim_provider_payment_check()')
+
+    def finish_provider_payment_check(self, provider_id, merchant_id, mode, credential_version, passed):
+        if type(passed) is not bool:
+            raise ValueError('A provider payment check passes or fails.')
+        return self._call('SELECT appointment_system.api_finish_provider_payment_check(%s,%s,%s,%s,%s)',
+                          (provider_id, merchant_id, mode, credential_version, passed))
+
+    def active_provider_payment_accounts(self):
+        return self._call('SELECT appointment_system.api_active_provider_payment_accounts()') or []
+
+    def find_order_any_merchant(self, order_id):
+        return self._call('SELECT appointment_system.api_find_order_any_merchant(%s)', (order_id,))
+
+    def booking_exists(self, booking_id):
+        # M3 fix round (review A, finding 8): is an engine receipt's intent id a booking here?
+        return self._call('SELECT appointment_system.api_booking_exists(%s)', (booking_id,)) is True
+
+    def close_foreign_payment_event(self, job):
+        # The claimed event's own identity and lease, as finish_payment_event takes them.
+        return self._call('SELECT appointment_system.api_close_foreign_payment_event(%s,%s,%s,%s)',
+                          (job['account_id'], job['environment'], job['event_id'], job['lease_token']))

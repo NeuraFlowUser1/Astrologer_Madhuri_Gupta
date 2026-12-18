@@ -1,27 +1,18 @@
-"""Configured civil times use database rules, including daylight-saving edges."""
-from datetime import datetime,timezone
-from uuid import uuid4
+"""The staff time context follows the saved time zone (database rules)."""
 from .test_sql_staff import StaffFixture,CLIENT,ORIGIN
 from .sql_store import IsolatedStore
 
 class StaffTimeSQL(StaffFixture):
-    def test_current_zone_resolution_and_changed_setting_are_explicit(self):
-        context=self.staff.studio_time_context(self.session,CLIENT,ORIGIN)
-        self.assertEqual(context['code'],'ok');self.assertEqual(context['timezone'],'Asia/Kolkata')
-        value=self.staff.studio_resolve_time(self.session,CLIENT,ORIGIN,'2026-11-03T16:30','Asia/Kolkata')
-        self.assertEqual(value['local'],'2026-11-03T16:30')
-        self.assertEqual(datetime.fromisoformat(value['instant']).astimezone(timezone.utc).isoformat(),'2026-11-03T11:00:00+00:00')
-        self.spec['timezone']='America/New_York';self.set_policy(self.spec)
-        self.assertEqual(self.staff.studio_resolve_time(self.session,CLIENT,ORIGIN,'2026-11-03T16:30','Asia/Kolkata')['code'],'timezone_changed')
-        self.assertEqual(self.staff.studio_time_context(self.session,CLIENT,ORIGIN)['timezone'],'America/New_York')
-        self.assertEqual(self.staff.studio_time_context('wrong',CLIENT,ORIGIN)['code'],'access_unavailable')
-        with self.assertRaises(Exception):IsolatedStore(self.db,'appointment_system_web').studio_time_context(self.session,CLIENT,ORIGIN)
+    """The time context. Ruling B4-R (068): `studio_resolve_time` is dropped (the room converts times with the time zone
+    `site.state` gives), and with it this module's daylight-saving cases (`removed-tests.md`, lane B). Chunk 02's security
+    review L2 (068, changed behaviour): `studio_time_context` has no caller either, so no login reaches it; chunk 03's 073
+    drops it (lane V)."""
 
-    def test_nonexistent_and_normalized_times_are_rejected_and_repeated_time_matches_slot_rules(self):
-        self.spec['timezone']='America/New_York';self.set_policy(self.spec)
-        for local in ['2026-03-08T02:30','2026-02-31T10:00','2026-01-01T24:00','2026-01-01T10:60','2026-01-01','0000-01-01T10:00']:
-            with self.subTest(local=local):self.assertEqual(self.staff.studio_resolve_time(self.session,CLIENT,ORIGIN,local,'America/New_York')['code'],'invalid_local_time')
-        value=self.staff.studio_resolve_time(self.session,CLIENT,ORIGIN,'2026-11-01T01:30','America/New_York')
-        self.assertEqual(value['code'],'ok')
-        self.assertEqual(datetime.fromisoformat(value['instant']).astimezone(timezone.utc).isoformat(),'2026-11-01T06:30:00+00:00')
-        self.assertNotIn('notes',value)
+    def test_no_login_reaches_the_time_context(self):
+        # Chunk 03 (lane V, plan 8.1, changed behaviour): 073 drops `studio_time_context` (a version 1/2 resource list with
+        # no caller), so no login can reach it: it no longer exists.
+        self.assertEqual(self.db.scalar("SELECT to_regprocedure('appointment_system.studio_time_context(text,text,text)') IS NULL;"),'t')
+        # The company login's own store (`Store.studio_time_context` is gone with it): the call meets no function.
+        self.assertFalse(hasattr(IsolatedStore,'studio_time_context'))
+        with self.assertRaisesRegex(Exception,'function appointment_system.studio_time_context\\(.*\\) does not exist'):
+            self.staff._call('SELECT appointment_system.studio_time_context(%s,%s,%s)',(self.session,CLIENT,ORIGIN))

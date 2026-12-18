@@ -122,7 +122,10 @@ def checked(document):
    if document['previous'] is not None:raise PrivacyError('privacy_entry_invalid')
   else:link(document['previous'],document['sequence']-1)
   checked_uuid(document['operation_id']);checked_uuid(document['target_id']);checked_hash(document['target_hash']);checked_hash(document['approval_reference']);timestamp(document['intent_created_at'])
-  days={'abandoned-enquiry-v1':7,'routine-incidents-v1':30,'resolved-transport-v1':90}
+  # Migration 055 adds the format 3 policies: twelve months as 366 days, and a removal on request at once.
+  days={'abandoned-enquiry-v1':7,'routine-incidents-v1':30,'resolved-transport-v1':90,
+   'consultation-record-v1':366,'course-interest-v1':366,'change-record-v1':366,'message-traces-v1':366,
+   'erasure-request-v1':0}
   if not isinstance(document['phase'],str) or document['phase'] not in ('intent','applied','cancelled') or type(document['policy_version']) is not int or document['policy_version']!=1 or not isinstance(document['policy_id'],str) or document['policy_id'] not in days or type(document['minimum_days']) is not int or document['minimum_days']!=days[document['policy_id']]:raise PrivacyError('privacy_entry_invalid')
  return document
 

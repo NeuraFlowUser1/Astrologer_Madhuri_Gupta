@@ -1,0 +1,339 @@
+{
+ "counts": {
+  "google_resources": {
+   "calendar": "active"
+  },
+  "open_reviews": 1,
+  "payment_account": "active",
+  "upcoming_bookings": {
+   "default": 3
+  }
+ },
+ "facts": {
+  "facts": "conversion-facts/1",
+  "offer_word": {
+   "en": "programme"
+  },
+  "provider_word": {
+   "en": "consultant"
+  },
+  "providers": {
+   "default": {
+    "contact": {
+     "email": {
+      "shown": true,
+      "value": "owner@meet-six.example.test"
+     },
+     "map": {
+      "kind": null,
+      "label": null,
+      "shown": false,
+      "url": null
+     },
+     "phone": {
+      "shown": true,
+      "value": "+919800000011"
+     },
+     "whatsapp": {
+      "shown": true,
+      "value": "+919800000011"
+     }
+    },
+    "direct_note": {
+     "en": "Pay at the start of the consultation."
+    },
+    "names": {
+     "en": "Consultant One"
+    },
+    "seller": {
+     "address": "12 Example Road, Example City 560001",
+     "email": "accounts@example.test",
+     "gstin": "29ABCDE1234F1Z5",
+     "legal_name": "Consultant One Services",
+     "phone": "+919800000001",
+     "receipt_prefix": "CO"
+    }
+   }
+  },
+  "sources": {
+   "offer_word.en": "a neutral word: the website has no offers",
+   "provider_word.en": "the website's home page",
+   "providers.default.contact": "the website's contact page",
+   "providers.default.direct_note.en": "the website's payment page",
+   "providers.default.names.en": "the website's about page",
+   "providers.default.seller.address": "the website's policy and contact pages",
+   "providers.default.seller.email": "the website's policy and contact pages",
+   "providers.default.seller.gstin": "the website's policy and contact pages",
+   "providers.default.seller.legal_name": "the website's policy and contact pages",
+   "providers.default.seller.phone": "the website's policy and contact pages",
+   "providers.default.seller.receipt_prefix": "chosen once for this provider"
+  }
+ },
+ "installation": {
+  "aliases": [],
+  "database_targets": {
+   "backup": {
+    "database": "bookings",
+    "host": "db.meet-six.example.test",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_backup"
+   },
+   "company": {
+    "database": "bookings",
+    "host": "db.meet-six.example.test",
+    "pooling": true,
+    "port": 5432,
+    "role": "abs_company"
+   },
+   "journal": {
+    "database": "bookings",
+    "host": "db.meet-six.example.test",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_journal"
+   },
+   "maintenance": {
+    "database": "bookings",
+    "host": "db.meet-six.example.test",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_maintenance"
+   },
+   "migration": {
+    "database": "bookings",
+    "host": "db.meet-six.example.test",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_migration"
+   },
+   "staff": {
+    "database": "bookings",
+    "host": "db.meet-six.example.test",
+    "pooling": true,
+    "port": 5432,
+    "role": "abs_staff"
+   },
+   "web": {
+    "database": "bookings",
+    "host": "db.meet-six.example.test",
+    "pooling": true,
+    "port": 5432,
+    "role": "abs_web"
+   },
+   "worker": {
+    "database": "bookings",
+    "host": "db.meet-six.example.test",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_worker"
+   }
+  },
+  "environment": "production",
+  "installation_id": "5b8f2c51-7a0e-4d36-9c41-2f1e8a6b3d70",
+  "label": "Example Consultations",
+  "origin": "https://meet-six.example.test",
+  "owners": {
+   "agency_email": "support@agency.example.test",
+   "client_email": "owner@meet-six.example.test"
+  },
+  "project_id": "meet-six-example",
+  "providers": {
+   "calendar": "google",
+   "email": "resend",
+   "payment": "razorpay",
+   "sms": null
+  },
+  "sender": {
+   "email": "booking@meet-six.example.test",
+   "name": "Example Consultations",
+   "reply_to": "owner@meet-six.example.test"
+  },
+  "surfaces": [
+   {
+    "class": "general",
+    "path": "/"
+   },
+   {
+    "class": "booking",
+    "path": "/booking"
+   },
+   {
+    "class": "company",
+    "path": "/studio"
+   },
+   {
+    "class": "enquiry",
+    "path": "/contact"
+   }
+  ],
+  "version": 1,
+  "worker": {
+   "name": "meet-six-worker",
+   "origin": "https://worker.meet-six.example.test"
+  }
+ },
+ "provider_login": "abs_provider",
+ "saved": {
+  "booking_verification": {
+   "email": true,
+   "sms": false
+  },
+  "buffer_after_minutes": 15,
+  "buffer_before_minutes": 0,
+  "email_budget": {
+   "daily": 40,
+   "rolling": 1000,
+   "verification_daily": 10,
+   "verification_rolling": 300
+  },
+  "horizon_days": 30,
+  "meeting": "google_meet",
+  "notice_minutes": 180,
+  "required_contacts": [
+   "email",
+   "phone"
+  ],
+  "services": [
+   {
+    "duration_minutes": 30,
+    "enabled": true,
+    "id": "short-consultation",
+    "name": "Short consultation",
+    "pricing": {
+     "amount_paise": 150000,
+     "kind": "fixed",
+     "maximum_questions": 1
+    },
+    "required_preparation": []
+   },
+   {
+    "duration_minutes": 60,
+    "enabled": true,
+    "id": "full-consultation",
+    "name": "Full consultation",
+    "pricing": {
+     "amount_paise": 310000,
+     "kind": "fixed",
+     "maximum_questions": 1
+    },
+    "required_preparation": []
+   },
+   {
+    "duration_minutes": 45,
+    "enabled": true,
+    "id": "follow-up",
+    "name": "Follow-up conversation",
+    "pricing": {
+     "amount_paise": 210000,
+     "kind": "fixed",
+     "maximum_questions": 1
+    },
+    "required_preparation": []
+   },
+   {
+    "duration_minutes": 20,
+    "enabled": true,
+    "id": "one-question",
+    "name": "Questions answered",
+    "pricing": {
+     "amount_paise": 51000,
+     "kind": "per_question",
+     "maximum_questions": 3
+    },
+    "required_preparation": []
+   },
+   {
+    "duration_minutes": 90,
+    "enabled": true,
+    "id": "detailed-review",
+    "name": "Detailed review",
+    "pricing": {
+     "amount_paise": 520000,
+     "kind": "fixed",
+     "maximum_questions": 1
+    },
+    "required_preparation": [
+     "notes"
+    ]
+   },
+   {
+    "duration_minutes": 30,
+    "enabled": false,
+    "id": "evening-call",
+    "name": "Evening call",
+    "pricing": {
+     "amount_paise": 180000,
+     "kind": "fixed",
+     "maximum_questions": 1
+    },
+    "required_preparation": []
+   }
+  ],
+  "slot_step_minutes": 30,
+  "timezone": "Asia/Kolkata",
+  "version": 1,
+  "weekly_windows": [
+   {
+    "end": "13:00",
+    "start": "10:00",
+    "weekday": 0
+   },
+   {
+    "end": "20:00",
+    "start": "17:00",
+    "weekday": 0
+   },
+   {
+    "end": "13:00",
+    "start": "10:00",
+    "weekday": 1
+   },
+   {
+    "end": "20:00",
+    "start": "17:00",
+    "weekday": 1
+   },
+   {
+    "end": "13:00",
+    "start": "10:00",
+    "weekday": 2
+   },
+   {
+    "end": "20:00",
+    "start": "17:00",
+    "weekday": 2
+   },
+   {
+    "end": "13:00",
+    "start": "10:00",
+    "weekday": 3
+   },
+   {
+    "end": "20:00",
+    "start": "17:00",
+    "weekday": 3
+   },
+   {
+    "end": "13:00",
+    "start": "10:00",
+    "weekday": 4
+   },
+   {
+    "end": "20:00",
+    "start": "17:00",
+    "weekday": 4
+   },
+   {
+    "end": "13:00",
+    "start": "10:00",
+    "weekday": 5
+   },
+   {
+    "end": "20:00",
+    "start": "17:00",
+    "weekday": 5
+   }
+  ]
+ }
+}

@@ -36,7 +36,7 @@ class RequestBoundaryTests(unittest.TestCase):
     def test_all_server_owned_operation_categories_are_bounded(self):
         for path,expected in [('/api/company/support/private','control'),('/company/sign-in','control'),
           ('/api/webhooks/provider','provider_event'),('/api/internal/recovery','recovery'),
-          ('/api/auth/private','verification'),('/api/contact/private','enquiry'),
+          ('/api/auth/private','verification'),('/api/contact/private','enquiry'),('/api/interest/start','enquiry'),
           ('/api/studio/calendar','staff'),('/api/admin/settings','staff'),
           ('/api/checkout/begin','checkout'),('/api/booking/status','booking'),
           ('/api/availability','availability'),('/arbitrary/private','site')]:

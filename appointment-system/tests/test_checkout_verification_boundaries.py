@@ -30,7 +30,7 @@ class CheckoutVerificationBoundaries(TestCase):
         self.calls = []
         self.store = Mock(spec=['receipt_snapshot', 'consume_limit', 'save_provider_event',
                                'order_intent', 'observe_payment', 'wake_payment_recovery',
-                               'context_snapshot', 'payment_intake', 'reserve', 'claim_checkout_resume'])
+                               'context_snapshot', 'reserve', 'claim_checkout_resume'])
         self.store.consume_limit.return_value = {'allowed': True, 'retry_after': 0}
         self.row = dict(request_id=str(self.request_id), context_id=str(self.context_id),
             booking_id=str(self.booking_id), receipt_format='v1', receipt_key_id='current',
@@ -184,7 +184,6 @@ class CheckoutVerificationBoundaries(TestCase):
         self.store.context_snapshot.return_value = dict(server_now='2026-10-05T00:00:00Z',
             context=dict(credential_digest=digest, credential_format='v1', credential_key_id='current',
                          expires_at='2026-10-06T00:00:00Z'))
-        self.store.payment_intake.return_value = dict(merchant_id='ExampleSynthetic', mode='test', credential_version='new')
         return dict(request_id=str(self.request_id), full_name='Synthetic Person', email='synthetic@example.com',
             phone='+919999999999', service_id='consultation', quote_version='a'*64, starts_at='2026-10-09T10:00:00Z')
 
@@ -205,12 +204,11 @@ class CheckoutVerificationBoundaries(TestCase):
         with self.client() as client:
             body = self.prepare_context(client) | {'verification_grant': 'synthetic-grant'}
             self.store.reserve.return_value = {'code': 'payment_not_configured'}
-            for configured in (None, {}, {'merchant_id': 'ExampleSynthetic', 'mode': 'test', 'credential_version': 'old'},
-                               {'merchant_id': 'UnknownSynthetic', 'mode': 'test', 'credential_version': 'new'}):
-                self.store.payment_intake.return_value = configured
-                result = client.post('/api/checkout', json=body, headers=self.headers)
-                self.assertEqual(result.status_code, 503)
-                self.assertEqual(self.store.reserve.call_args.kwargs, {'expected_merchant': None, 'verification_keys': None})
+            # Chunk 03 (plan section 8.1): the installation's one intake account was version 1's; checkout reads none
+            # (the store offers none here) and an older-shaped request reserves against no merchant (065 answers it).
+            result = client.post('/api/checkout', json=body, headers=self.headers)
+            self.assertEqual(result.status_code, 503)
+            self.assertEqual(self.store.reserve.call_args.kwargs, {'expected_merchant': None, 'verification_keys': None})
         self.assertEqual(self.calls, [])
 
     def test_checkout_receipt_authority_and_saved_booking_identity_are_independent(self):
@@ -223,6 +221,34 @@ class CheckoutVerificationBoundaries(TestCase):
             result = client.post('/api/checkout', json=body, headers=self.headers)
             self.assertEqual(result.status_code, 403)
         self.store.order_intent.assert_not_called()
+
+    def test_clinic_commit_has_no_payment_call_and_survives_failed_wake(self):
+        from .test_clinic_facts import saved
+        from appointment_system.appointment_facts import FIELDS
+        facts = saved()
+        self.row.update({key: facts[key] for key in FIELDS})
+        self.row.update(state='confirmed', order_state='not_required', payment_state='due_at_clinic',
+            amount_paise=80000, hold_expires_at=None, attempted_at=None, provider_order_id=None,
+            meeting_mode='in_person', meeting_state='not_created')
+        self.store.reserve.return_value = {'code': 'reserved', 'booking_id': str(self.booking_id)}
+        wake = Mock(spec=['publish'])
+        wake.publish.side_effect = RuntimeError('Synthetic wake interruption')
+        with self.client(accounts=False, wake=wake) as client:
+            body = self.prepare_context(client) | {'payment_method': 'at_clinic'}
+            for code in ('reserved', 'existing'):
+                self.store.reserve.return_value['code'] = code
+                result = client.post('/api/checkout', json=body, headers=self.headers)
+                self.assertEqual(result.status_code, 200, result.text)
+                self.assertIsNone(result.json()['checkout'])
+                receipt = result.json()['receipt']
+                self.assertEqual(receipt['payment_state'], 'due_at_clinic')
+                self.assertEqual(receipt['amount_due_paise'], 80000)
+                self.assertEqual(receipt['captured_paise'], 0)
+                self.assertIsNone(receipt['hold_expires_at'])
+        self.assertEqual(self.calls, [])
+        self.store.order_intent.assert_not_called()
+        self.store.claim_checkout_resume.assert_not_called()
+
 
     def test_resume_does_not_launch_when_off_settled_or_another_worker_owns_the_attempt(self):
         from appointment_system.checkout import resume_checkout

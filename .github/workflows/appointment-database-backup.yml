@@ -16,7 +16,8 @@ jobs:
     if: github.repository == vars.BOOKING_REPOSITORY && github.event.repository.visibility == 'public' && toJSON(github.event.repository.private) == 'false' && toJSON(github.event.repository.fork) == 'false' && github.ref == 'refs/heads/prod' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == vars.BOOKING_BACKUP_CRON))
     environment: appointment-backup-export
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    # 2.0.0-rc.2: room for the dump's 10-minute timer (8 minutes left 2.0 at 0.2 s from the database too little).
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -34,6 +35,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           BOOKING_PROFILE: appointment-settings/project.json
+          BOOKING_REPOSITORY: ${{ vars.BOOKING_REPOSITORY }}
+          BOOKING_TEAM_EMAIL: ${{ secrets.BOOKING_TEAM_EMAIL }}
           BOOKING_BACKUP_DATABASE_URL: ${{ secrets.BOOKING_BACKUP_DATABASE_URL }}
           BOOKING_BACKUP_DRIVE_WRITER: ${{ secrets.BOOKING_BACKUP_DRIVE_WRITER }}
           BOOKING_BACKUP_AGE_RECIPIENT: ${{ vars.BOOKING_BACKUP_AGE_RECIPIENT }}
@@ -42,3 +45,33 @@ jobs:
           BOOKING_BACKUP_EXPORT_VERIFY_KEYS: ${{ vars.BOOKING_BACKUP_EXPORT_VERIFY_KEYS }}
           BOOKING_BACKUP_VALIDATION_VERIFY_KEYS: ${{ vars.BOOKING_BACKUP_VALIDATION_VERIFY_KEYS }}
         run: python3 appointment-system/tools/automation/backup.py export --age-binary "$RUNNER_TEMP/appointment-tools/age"
+  privacy:
+    # The daily removal, after a successful export only, in its own environment: the maintenance login and the privacy
+    # ledger's keys never sit beside the export's. Every job, including dependent jobs, has its own pre-allocation guard.
+    needs: export
+    if: github.repository == vars.BOOKING_REPOSITORY && github.event.repository.visibility == 'public' && toJSON(github.event.repository.private) == 'false' && toJSON(github.event.repository.fork) == 'false' && github.ref == 'refs/heads/prod' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == vars.BOOKING_BACKUP_CRON)) && needs.export.result == 'success'
+    environment: appointment-privacy-maintenance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            appointment-system
+            appointment-settings
+      - run: python3 -m pip install --disable-pip-version-check --require-hashes -r appointment-system/requirements.lock
+      - name: Remove what is past its time under the approved policies (counts only in the log)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BOOKING_PROFILE: appointment-settings/project.json
+          BOOKING_REPOSITORY: ${{ vars.BOOKING_REPOSITORY }}
+          BOOKING_TEAM_EMAIL: ${{ secrets.BOOKING_TEAM_EMAIL }}
+          BOOKING_BACKUP_EXPORT_VERIFY_KEYS: ${{ vars.BOOKING_BACKUP_EXPORT_VERIFY_KEYS }}
+          BOOKING_BACKUP_VALIDATION_VERIFY_KEYS: ${{ vars.BOOKING_BACKUP_VALIDATION_VERIFY_KEYS }}
+          BOOKING_MAINTENANCE_DATABASE_URL: ${{ secrets.BOOKING_MAINTENANCE_DATABASE_URL }}
+          BOOKING_PRIVACY_LEDGER: ${{ vars.BOOKING_PRIVACY_LEDGER }}
+          BOOKING_PRIVACY_LEDGER_KEYS: ${{ secrets.BOOKING_PRIVACY_LEDGER_KEYS }}
+          BOOKING_PRIVACY_DRIVE_WRITER: ${{ secrets.BOOKING_PRIVACY_DRIVE_WRITER }}
+        run: python3 appointment-system/tools/automation/backup.py privacy

@@ -1,6 +1,8 @@
 from appointment_system.configuration import configure
-from .fixtures import installation,business
-configure(installation(),business())
+from .fixtures import installation
+from .format_3_twin import business_3
+# Chunk 03 (lane VR): the process-wide format 3 twin (tests/__init__.py); a second, different profile would refuse.
+configure(installation(),business_3())
 """Captured Drive media/ETag traffic, no genuine OAuth grant or live traffic."""
 import hashlib,json,unittest
 import httpx

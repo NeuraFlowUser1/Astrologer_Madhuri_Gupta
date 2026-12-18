@@ -1,7 +1,6 @@
 """Public-key backup provenance. Export and validation are separate authorities.
 
-Uses the inspected AstroAdvice protocol with installation-bound identity and
-both supported PostgreSQL majors. A signed export is never a restore proof.
+Uses an installation-bound identity and both supported PostgreSQL majors. A signed export is never a restore proof.
 """
 import base64
 from dataclasses import dataclass
@@ -17,8 +16,14 @@ MAX_BYTES=512*1024*1024
 MAX_DOCUMENT=65536
 PREFIX=b'appointment-system:backup:v1:'
 SCHEMAS=['appointment_system']
+# Moved to 2 with migration 041, so a 1.x restore refuses a 2.0 backup.
+DATABASE_CONTRACT=2
 INVARIANT_NAMES=('confirmed_without_matching_payment','active_claim_wrong_state','live_booking_missing_claim',
-                 'overlapping_claims','foreign_context_pointer','unvalidated_constraints')
+                 'overlapping_claims','foreign_context_pointer','unvalidated_constraints',
+                 'claim_resource_mismatch','booking_resource_mismatch','clinic_payment_conflict',
+                 'provider_profile_mismatch','booking_not_on_provider','provider_shown_not_active',
+                 'payment_order_not_hers','direct_payment_conflict',
+                 'booking_number_missing','receipt_number_out_of_sequence','phone_grant_unbound')
 
 class BackupError(Exception):
     """Only fixed safe diagnostic codes; no credential/provider response text."""
@@ -114,7 +119,7 @@ def checked(value,purpose,identity):
         expected='appointment-'+identity.installation_id+'-'+value['source_run']+'-'+value['source_attempt']+'.dump.age'
         if (value['archive_name']!=expected or not hex_value(value['archive_sha256']) or not integer(value['archive_bytes'],1,MAX_BYTES)
             or type(value['postgres_major']) is not int or value['postgres_major'] not in (16,18)
-            or value['schemas']!=SCHEMAS or type(value['database_contract']) is not int or value['database_contract']!=1
+            or value['schemas']!=SCHEMAS or type(value['database_contract']) is not int or value['database_contract']!=DATABASE_CONTRACT
             or not uuid_value(value['restore_generation']) or not run_number(value['generation_sequence'],19)
             or int(value['generation_sequence'])>2**63-1):raise BackupError('backup_manifest_invalid')
         stamp(value['created_at'])

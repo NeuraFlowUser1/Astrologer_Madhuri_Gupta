@@ -45,12 +45,16 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           BOOKING_PROFILE: appointment-settings/project.json
+          BOOKING_REPOSITORY: ${{ vars.BOOKING_REPOSITORY }}
+          BOOKING_TEAM_EMAIL: ${{ secrets.BOOKING_TEAM_EMAIL }}
         run: python3 appointment-system/tools/automation/trigger.py
       - name: Independently restore with read-only archive permission
         id: restore
         env:
           GITHUB_TOKEN: ${{ github.token }}
           BOOKING_PROFILE: appointment-settings/project.json
+          BOOKING_REPOSITORY: ${{ vars.BOOKING_REPOSITORY }}
+          BOOKING_TEAM_EMAIL: ${{ secrets.BOOKING_TEAM_EMAIL }}
           BOOKING_BACKUP_DRIVE_READER: ${{ secrets.BOOKING_BACKUP_DRIVE_READER }}
           BOOKING_BACKUP_AGE_IDENTITY: ${{ secrets.BOOKING_BACKUP_AGE_IDENTITY }}
           BOOKING_BACKUP_EXPORT_VERIFY_KEYS: ${{ vars.BOOKING_BACKUP_EXPORT_VERIFY_KEYS }}
@@ -81,6 +85,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           BOOKING_PROFILE: appointment-settings/project.json
+          BOOKING_REPOSITORY: ${{ vars.BOOKING_REPOSITORY }}
+          BOOKING_TEAM_EMAIL: ${{ secrets.BOOKING_TEAM_EMAIL }}
           BOOKING_BACKUP_DRIVE_WRITER: ${{ secrets.BOOKING_BACKUP_DRIVE_WRITER }}
           BOOKING_BACKUP_EXPORT_VERIFY_KEYS: ${{ vars.BOOKING_BACKUP_EXPORT_VERIFY_KEYS }}
           BOOKING_BACKUP_VALIDATION_VERIFY_KEYS: ${{ vars.BOOKING_BACKUP_VALIDATION_VERIFY_KEYS }}

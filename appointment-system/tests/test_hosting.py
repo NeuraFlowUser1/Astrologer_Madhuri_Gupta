@@ -96,13 +96,16 @@ class StaffComposition(unittest.TestCase):
             'BOOKING_STAFF_SESSION_KEYS':canonical(protection('staff-session',32)),
             'BOOKING_GOOGLE_RESOURCE_KEYS':canonical(protection('google-resource-grant',33))}
 
-    def test_missing_or_malformed_resource_connection_does_not_disable_staff_signin(self):
+    def test_missing_or_malformed_resource_connection_keeps_the_google_services(self):
+        # 2.0: the studio's staff sign-in and its ring are gone; the Google services stay without resources.
         for value in (None,'malformed', '{}'):
             env=self.env()
             if value is not None:env['BOOKING_GOOGLE_RESOURCES']=value
             with self.subTest(value=value):
                 services=StudioServices.from_environment(env)
-                self.assertIsNone(services.resources);self.assertTrue(services.issue('session').startswith('s1.'))
+                self.assertIsNone(services.resources);self.assertIsNotNone(services.google);self.assertIsNotNone(services.cipher)
+        env=self.env();del env['BOOKING_STAFF_SESSION_KEYS']
+        self.assertIsNotNone(StudioServices.from_environment(env).google)
 
     def test_missing_resource_cannot_fall_back_to_the_retired_google_connection_writer(self):
         services=StudioServices.from_environment(self.env())

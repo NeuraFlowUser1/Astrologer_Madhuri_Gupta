@@ -2,6 +2,12 @@ __pycache__/
 *.pyc
 .coverage*
 coverage-results/
+coverage.json
+coverage.xml
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 .venv/
 private/
 node_modules/

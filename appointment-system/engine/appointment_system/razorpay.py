@@ -83,7 +83,8 @@ def payment_matches(payment, *, payment_id, order_id, amount):
 
 @dataclass(frozen=True)
 class Credentials:
-    merchant_id: str
+    # No merchant, key or secret in any repr (register P3 B8): a traceback or log line names the mode and version only.
+    merchant_id: str = field(repr=False)
     mode: str
     version: str
     key_id: str = field(repr=False)
@@ -111,6 +112,10 @@ class Razorpay:
         self.key_id, self._secret = credentials.key_id, credentials.key_secret
         self.mode, self.transport = credentials.mode, transport
         self.read_adapter = None
+
+    def __repr__(self):
+        c = self.credentials
+        return 'Razorpay(%r, %r)' % (c.mode, c.version)
 
     @observe_provider('razorpay')
     def _request(self, method, path, *, payload=None, params=None):
@@ -162,6 +167,23 @@ class Razorpay:
                 result.get('currency') != 'INR' or result.get('partial_payment', False) is not False):
             raise RazorpayFailure('payment_order_mismatch', uncertain=True)
         return result
+
+    def check(self):
+        """One bounded authenticated read with this key (Razorpay names no "check" call).
+
+        True when the key is accepted; `payment_credentials_rejected` on 401/403; every other
+        fault (an outage, an unexpected answer) is `payment_provider_unavailable`, never a refusal.
+        """
+        try:
+            listing = self._request('GET', 'orders', params={'count': 1})
+        except RazorpayFailure as failure:
+            if failure.code == 'payment_credentials_rejected':
+                raise
+            raise RazorpayFailure('payment_provider_unavailable') from None
+        if (listing.get('entity') != 'collection' or not isinstance(listing.get('items'), list)
+                or len(listing['items']) > 1):
+            raise RazorpayFailure('payment_provider_unavailable')
+        return True
 
     def order(self, order_id):
         return self._request('GET', 'orders/' + identifier(order_id, 'order'))

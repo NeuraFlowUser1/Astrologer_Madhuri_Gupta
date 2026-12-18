@@ -183,3 +183,14 @@ test('an acknowledgement cannot change whether this booking has a saved email',a
  assert.equal(f.current().email_copy.has_booking_email,true);
  await f.actions.email();assert.deepEqual(f.posts[1],f.posts[0]);f.actions.stop();
 });
+test('the PDF ready line goes with its links, the same button makes it again, and other messages stay (F12)',async()=>{
+ const ready='Your PDF is ready. Use Download PDF or Open PDF.',f=fixture(),s=()=>f.actions.getSnapshot();
+ await f.actions.pdf();assert.equal(s().message,ready);assert.equal(s().pdfURL,'blob:synthetic');
+ f.expire();assert.deepEqual([s().pdfURL,s().filename,s().message,s().error,s().pdfBusy],[null,null,'','',false]);
+ assert.deepEqual(f.revoked,['blob:synthetic']);assert.equal(f.actions.canOpen(),false);
+ await f.actions.pdf();assert.equal(s().message,ready);assert.equal(f.actions.canOpen(),true);
+ f.mode(true,true);assert.deepEqual([s().pdfURL,s().message],[null,'']);f.mode(true);
+ await f.actions.pdf();f.set({...f.current(),booking_revision:2});f.actions.observe(f.current());assert.deepEqual([s().pdfURL,s().message],[null,'']);
+ await f.actions.email();const saved=s().message;assert.match(saved,/^Your email-copy request is saved/);
+ f.mode(true,true);assert.equal(s().message,saved);f.actions.stop();assert.equal(s().message,saved);
+});

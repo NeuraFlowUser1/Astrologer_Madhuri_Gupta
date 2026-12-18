@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import os
 import tempfile
+from appointment_system.configuration import with_team_email
 from appointment_system.serialization import decode
 from appointment_system.settings import Installation
 from appointment_system.backup.protocol import BackupError
@@ -21,6 +22,7 @@ def _contained(root,path):
 
 
 def prepare(target,*,expected_root,repository,production_branch='main'):
+    # Chunk 04 D6 (RD-86): the website's publishing branch; `main` keeps version 1 and the template byte for byte.
     try:production_branch=branch_name(production_branch)
     except ProductionBranchError:raise PackageError('An explicit valid production branch is required.') from None
     try:repository_name(repository)
@@ -31,11 +33,12 @@ def prepare(target,*,expected_root,repository,production_branch='main'):
         profile=root/'appointment-settings/project.json';_contained(root,profile)
         if not profile.is_file() or profile.stat().st_size>131072:
             raise PackageError('Explicit project settings are required.')
-        raw=profile.read_bytes();facts=Installation.parse(decode(raw)).document
+        # RD-41: the team's address from BOOKING_TEAM_EMAIL when the committed file holds none.
+        raw=profile.read_bytes();facts=Installation.parse(with_team_email(decode(raw))).document
         if facts['environment']!='production':
             raise PackageError('Scheduled monitoring requires a production profile.')
-        config={'version':1,'installation_id':facts['installation_id'],'environment':facts['environment'],
-                'repository':repository,'cron':CRON}
+        # RD-41: the repository's name is the repository variable BOOKING_REPOSITORY, never a committed file's value.
+        config={'version':1,'installation_id':facts['installation_id'],'environment':facts['environment'],'cron':CRON}
         if production_branch!='main':config.update(version=2,production_branch=production_branch)
         template=package/'deploy/workflows'/WORKFLOW
         if not template.is_file():

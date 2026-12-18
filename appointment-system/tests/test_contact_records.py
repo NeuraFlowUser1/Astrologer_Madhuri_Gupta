@@ -194,3 +194,41 @@ class EnquiryRecords(unittest.TestCase):
         with patch('appointment_system.google_records.refresh_connection', side_effect=StorageUnavailable('synthetic')):
             with self.assertRaises(StorageUnavailable): run_contact_google_once(self.store, self.services)
         self.store.finish_enquiry_delivery.assert_not_called()
+
+
+class CourseInterestRows(unittest.TestCase):
+    """A format-3 course interest (chunk 03 Part B) fills the existing enquiry rows through its legacy keys."""
+    def payload(self, email=''):
+        return {'format': 3, 'teacher_id': 'sharda', 'offer_id': 'vedic-astrology-basics', 'name': 'Asha Verma',
+            'phone': '+919876543210', 'email': email, 'topics': ['कुंडली', 'दशा'], 'note': 'मुझे शाम का समय ठीक रहेगा।',
+            'consent': True, 'subject': 'Course interest: vedic-astrology-basics · sharda',
+            'message': 'मुझे शाम का समय ठीक रहेगा।\nTopics: कुंडली, दशा', 'source': 'course', 'kind': 'interest',
+            'service_interest': 'vedic-astrology-basics'}
+
+    def test_enquiry_record_rows_of_every_layout(self):
+        job = dict(id=str(uuid4()), request_id=str(uuid4()), verified_at='2026-11-15T10:00:00Z', payload=self.payload())
+        values = enquiry_values(job, 3)
+        self.assertEqual(len(values), len(FULL_HEADERS))
+        named = dict(zip(FULL_HEADERS, values))
+        self.assertEqual((named['Name'], named['Email'], named['Mobile']), ('Asha Verma', '', '+919876543210'))
+        self.assertEqual(named['Subject'], 'Course interest: vedic-astrology-basics · sharda')
+        self.assertEqual(named['Message'], 'मुझे शाम का समय ठीक रहेगा।\nTopics: कुंडली, दशा')
+        self.assertEqual((named['Source'], named['Service interest'], named['Kind']), ('course', 'vedic-astrology-basics', 'interest'))
+        self.assertEqual((named['Birth date'], named['Location'], named['Status']), ('', '', 'received'))
+        for layout, headers in ((1, HEADERS), (2, CONTEXT_HEADERS), (4, FULL_HEADERS)):
+            self.assertEqual(len(enquiry_values(job, layout)), len(headers) + (2 if layout == 4 else 0))
+        undecided = dict(job, payload=self.payload('asha.verma@example.in') | {'offer_id': None, 'service_interest': None})
+        self.assertEqual(dict(zip(FULL_HEADERS, enquiry_values(undecided, 3)))['Service interest'], '')
+
+    def test_latest_record_row(self):
+        from appointment_system.sheet_projection import ENQUIRY_HEADERS, values_for
+        reference = str(uuid4())
+        job = dict(record_kind='enquiry', sequence=1, snapshot=dict(request_id=reference,
+            verified_at='2026-11-15T10:00:00Z', payload=self.payload()))
+        values = values_for(job)
+        self.assertEqual(len(values), len(ENQUIRY_HEADERS))
+        self.assertEqual(values, [reference, '2026-11-15T10:00:00Z', 'course', 'interest', 'Asha Verma', '',
+            '+919876543210', '', '', 'Course interest: vedic-astrology-basics · sharda',
+            'मुझे शाम का समय ठीक रहेगा।\nTopics: कुंडली, दशा', 'vedic-astrology-basics', 'received', '1'])
+        job['snapshot']['payload'] = self.payload() | {'offer_id': None, 'service_interest': None}
+        self.assertEqual(values_for(job)[11], '')

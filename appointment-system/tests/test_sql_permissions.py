@@ -4,9 +4,9 @@ import os
 import unittest
 from pathlib import Path
 from uuid import uuid4
-from appointment_system.settings import BusinessSettings
 from tools.checks.sql_target import SQLTarget,literal
-from .fixtures import installation,business
+from .fixtures import installation
+from .format_3_twin import business_3
 
 
 @unittest.skipUnless(os.environ.get("BOOKING_SQL_TEST_TARGET"),"Owned isolated SQL target required.")
@@ -15,8 +15,9 @@ class PermissionsSQL(unittest.TestCase):
     def setUpClass(cls):
         cls.db=SQLTarget(os.environ["BOOKING_SQL_TEST_TARGET"]);cls.db.check_owned()
         cls.profile=installation()
+        # Chunk 03 (lane VR): the format 3 twin of `fixtures.business()` (versions 1 and 2 leave the engine, plan §8).
         cls.db.scalar("SELECT appointment_system.configure_installation("+literal(cls.profile)+"::jsonb,"+
-                       literal(BusinessSettings.parse(business()).document)+"::jsonb,true);")
+                       literal(business_3())+"::jsonb,true);")
         for purpose,target in cls.profile["database_targets"].items():
             cls.db.scalar("SELECT appointment_system.provision_login("+literal(target["role"])+","+literal(purpose)+");")
 
@@ -28,6 +29,10 @@ class PermissionsSQL(unittest.TestCase):
     def test_only_the_declared_purpose_and_installation_pass_the_caller_check(self):
         for purpose,target in self.profile["database_targets"].items():
             role=target["role"]
+            if purpose=="staff":
+                # Since 064 the studio's old staff login reaches no function, not even the caller check (review L3).
+                self.denied("SELECT appointment_system.validate_caller("+literal(self.profile["installation_id"])+",'test','staff',1);",role)
+                continue
             self.assertEqual(self.db.scalar("SELECT appointment_system.validate_caller("+
                 literal(self.profile["installation_id"])+",'test',"+literal(purpose)+",1);",role=role),"t")
             for wrong in ("wrong-purpose","production",str(uuid4())):
@@ -48,16 +53,17 @@ class PermissionsSQL(unittest.TestCase):
                               "CREATE TABLE appointment_system.intrusion(id integer);"):
                 with self.subTest(role=role,statement=statement):self.denied(statement,role)
 
-    def test_web_cannot_use_company_auth_maintenance_or_worker_claims(self):
-        for statement in ("SELECT appointment_system.company_login_begin('company.owner',repeat('a',64),repeat('b',64));",
+    def test_web_cannot_use_company_authority_maintenance_or_worker_claims(self):
+        for statement in ("SELECT appointment_system.control_control_status(repeat('a',64));",
                           "SELECT appointment_system.control_claim_publication();",
-                          "SELECT appointment_system.claim_google_delivery();",
-                          "SELECT appointment_system.provision_company_password('company.owner','bad');"):
+                          "SELECT appointment_system.claim_google_delivery();"):
             self.denied(statement,"appointment_system_web")
 
-    def test_worker_and_staff_cannot_create_company_password_authority(self):
+    def test_no_company_password_authority_exists_and_worker_and_staff_cannot_use_company_authority(self):
+        # 2.0 (064): the company password sign-in and its provisioning are gone for every role (contract §22).
+        self.assertEqual(self.db.scalar("SELECT count(*) FROM pg_proc WHERE pronamespace='appointment_system'::regnamespace "
+            "AND proname IN ('company_login_begin','provision_company_password','company_login_password','company_credential_begin');"),'0')
         for role in ("abs_worker","abs_staff"):
-            self.denied("SELECT appointment_system.company_login_begin('company.owner',repeat('a',64),repeat('b',64));",role)
             self.denied("SELECT appointment_system.control_control_status(repeat('a',64));",role)
 
     def test_retired_google_company_login_helpers_are_absent_for_every_application_role(self):
@@ -106,5 +112,5 @@ class PermissionsSQL(unittest.TestCase):
         try:
             self.assertEqual(self.db.scalar('SELECT appointment_system.validate_caller('+literal(self.profile['installation_id'])+",'test','web',1);",role='appointment_system_web'),'f')
             self.denied('SELECT appointment_system.public_policy();','appointment_system_web')
-            self.denied('SELECT appointment_system.company_login_begin(\'company.owner\',repeat(\'a\',64),repeat(\'b\',64));','appointment_system_web')
+            self.denied('SELECT appointment_system.control_control_status(repeat(\'a\',64));','appointment_system_web')
         finally:self.db.sql('REVOKE appointment_system_company_access FROM appointment_system_web;')

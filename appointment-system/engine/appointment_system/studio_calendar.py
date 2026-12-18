@@ -1,11 +1,7 @@
-"""Client-only calendar controls. No cancellation, refund or agency override."""
+"""The calendar's request models, read by the plug's actions (the studio's calendar routes are gone)."""
 from datetime import date, datetime, timedelta
 from uuid import UUID
-from fastapi import Request
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from .access import AccessDenied
-from .connection import StorageUnavailable
 
 
 class EmptyRequest(BaseModel):
@@ -46,6 +42,7 @@ class CalendarAction(BaseModel):
 class CloseTime(CalendarAction):
     starts_at: datetime
     ends_at: datetime
+    resource_id: str | None = Field(default=None,pattern=r'^(?:\*|[a-z0-9][a-z0-9-]{0,79})$')
 
     @model_validator(mode='after')
     def valid_interval(self):
@@ -59,63 +56,3 @@ class CloseTime(CalendarAction):
 
 class ReopenTime(CalendarAction):
     claim_id: UUID
-
-
-def add_calendar_routes(app, store, client_id, origin, actor, browser_request, limit):
-    def authorize(request, scope):
-        browser_request(request)
-        limit(request, scope)
-        session, owner = actor(request)
-        if owner.get('role') != 'client':
-            raise AccessDenied()
-        return session
-
-    def result(value, allowed):
-        if not isinstance(value, dict) or value.get('code') not in allowed | {
-                'access_unavailable', 'invalid_calendar_date', 'invalid_closure', 'request_conflict',
-                'time_already_reserved', 'closure_not_found','timezone_changed','invalid_local_time'}:
-            raise StorageUnavailable()
-        code = value['code']
-        if code == 'access_unavailable':
-            raise AccessDenied()
-        if code not in allowed:
-            return JSONResponse({'code': code}, 409 if code in ('request_conflict', 'time_already_reserved', 'closure_not_found') else 422)
-        return value
-
-    @app.post('/api/studio/calendar/time-context')
-    def time_context(request:Request,body:EmptyRequest):
-        session=authorize(request,'studio_status')
-        return result(store.studio_time_context(session,client_id,origin),{'ok'})
-
-    @app.post('/api/studio/calendar/resolve-time')
-    def resolve_time(request:Request,body:LocalTime):
-        session=authorize(request,'studio_status')
-        return result(store.studio_resolve_time(session,client_id,origin,body.local,body.timezone),{'ok'})
-
-    @app.post('/api/studio/calendar/action-result')
-    def pending_result(request:Request,body:PendingAction):
-        session=authorize(request,'studio_status')
-        return result(store.studio_pending_result(session,client_id,origin,body.operation_id,'calendar'),{'closed','reopened','operation_not_found'})
-
-    @app.post('/api/studio/calendar/list')
-    def list_calendar(request: Request, body: CalendarDay):
-        session = authorize(request, 'studio_status')
-        return result(store.studio_calendar_list(session, client_id, origin, body.day, body.after), {'ok'})
-
-    @app.post('/api/studio/calendar/month')
-    def month(request:Request,body:CalendarMonth):
-        session=authorize(request,'studio_status')
-        return result(store.studio_calendar_month(session,client_id,origin,body.month),{'ok'})
-
-    @app.post('/api/studio/calendar/close')
-    def close(request: Request, body: CloseTime):
-        session = authorize(request, 'studio')
-        value = store.studio_calendar_close(session, client_id, origin, body.operation_id,
-                                            body.reason, body.starts_at, body.ends_at)
-        return result(value, {'closed', 'existing'})
-
-    @app.post('/api/studio/calendar/reopen')
-    def reopen(request: Request, body: ReopenTime):
-        session = authorize(request, 'studio')
-        return result(store.studio_calendar_reopen(session, client_id, origin, body.operation_id,
-                      body.claim_id, body.reason), {'reopened', 'already_open', 'existing'})

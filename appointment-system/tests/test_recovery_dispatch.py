@@ -1,7 +1,11 @@
 """Worker dispatch preserves lane identity, failure state and independent keys."""
 import base64
-from unittest import TestCase
-from unittest.mock import Mock,patch
+import os
+import re
+import time
+from pathlib import Path
+from unittest import TestCase,skipUnless
+from unittest.mock import Mock,call,patch
 from uuid import UUID,uuid4
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -9,13 +13,26 @@ from appointment_system import recovery_contract as contract
 from appointment_system.configuration import installation
 from appointment_system.worker_access import WorkerKey
 from appointment_system.worker_authority import current
+from tools.checks.sql_target import SQLTarget,literal
 
 RELEASE='a'*64
+# The worker's own lane list (`worker/recovery.mjs`), found from this file's place.
+WORKER=Path(__file__).resolve().parents[1]/'worker'/'recovery.mjs'
+
+
+def worker_lanes():
+    match=re.search(r'export const LANES=Object\.freeze\(\[([^\]]*)\]\)',WORKER.read_text())
+    return tuple(re.findall(r"'([a-z_]+)'",match.group(1)))
+
 
 class RecoveryDispatch(TestCase):
     def setUp(self):
         self.store=Mock();self.options={name:Mock() for name in ('sender','code_keys','contact_keys','google','accounts','publisher')}
         self.options['publisher'].return_value={'processed':1}
+        # Format 3's payment lane first scans the active provider accounts (P3, C17, `recovery_contract.payment_turn`);
+        # a website without any answers an empty list. Setting an answer records no call.
+        self.store.active_provider_payment_accounts.return_value=[]
+        self.store.claim_provider_payment_check.return_value=None
 
     def call(self,lane,resource,**changes):
         return contract.operation(self.store,lane,resource,**(self.options|changes))
@@ -23,7 +40,8 @@ class RecoveryDispatch(TestCase):
     def test_each_resource_uses_its_own_delivery_path(self):
         cases=[('verification_email','booking_code','booking_verification_delivery.run_booking_code_once',('sender','code_keys'),{}),
           ('verification_email','enquiry_code','contact_delivery.run_contact_email_once',('sender','contact_keys'),{'kind':'verification'}),
-          ('notification_email','booking','email_delivery.run_email_delivery_once',('sender',),{}),
+          # Chunk 04 B3/B5 (request M-5): the booking email lane takes the message lanes' link ring (none here).
+          ('notification_email','booking','email_delivery.run_email_delivery_once',('sender',),{'link_keys':None}),
           ('notification_email','enquiry','contact_delivery.run_contact_email_once',('sender','contact_keys'),{'kind':'notification'}),
           ('payment_events','inbox','recovery.run_payment_event_once',('accounts',),{'source':'inbox'}),
           ('payment','order','recovery.run_payment_recovery_once',('accounts',),{})]
@@ -32,14 +50,60 @@ class RecoveryDispatch(TestCase):
                 self.assertEqual(self.call(lane,resource),{'processed':1})
                 action.assert_called_once_with(self.store,*(self.options[name] for name in names),**kwargs)
 
+    def test_the_booking_email_lane_takes_the_message_lanes_link_ring(self):
+        # Chunk 04 B3/B5 (request M-5): a visitor email whose words use `{link}` needs the private link's ring.
+        ring=object()
+        for messages,expected in ((Mock(link_keys=ring),ring),(Mock(spec=[]),None),(None,None)):
+            with self.subTest(expected=expected),patch('appointment_system.email_delivery.run_email_delivery_once',
+                                                       return_value={'processed':1}) as action:
+                self.assertEqual(self.call('notification_email','booking',messages=messages),{'processed':1})
+                action.assert_called_once_with(self.store,self.options['sender'],link_keys=expected)
+
     def test_missing_provider_authority_does_not_dispatch(self):
         cases=[('verification_email','booking_code','sender'),('verification_email','booking_code','code_keys'),
           ('verification_email','enquiry_code','contact_keys'),('notification_email','booking','sender'),
-          ('notification_email','enquiry','contact_keys'),('payment_events','inbox','accounts'),('payment','order','accounts'),
-          ('booking_records','calendar','google'),('enquiry_records','client_sheet','google'),('control_publication','display','publisher')]
+          ('notification_email','enquiry','contact_keys'),('payment_events','inbox','accounts'),
+          ('booking_records','calendar','google'),('enquiry_records','client_sheet','google'),('control_publication','display','publisher'),
+          ('verification_sms','code','messages'),('messages','message','messages')]
         for lane,resource,name in cases:
             with self.subTest(lane=lane,name=name),self.assertRaises(ValueError):self.call(lane,resource,**{name:None})
         self.assertEqual(self.store.mock_calls,[])
+
+    def test_without_host_payment_accounts_the_payment_lane_still_runs_its_provider_part(self):
+        # Changed by P3's C17/C18 (`recovery_contract.payment_turn` docstring): with no host accounts every active
+        # provider account is missing, so the scan and one due re-check still run; with nothing processed the turn
+        # then fails as before (`payment_connection_unavailable`). Order recovery is never called without accounts.
+        with patch('appointment_system.recovery.run_payment_recovery_once') as recovery,\
+                self.assertRaisesRegex(ValueError,'payment_connection_unavailable'):
+            self.call('payment','order',accounts=None)
+        recovery.assert_not_called()
+        self.assertEqual(self.store.mock_calls,[call.active_provider_payment_accounts(),call.claim_provider_payment_check()])
+
+    def test_the_payment_turn_scans_then_recovers_then_rechecks_only_when_idle(self):
+        # P3 (plan §4.5): 1. the host-keys scan; 2. one saved order's recovery; 3. only if recovery claimed nothing,
+        # one claimed re-check of a marked account.
+        for recovered,checked,expected,steps in (
+                ({'processed':1},{'processed':1},{'processed':1},['scan','recovery']),
+                ({'processed':0,'retry':True},{'processed':1},{'processed':0,'retry':True},['scan','recovery']),
+                ({'processed':0},{'processed':1,'retry':False},{'processed':1,'retry':False},['scan','recovery','check']),
+                ({'processed':0},{'processed':0},{'processed':0},['scan','recovery','check'])):
+            with self.subTest(recovered=recovered,checked=checked):
+                order=Mock()
+                with patch('appointment_system.provider_payments.scan_host_keys',side_effect=lambda *a,**k:order.scan(*a,**k)),\
+                        patch('appointment_system.recovery.run_payment_recovery_once',side_effect=lambda *a,**k:order.recovery(*a,**k)),\
+                        patch('appointment_system.provider_payments.run_provider_check_once',side_effect=lambda *a,**k:order.check(*a,**k)):
+                    order.recovery.return_value=recovered;order.check.return_value=checked
+                    rule=Mock()
+                    self.assertEqual(self.call('payment','order',webhook='hook',mode_rule=rule),expected)
+                self.assertEqual([c[0] for c in order.mock_calls],steps)
+                self.assertEqual(order.scan.call_args,call(self.store,self.options['accounts'],'hook',mode_rule=rule))
+                self.assertEqual(order.recovery.call_args,call(self.store,self.options['accounts']))
+                if 'check' in steps:
+                    self.assertEqual(order.check.call_args,call(self.store,self.options['accounts'],'hook',mode_rule=rule))
+        # Without host accounts a re-check that processed one account is the turn's work: no failure.
+        with patch('appointment_system.provider_payments.scan_host_keys'),\
+                patch('appointment_system.provider_payments.run_provider_check_once',return_value={'processed':1,'retry':False}):
+            self.assertEqual(self.call('payment','order',accounts=None),{'processed':1,'retry':False})
 
     def test_each_email_event_keeps_its_resource(self):
         for resource,name in [('booking','reconcile_email_event'),('enquiry','reconcile_enquiry_email_event'),('verification','reconcile_booking_code_email_event')]:
@@ -56,10 +120,36 @@ class RecoveryDispatch(TestCase):
                     self.assertEqual(self.call(lane,resource),{'processed':1});delivery.assert_not_called()
                     projection.assert_called_once_with(self.store,self.options['google'],audience,resource)
                     projection.return_value=None
-                    self.assertEqual(self.call(lane,resource),{'processed':0});delivery.assert_called_once_with(self.store,self.options['google'],resource=resource)
+                    self.assertEqual(self.call(lane,resource),{'processed':0})
+                    # Her Google event's guest follows the message mode (review (a) A6): the booking lane passes the
+                    # connection's mode, none without a message connection; the enquiry lane takes none.
+                    delivery.assert_called_once_with(self.store,self.options['google'],resource=resource,
+                                                     **({'message_mode':None} if lane=='booking_records' else {}))
         with patch('appointment_system.google_delivery.run_google_delivery_once',return_value={'processed':1}) as delivery:
             self.assertEqual(self.call('booking_records','calendar'),{'processed':1})
-            delivery.assert_called_once_with(self.store,self.options['google'],resource='calendar')
+            delivery.assert_called_once_with(self.store,self.options['google'],resource='calendar',message_mode=None)
+        with patch('appointment_system.sheet_projection.run_projection_once',return_value=None),\
+                patch('appointment_system.google_delivery.run_google_delivery_once',return_value={'processed':1}) as delivery:
+            self.assertEqual(self.call('booking_records','calendar',messages=Mock(mode='synthetic-mode')),{'processed':1})
+            delivery.assert_called_once_with(self.store,self.options['google'],resource='calendar',message_mode='synthetic-mode')
+
+    def test_the_two_message_lanes_dispatch_to_the_message_worker(self):
+        # P4 A7 and G7: lanes 10 and 11 (`verification_sms`: the phone code; `messages`: every other WhatsApp, SMS
+        # and team email) run one message job each with the message connection.
+        messages=Mock()
+        for lane,resource in (('verification_sms','code'),('messages','message')):
+            with self.subTest(lane=lane),patch('appointment_system.message_delivery.run_message_job_once',return_value={'processed':1}) as job:
+                self.assertEqual(self.call(lane,resource,messages=messages),{'processed':1})
+                job.assert_called_once_with(self.store,lane,messages)
+        self.assertEqual(self.store.mock_calls,[])
+
+    def test_the_python_and_worker_lane_lists_are_the_same_eleven(self):
+        # P4 A7: one list of 11 lanes, in one order, in the Python contract and in the worker (`worker/recovery.mjs`),
+        # whose plan check bounds the cursor by it (0-10).
+        self.assertEqual(len(contract.LANES),11);self.assertEqual(len(set(contract.LANES)),11)
+        self.assertEqual(worker_lanes(),contract.LANES)
+        self.assertEqual(contract.LANES[-2:],('verification_sms','messages'))
+        self.assertIn('!count(value.cursor,LANES.length-1)',WORKER.read_text())
 
     def test_maintenance_and_publication_remain_separate(self):
         self.assertEqual(self.call('control_publication','display'),{'processed':1});self.assertEqual(self.store.mock_calls,[])
@@ -160,3 +250,66 @@ class RecoveryRoutes(TestCase):
         self.store.complete_recovery_turn.side_effect=None;self.store.complete_recovery_turn.return_value=good|{'application':'other'}
         with patch.object(contract,'operation',return_value={'processed':1}),self.assertRaisesRegex(ValueError,'worker_result_invalid'):self.post('payment')
         self.assertEqual(self.store.complete_recovery_turn.call_count,2)
+
+
+@skipUnless(os.environ.get('BOOKING_SQL_TEST_TARGET'),'Owned isolated SQL target required.')
+class RecoveryLanesSQL(TestCase):
+    """P4 G7, the database half of the worker contract (053:1750, 053:1788): the same 11 lanes, the plan's cursor
+    moving on `%11`, the two message lanes' choices `code` and `message`, and one whole turn on each of them."""
+
+    @classmethod
+    def setUpClass(cls):
+        from .sql_store import IsolatedStore
+        from appointment_system import configuration
+        cls.db=SQLTarget(os.environ['BOOKING_SQL_TEST_TARGET']);cls.db.check_owned()
+        # The worker's functions need only an installation and the worker login. An installation already saved by an
+        # earlier module is kept as it is (saving another document over it could be refused); a fresh target gets
+        # this process's own declared profile, as the shared SQL fixtures do.
+        if cls.db.scalar('SELECT count(*) FROM appointment_system.installation;')=='0':
+            declared=installation();declared['database_targets']['web']['role']='appointment_system_web'
+            cls.db.value('SELECT appointment_system.configure_installation('+literal(declared)+'::jsonb,'
+                         +literal(configuration.business())+'::jsonb,true);')
+        cls.db.scalar("SELECT appointment_system.provision_login('abs_worker','worker');")
+        cls.worker=IsolatedStore(cls.db,'abs_worker')
+
+    def setUp(self):
+        self.db.sql('TRUNCATE appointment_system.worker_runs CASCADE;UPDATE appointment_system.worker_lane_turns SET next_resource=0;')
+        self.db.scalar('SELECT appointment_system.configure_worker_release('+literal(RELEASE)+');')
+        self.db.sql('UPDATE appointment_system.worker_release SET next_cursor=0,active_run=NULL,active_until=NULL;')
+
+    def plan(self):
+        plan=self.worker.begin_recovery_run(str(uuid4()),RELEASE,int(time.time()*1000))
+        self.assertNotIn('code',plan,plan)
+        return plan
+
+    def open(self,plan):
+        # Keep the plan's run live as one with due work would (the claim needs a live run), whatever work is due.
+        self.db.sql('UPDATE appointment_system.worker_release SET active_run='+literal(plan['run_id'])
+                    +",active_until=clock_timestamp()+interval '60 seconds';")
+
+    def test_the_database_has_the_same_eleven_lanes(self):
+        lanes=self.db.value('SELECT jsonb_agg(lane ORDER BY lane) FROM appointment_system.worker_lane_turns;')
+        self.assertEqual(lanes,sorted(contract.LANES))
+        self.assertEqual(set(self.plan()['lanes']),set(contract.LANES))
+
+    def test_the_plan_cursor_moves_on_modulo_eleven(self):
+        cursors=[]
+        for _ in range(12):
+            cursors.append(self.plan()['cursor'])
+            self.db.sql('UPDATE appointment_system.worker_release SET active_run=NULL,active_until=NULL;')
+        self.assertEqual(cursors,[0,1,2,3,4,5,6,7,8,9,10,0])
+
+    def test_each_message_lane_offers_its_one_resource_and_completes_one_whole_turn(self):
+        plan=self.plan();self.open(plan)
+        for lane,resource in (('verification_sms','code'),('messages','message')):
+            with self.subTest(lane=lane):
+                chosen=self.worker.claim_recovery_turn(plan['run_id'],lane,plan['generation'],RELEASE)
+                self.assertEqual((chosen['code'],chosen['resource']),('ok',resource))
+                self.assertEqual(self.worker.claim_recovery_turn(plan['run_id'],lane,plan['generation'],RELEASE),
+                                 {'code':'turn_repeated'})
+                ack=self.worker.complete_recovery_turn(plan['run_id'],lane,chosen['lease_token'],plan['generation'],RELEASE,0,False,False)
+                self.assertEqual(set(ack),contract.ACK_FIELDS)
+                self.assertEqual((ack['lane'],ack['code'],ack['processed']),(lane,'evaluated-empty',0))
+                self.assertEqual(contract.checked_ack(ack,contract.TurnInput(run_id=plan['run_id'],generation=plan['generation'],
+                                 release_digest=RELEASE),lane,contract.RecoveryRuntime(RELEASE)),ack)
+        self.assertEqual(self.worker.claim_recovery_turn(plan['run_id'],'invented',plan['generation'],RELEASE),{'code':'lane_invalid'})

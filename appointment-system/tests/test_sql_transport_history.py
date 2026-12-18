@@ -8,7 +8,9 @@ from tools.checks.sql_target import literal
 
 class TransportHistorySQL(booking_fixture.BookingFixture):
     def setUp(self):
-        super().setUp();self.db.scalar("SELECT appointment_system.provision_login('abs_worker','worker');")
+        # Chunk 03 (lane VR): on format 3 a calendar job finishes only on a calendar the installation names (065), so
+        # her calendar is named, as the move names a provider's.
+        super().setUp();self.name_calendar();self.db.scalar("SELECT appointment_system.provision_login('abs_worker','worker');")
         self.worker=IsolatedStore(self.db,'abs_worker')
         item=self.booking();self.assertEqual(self.start_order(item),'t');self.assertEqual(self.record_order(item),'ready')
         self.assertEqual(self.capture(item),'confirmed')

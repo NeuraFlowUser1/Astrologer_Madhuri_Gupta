@@ -1,5 +1,5 @@
 const messages={
- contact_unavailable:'The enquiry service is temporarily unavailable. Please check your saved enquiry before trying again.',
+ contact_unavailable:'We cannot take enquiries just now. Please check your saved enquiry before trying again.',
  invalid_request:'Please check your details, including the country code if you entered a phone number.',
  verification_incorrect:'That code did not match. Please check the latest code and try again.',
  verification_changed:'A newer code was requested. Check the enquiry status, then use the latest code.',

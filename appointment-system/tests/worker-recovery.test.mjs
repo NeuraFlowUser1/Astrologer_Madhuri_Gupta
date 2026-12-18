@@ -38,10 +38,11 @@ test('an idle evaluated plan makes one call, without nine empty consumers or an 
  const work=hint(),fake=server(work);const value=await execute(env,work,{fetcher:fake.fetcher});
  assert.equal(value.healthy,true);assert.deepEqual(value.acknowledgements,{});assert.equal(fake.calls.length,1);
 });
-test('all nine busy lanes run once from the persisted cursor and use only their own capability',async()=>{
+// 2.0 has eleven lanes (053 added verification_sms and messages); every lane, whatever the count, runs once.
+test('all busy lanes run once from the persisted cursor and use only their own capability',async()=>{
  const work=hint(),lanes=empty();for(const lane of LANES)lanes[lane]={remaining_due:1,next_due_at:Date.now()};
  const fake=server(work,{lanes,cursor:7});const value=await execute(env,work,{fetcher:fake.fetcher});
- assert.equal(value.healthy,true);assert.equal(Object.keys(value.acknowledgements).length,9);
+ assert.equal(LANES.length,11);assert.equal(value.healthy,true);assert.equal(Object.keys(value.acknowledgements).length,LANES.length);
  const lanesCalled=fake.calls.slice(1,-1).map(call=>call.path.split('/').at(-1));
  assert.deepEqual(lanesCalled,[...LANES.slice(7),...LANES.slice(0,7)]);
  for(const call of fake.calls.slice(1,-1)) {
@@ -149,7 +150,7 @@ test('turn deadline stops new calls while retaining due work for the next run',a
 
 test('malformed projection numbers canonical key padding and different capability reuse fail closed',()=>{
  const work=hint(),p=plan(work),expected={...declared,run_id:work.run_id};
- for(const mutation of [{cursor:9},{attention:1},{lanes:{...p.lanes,payment:{remaining_due:0,next_due_at:-1}}},{generation:'00000000-0000-0000-0000-000000000000'}])assert.throws(()=>checkedPlan({...p,...mutation},expected));
+ for(const mutation of [{cursor:LANES.length},{cursor:-1},{attention:1},{lanes:{...p.lanes,payment:{remaining_due:0,next_due_at:-1}}},{generation:'00000000-0000-0000-0000-000000000000'}])assert.throws(()=>checkedPlan({...p,...mutation},expected));
  assert.throws(()=>configuration({...env,BOOKING_RELEASE_DIGEST:'bad'}));
  assert.throws(()=>configuration({...env,BOOKING_MONITOR_KEY:key(25).slice(0,42)+'B='}));
  assert.throws(()=>configuration({...env,BOOKING_CONTROL_READ_KEY:env.BOOKING_WAKE_KEY}));

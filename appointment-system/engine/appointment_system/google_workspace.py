@@ -49,14 +49,29 @@ def response_document(data):
         elif isinstance(value,list):pending.extend((item,depth+1) for item in value)
     return result
 
-def row_matches(rows, values):
-    """Sheets omits trailing empty cells; never ignore populated differences."""
+def checked_replaces(value):
+    """The digest of the values the engine wrote to a row before a removal blanked them (migration 055), or None."""
+    if value is not None and (type(value) is not str or not re.fullmatch(r'[a-f0-9]{64}',value)):
+        raise WorkspaceFailure('google_row_invalid')
+    return value
+
+def row_matches(rows, values, replaces=None):
+    """Sheets omits trailing empty cells; never ignore populated differences.
+
+    `replaces` (removal rewrites only): a remote row equal to the values the engine itself wrote there
+    before the removal (that exact digest) may be overwritten; any other content still conflicts.
+    """
     if rows == []:
         return False
     if (not isinstance(rows,list) or len(rows)!=1 or not isinstance(rows[0],list)
             or len(rows[0])>len(values) or any(not isinstance(v,str) for v in rows[0])):
         raise WorkspaceFailure('google_row_conflict')
-    if rows[0]+['']*(len(values)-len(rows[0]))!=values:
+    observed=rows[0]+['']*(len(values)-len(rows[0]))
+    if observed!=values:
+        if replaces is not None:
+            from .serialization import fingerprint
+            if fingerprint(observed)==replaces:
+                return False
         raise WorkspaceFailure('google_row_conflict')
     return True
 
@@ -136,8 +151,15 @@ class Workspace:
         if self.access.grant.role != 'client':
             raise WorkspaceFailure('google_account_mismatch')
 
+    def _owner_booking(self, booking):
+        # A format-3 booking's Meet is made only on her own declared calendar (D-69, D4).
+        snapshot=booking.get('service_snapshot')
+        if isinstance(snapshot,dict) and 'settings_version' in snapshot:
+            raise WorkspaceFailure('google_calendar_binding_invalid')
+
     def calendar_body(self, booking):
         self._client()
+        self._owner_booking(booking)
         protocol=booking.get('calendar_protocol','v1')
         identifier = event_id(booking['id'], booking['revision'],protocol)
         email=booking.get('email')
@@ -201,6 +223,7 @@ class Workspace:
 
     def cancel_meeting(self, booking):
         self._client()
+        self._owner_booking(booking)
         url = CALENDAR+'/'+event_id(booking['id'], booking['revision'],booking.get('calendar_protocol','v1'))
         status, event = self.request('GET', url, statuses=(200,404,410))
         if status in (404,410) or event.get('status')=='cancelled':
@@ -330,8 +353,9 @@ class Workspace:
         if not header.get('values'):
             self.request('PUT',header_url,params={'valueInputOption':'RAW'},body={'values':[headers]})
 
-    def write_booking_row(self, identifier, intent, row, values):
+    def write_booking_row(self, identifier, intent, row, values, replaces=None):
         identifier = resource_id(identifier)
+        replaces = checked_replaces(replaces)
         layout=self.volume['layout_version'] if self.volume else 1
         headers=HISTORY_HEADERS if layout==4 else FULL_HEADERS if layout==3 else HEADERS
         title='Appointment history' if layout==4 else TAB
@@ -352,7 +376,7 @@ class Workspace:
         url = SHEETS+identifier+'/values/'+quote("'"+title+f"'!A{row}:{column_name(len(values))}{row}",safe='')
         _, existing = self.request('GET',url)
         rows = existing.get('values',[])
-        if not row_matches(rows,values):
+        if not row_matches(rows,values,replaces):
             self.request('PUT',url,params={'valueInputOption':'RAW'},body={'values':[values]})
             _,observed=self.request('GET',url)
             if not row_matches(observed.get('values',[]),values):

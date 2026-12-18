@@ -8,7 +8,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel,ConfigDict,Field
 
 LANES=('verification_email','payment_events','payment','booking_records','email_events',
-       'notification_email','enquiry_records','maintenance','control_publication')
+       'notification_email','enquiry_records','maintenance','control_publication','verification_sms','messages')
 ACK_FIELDS={'contract','application','environment','installation_id','generation','release_digest',
             'run_id','lane','code','evaluated_at','processed','remaining_due','next_due_at','attention'}
 
@@ -50,19 +50,21 @@ def checked_ack(value,body,lane,runtime):
         or type(value['attention']) is not bool):raise ValueError('worker_result_invalid')
     return value
 
-def operation(store,lane,resource,*,sender,code_keys,contact_keys,google,accounts,publisher):
+def operation(store,lane,resource,*,sender,code_keys,contact_keys,google,accounts,publisher,webhook=None,mode_rule=None,
+              messages=None):
     from .booking_verification_delivery import run_booking_code_once
     from .contact_delivery import run_contact_email_once,run_contact_google_once
     from .email_delivery import run_email_delivery_once
     from .google_delivery import run_google_delivery_once
-    from .recovery import run_payment_event_once,run_payment_recovery_once
+    from .recovery import run_payment_event_once
     if lane=='verification_email':
         if sender is None or (code_keys if resource=='booking_code' else contact_keys) is None:raise ValueError('mail_connection_unavailable')
         return (run_booking_code_once(store,sender,code_keys) if resource=='booking_code'
                 else run_contact_email_once(store,sender,contact_keys,kind='verification'))
     if lane=='notification_email':
         if sender is None or resource=='enquiry' and contact_keys is None:raise ValueError('mail_connection_unavailable')
-        return (run_email_delivery_once(store,sender) if resource=='booking'
+        # Chunk 04 B3/B5 (request M-5): the booking email lane takes the message lanes' private link ring for `{link}`.
+        return (run_email_delivery_once(store,sender,link_keys=getattr(messages,'link_keys',None)) if resource=='booking'
                 else run_contact_email_once(store,sender,contact_keys,kind='notification'))
     if lane=='email_events':
         methods={'booking':store.reconcile_email_event,'enquiry':store.reconcile_enquiry_email_event,
@@ -72,25 +74,54 @@ def operation(store,lane,resource,*,sender,code_keys,contact_keys,google,account
         if accounts is None:raise ValueError('payment_connection_unavailable')
         return run_payment_event_once(store,accounts,source=resource)
     if lane=='payment':
-        if accounts is None:raise ValueError('payment_connection_unavailable')
-        return run_payment_recovery_once(store,accounts)
+        return payment_turn(store,accounts,webhook,mode_rule=mode_rule)
     if lane in ('booking_records','enquiry_records'):
         if google is None:raise ValueError('google_connection_unavailable')
         from .sheet_projection import run_projection_once
         projected=run_projection_once(store,google,'booking' if lane=='booking_records' else 'enquiry',resource)
         if projected is not None:return projected
-        return (run_google_delivery_once(store,google,resource=resource) if lane=='booking_records'
+        # Her Google event's guest follows the message mode too (review (a) A6; S5's meeting code).
+        return (run_google_delivery_once(store,google,resource=resource,
+                                         message_mode=messages.mode if messages is not None else None) if lane=='booking_records'
                 else run_contact_google_once(store,google,resource=resource))
     if lane=='control_publication':
         if publisher is None:raise ValueError('publication_connection_unavailable')
         return publisher()
+    if lane in ('verification_sms','messages'):
+        # The phone code (lane verification_sms) and every other WhatsApp, SMS and team email (lane messages).
+        if messages is None:raise ValueError('message_connection_unavailable')
+        from .message_delivery import run_message_job_once
+        return run_message_job_once(store,lane,messages)
     store.expire_enquiry_codes()
     result=store.cleanup_temporary_records()
     if not isinstance(result,dict) or type(result.get('processed')) is not int or result['processed'] not in (0,1):
         raise ValueError('maintenance_result_invalid')
     return result
 
-def add_routes(app,store,runtime,*,recovery_key,email_key,google_key,sender,code_keys,contact_keys,google,accounts,publisher):
+def payment_turn(store,accounts,webhook,*,mode_rule):
+    """The payment lane's turn: one unit of work (`processed` 0 or 1), in this order (plan §4.5).
+
+    1. The `host_keys_missing` scan of the active provider accounts (not a unit of work; no extra
+       wake-up: it runs only on turns the due work already brings).
+    2. Payment recovery of one saved order, as before.
+    3. Only if recovery claimed nothing: one claimed re-check of a marked account (its due row is
+       `recovery_due_work`'s payment/order row that exists only while such a mark exists).
+    With no host accounts at all the provider part still runs (every active account is then missing,
+    and a due re-check is finished as failed, so its backoff keeps the quiet timer quiet); the
+    recovery part then raises as before.
+    """
+    from .provider_payments import run_provider_check_once,scan_host_keys
+    from .recovery import run_payment_recovery_once
+    scan_host_keys(store,accounts,webhook,mode_rule=mode_rule)
+    if accounts is not None:
+        result=run_payment_recovery_once(store,accounts)
+        if result.get('processed') or result.get('retry'):return result
+    checked=run_provider_check_once(store,accounts,webhook,mode_rule=mode_rule)
+    if accounts is None and not checked.get('processed'):raise ValueError('payment_connection_unavailable')
+    return checked
+
+def add_routes(app,store,runtime,*,recovery_key,email_key,google_key,sender,code_keys,contact_keys,google,accounts,publisher,
+               webhook=None,mode_rule=None,messages=None):
     def authorize(request,body,key):
         if runtime is None or key is None:return JSONResponse({'code':'worker_unavailable'},503)
         if not key.accepts(request.headers):return JSONResponse({'code':'unauthorized'},401)
@@ -128,7 +159,8 @@ def add_routes(app,store,runtime,*,recovery_key,email_key,google_key,sender,code
             with admitted(Turn(body.run_id,lane,body.generation,body.release_digest,chosen['lease_token'])):
                 try:
                     result=operation(store,lane,chosen['resource'],sender=sender,code_keys=code_keys,contact_keys=contact_keys,
-                                     google=google,accounts=accounts,publisher=publisher)
+                                     google=google,accounts=accounts,publisher=publisher,webhook=webhook,mode_rule=mode_rule,
+                                     messages=messages)
                     if (not isinstance(result,dict) or type(result.get('processed')) is not int or result['processed'] not in (0,1)
                         or any(n in result and type(result[n]) is not bool for n in ('retry','attention','deferred'))):
                         raise ValueError('worker_result_invalid')

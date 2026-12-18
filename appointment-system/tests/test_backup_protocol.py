@@ -28,7 +28,7 @@ class BackupProtocol(unittest.TestCase):
             archive_name='appointment-'+self.identity.installation_id+'-12345-1.dump.age',archive_sha256='c'*64,archive_bytes=123,
             created_at=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),postgres_major=18,schemas=['appointment_system'],
             migrations={'001_initial.sql':'d'*64},table_counts={'appointment_system.installation':1,'appointment_system.control_product_state':1},
-            restore_generation=str(uuid4()),generation_sequence='1',database_contract=1)
+            restore_generation=str(uuid4()),generation_sequence='1',database_contract=2)
         self.envelope=sign(self.export,'export',self.private,self.identity)
         self.proof=dict(version=1,purpose='restore-proof',**self.identity.fields(),manifest_sha256=digest(self.envelope),archive_sha256=self.export['archive_sha256'],
             source_run='12345',source_attempt='1',source_commit='b'*40,validator_commit='e'*40,verified_at=self.export['created_at'],migration_count=1,
@@ -48,7 +48,7 @@ class BackupProtocol(unittest.TestCase):
         for mutation in ({'installation_id':str(uuid4())},{'project':'foreign'},{'owner_email':'other@example.test'},
                 {'release_digest':'1'*64},{'source_run':'0'},{'source_attempt':True},{'source_commit':'z'*40},
                 {'archive_name':'../archive.age'},{'archive_bytes':True},{'archive_bytes':MAX_BYTES+1},{'postgres_major':17},
-                {'database_contract':True},{'schemas':['public']},{'generation_sequence':str(2**63)},
+                {'database_contract':True},{'database_contract':1},{'schemas':['public']},{'generation_sequence':str(2**63)},
                 {'restore_generation':str(uuid4()).upper()},{'migrations':{}},
                 {'table_counts':{'appointment_system.installation':1,'appointment_system.control_product_state':True}},
                 {'created_at':'2099-01-01T00:00:00Z'},{'extra':'value'}):

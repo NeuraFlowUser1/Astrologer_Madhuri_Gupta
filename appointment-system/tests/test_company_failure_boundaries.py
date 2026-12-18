@@ -1,9 +1,8 @@
-"""Company access and publication cannot turn overload or uncertainty into success."""
+"""Publication cannot turn overload or uncertainty into success (the company sign-in is gone: 2.0, chunk 01)."""
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import AsyncMock, Mock, patch
 
-from appointment_system.company_auth import Credentials, password_hash
 from appointment_system.configuration import worker_origin
 from appointment_system.control_publication import Publisher, PublicationSettings
 from appointment_system.errors import Rejected
@@ -11,28 +10,6 @@ from appointment_system.service_control import ControlError
 
 
 class CompanyFailureBoundaries(TestCase):
-    def test_password_hash_capacity_is_bounded_and_does_not_release_an_unacquired_slot(self):
-        with patch('appointment_system.company_auth.HASH_SLOTS') as slots, patch('appointment_system.company_auth.HASHER') as hasher:
-            slots.acquire.return_value = False
-            with self.assertRaises(Rejected) as caught:
-                password_hash('Synthetic company password only')
-            self.assertEqual(caught.exception.status, 429)
-            hasher.hash.assert_not_called()
-            slots.release.assert_not_called()
-
-    def test_throttled_credential_change_does_not_hash_or_finish_an_attempt(self):
-        database = Mock(spec_set=['call'])
-        database.call.return_value = {'code': 'please_wait'}
-        credentials = Credentials(database, SimpleNamespace(digest=lambda purpose, value: 'a' * 64))
-        with patch('appointment_system.company_auth.verify') as verify:
-            with self.assertRaises(Rejected) as caught:
-                credentials.credential_action('synthetic-session', 'synthetic-csrf',
-                    'Synthetic company password only', 'synthetic-risk', 'Synthetic replacement password')
-            self.assertEqual(caught.exception.status, 429)
-            verify.assert_not_called()
-        database.call.assert_called_once()
-        self.assertIn('company_credential_begin', database.call.call_args.args[0])
-
     def test_invalid_publication_settings_cannot_claim_a_job_or_contact_a_worker(self):
         for publish, read, origin in [(b'P' * 31, b'R' * 32, worker_origin()),
                                       (b'P' * 32, b'P' * 32, worker_origin()),

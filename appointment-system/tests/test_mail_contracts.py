@@ -32,6 +32,17 @@ def payload(job=None):
       'html':'<p>Synthetic content.</p>','tags':tags_for(job or str(uuid4()))}
 
 
+
+def historical_connection():
+    """A mail connection that still declares a pre-1.0 website's untagged sender (chunk 03, MR-13: built here as the
+    retired hand-over tests built it, `test_conversion_mail.declared('003')` at 1dbc250, with a neutral project name)."""
+    value = document()
+    record = value['legacy_identities'][0]
+    record.update(format='resend-legacy-job-v1', project='historical-practice-003',
+                  sender='Historical Practice <old@example.com>', address='old@example.com', reply_to='practice@example.test')
+    value['legacy_identities'].append(record | {'format': 'resend-legacy-untagged-job-v1'})
+    return connection(json.dumps(value))
+
 class MailContracts(TestCase):
     def sender(self,handler):
         declared=connection(json.dumps(document()))
@@ -100,10 +111,10 @@ class MailContracts(TestCase):
                       {'id':job,'mail_format':'unregistered'}]:
             with self.assertRaises(EmailFailure):sender.binding(saved,body)
 
-    def test_actual_sarsa_retry_namespace_is_retained_only_for_its_exact_project(self):
+    def test_the_stored_retry_namespace_is_retained_only_for_its_exact_project(self):
         job=str(uuid4());key='sarsa004/'+job
         identity=MailIdentity('resend-legacy-flat-job-v1','sarsa004',
-            'Sarsa <old@example.com>','old@example.com','help@example.com','historical-account')
+            'Old Sender <old@example.com>','old@example.com','help@example.com','historical-account')
         self.assertEqual(retained_key(key,job,identity),key)
         for bad in ['sarsa004/'+str(uuid4()),key+'/v1',key+' ', 'sarsa003/'+job]:
             with self.assertRaises(ValueError):retained_key(bad,job,identity)
@@ -162,8 +173,7 @@ class MailContracts(TestCase):
         with self.assertRaises(ValueError):webhook(json.dumps(setup),declared)
 
     def test_signed_historical_untagged_report_is_saved_without_guessing_a_job(self):
-        from .test_conversion_mail import declared
-        selected=declared('003');secret='whsec_'+base64.b64encode(b's'*32).decode()
+        selected=historical_connection();secret='whsec_'+base64.b64encode(b's'*32).decode()
         setup={'version':1,'installation_id':installation()['installation_id'],'environment':installation()['environment'],
           'provider':'resend','purpose':'email-webhook','key_map':{'synthetic-team':{'keys':[{'key_id':'hook','secret':secret}]}}}
         receiver=webhook(json.dumps(setup),selected);saved=[]

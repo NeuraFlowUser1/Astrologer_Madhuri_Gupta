@@ -9,8 +9,10 @@ from .test_mail_contracts import document
 from .sql_store import IsolatedStore
 from tools.checks.sql_target import literal
 from appointment_system.email_configuration import connection
-from appointment_system.email_delivery import run_email_delivery_once
-from appointment_system.email_messages import message_hash,render_message
+from appointment_system.email_delivery import render_format3_message,run_email_delivery_once
+from appointment_system.message_mode import MODE_VALUE,PRACTICE_VALUE,message_mode
+from appointment_system.message_pack import from_store,pack_row
+from appointment_system.email_messages import message_hash
 from appointment_system.resend_email import ResendSender
 
 
@@ -21,7 +23,8 @@ class MailSQL(BookingFixture):
         cls.db.scalar("SELECT appointment_system.provision_login('abs_worker','worker');")
 
     def setUp(self):
-        super().setUp()
+        # Chunk 03 (lane VR): format 3 renders every email from the website's message pack (the move's, for this twin).
+        super().setUp();self.with_pack();self.name_calendar()
         self.db.sql('TRUNCATE appointment_system.email_reservations;TRUNCATE appointment_system.enquiries CASCADE;')
         self.db.sql('TRUNCATE appointment_system.email_allowance_baselines;')
         self.declared=connection(json.dumps(document()))
@@ -30,12 +33,30 @@ class MailSQL(BookingFixture):
         self.db.scalar('SELECT appointment_system.configure_mail_connection('+literal(metadata)+'::jsonb,20,600);')
         self.worker=IsolatedStore(self.db,'abs_worker')
 
-    def confirmed(self):
+    def confirmed(self,meeting=True):
         saved=self.booking();self.start_order(saved);self.record_order(saved)
-        self.assertEqual(self.capture(saved),'confirmed');return saved
+        self.assertEqual(self.capture(saved),'confirmed')
+        if not meeting:return saved
+        # Chunk 03 (lane VR): a format 3 Meet booking's emails wait for its meeting (they carry the link), so her
+        # calendar job finishes first, as the worker does; version 1 sent them at once.
+        calendar=self.worker.claim_google_delivery('calendar')
+        event=self.db.scalar('SELECT appointment_system.calendar_event_identity(id,revision,calendar_protocol) FROM '
+                             'appointment_system.bookings WHERE id='+literal(calendar['booking_id'])+';')
+        self.assertTrue(self.worker.finish_google_delivery(calendar,'done',provider=event,meet='https://meet.google.com/abc-defg-hij'))
+        return saved
+
+    def render(self,job):
+        """The job's words as the worker renders them: format 3's from the website's pack (chunk 03, lane VR; version 1
+        rendered from code, `render_message`)."""
+        return render_format3_message(job,from_store(pack_row(self.worker,job['payload'])))
 
     def sender(self,handler):
-        return ResendSender(self.declared.pinned('k2'),httpx.MockTransport(handler),self.declared)
+        # Chunk 03 (lane VR): a format 3 email is never sent without a message mode (`resend_email`, plan §4.5), so the
+        # sender carries the host's practice mode with this booking's two addresses on its list, which leaves them as
+        # they are; version 1's emails were sent without one.
+        mode=message_mode({MODE_VALUE:'practice',PRACTICE_VALUE:json.dumps({'phones':['+919876543210'],
+            'emails':['customer@example.test','asha@example.test']})},development=True)
+        return ResendSender(self.declared.pinned('k2'),httpx.MockTransport(handler),self.declared,mode=mode)
 
     def test_send_commits_frozen_content_account_key_and_budget_before_network(self):
         self.confirmed();requests=[]
@@ -46,7 +67,8 @@ class MailSQL(BookingFixture):
             requests.append(request);return httpx.Response(200,json={'id':str(uuid4())})
         result=run_email_delivery_once(self.worker,self.sender(handler))
         self.assertEqual(result['processed'],1);self.assertEqual(len(requests),1)
-        self.assertEqual(self.db.scalar("SELECT count(*) FROM appointment_system.delivery_jobs WHERE state='completed';"),'1')
+        # Chunk 03 (lane VR): her calendar job, finished before the emails (`confirmed`), is not counted.
+        self.assertEqual(self.db.scalar("SELECT count(*) FROM appointment_system.delivery_jobs WHERE state='completed' AND kind<>'booking_calendar';"),'1')
 
     def test_uncertain_retry_reuses_original_bytes_key_and_one_reservation(self):
         self.confirmed();requests=[]
@@ -60,7 +82,7 @@ class MailSQL(BookingFixture):
         self.assertEqual(self.db.scalar('SELECT count(*) FROM appointment_system.email_reservations;'),'1')
 
     def test_account_or_key_mutation_is_rejected_and_frozen_binding_is_immutable(self):
-        self.confirmed();job=self.worker.claim_email_delivery();body=render_message(job)
+        self.confirmed();job=self.worker.claim_email_delivery();body=self.render(job)
         sender=self.sender(lambda request:self.fail('No provider call expected.'));binding=sender.binding(job,body)
         self.assertIsNone(self.worker.begin_email_send(job,body,message_hash(body),binding=binding|{'account_id':'foreign'}))
         self.assertIsNone(self.worker.begin_email_send(job,body,message_hash(body),binding=binding|{'credential_version':'unregistered'}))
@@ -70,7 +92,7 @@ class MailSQL(BookingFixture):
         self.assertIsNone(self.worker.begin_email_send(job,body|{'text':'Changed'},message_hash(body|{'text':'Changed'}),binding=binding))
 
     def test_notification_evidence_uses_saved_account_and_does_not_complete_other_message(self):
-        self.confirmed();job=self.worker.claim_email_delivery();body=render_message(job)
+        self.confirmed();job=self.worker.claim_email_delivery();body=self.render(job)
         sender=self.sender(lambda request:self.fail('No send needed.'));binding=sender.binding(job,body)
         begun=self.worker.begin_email_send(job,body,message_hash(body),binding=binding)
         provider=str(uuid4());event={'event':'email.delivered','email_id':provider,'job_id':job['id'],

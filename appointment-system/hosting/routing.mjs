@@ -2,7 +2,8 @@
 import {createHash,createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
 import {facts} from '../worker/installation.mjs';
 import {canonical,checkedSnapshot} from '../worker/service-state.mjs';
-import {classify,normalizedPath,within} from './surface-policy.mjs';
+// This guard serves websites with prebuilt page variants, so the page addresses are booking here (chunk 04 D1).
+import {classifyPrebuilt as classify,normalizedPath,retired,within} from './surface-policy.mjs';
 
 const headers={'cache-control':'private, no-store','x-content-type-options':'nosniff',
  'referrer-policy':'no-referrer','x-vercel-enable-rewrite-caching':'0'};
@@ -92,6 +93,13 @@ export function createRouting({project,manifest,next,rewrite,...options}){
   if(!hosts.has(url.host))return new Response('This website address is unavailable',{status:421,headers});
   try{path=normalizedPath(decodeURIComponent(url.pathname));kind=classify(path,project.surfaces);}catch{return absent();}
   if(within(path,'/__booking_display') || path==='/booking-display-manifest.json')return absent();
+  // Every old page and staff address is gone and answered exactly as an address this website never had (contract
+  // §22): an old page as an unknown page here; an old `/api` address by the application, which has no such route.
+  if(retired(path) && path!=='/api' && !within(path,'/api'))return absent();
+  // `/admin` and everything under it reach the booking application, booking on or off, every method (chunk 04 D2):
+  // it answers the one redirect to the room for this website, or, while the plug is not configured, as an address it
+  // does not have. The website's `vercel.json` sends both to `api/index.py`.
+  if(path==='/admin' || within(path,'/admin'))return next({headers});
   if(path==='/api/service-state' || path==='/api/service-state/probe'){
    const probe=path.endsWith('/probe'),nonce=request.headers.get('x-booking-state-nonce');
    if(!['GET','HEAD'].includes(request.method) || url.search || (probe && !/^[a-f0-9]{64}$/.test(nonce || '')))

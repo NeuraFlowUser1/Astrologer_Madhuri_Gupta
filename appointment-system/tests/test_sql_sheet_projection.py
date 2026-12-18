@@ -15,8 +15,13 @@ from tools.checks.sql_target import SQLTarget, command, literal
 from appointment_system.google_records import sheet_values
 from appointment_system.sheet_projection import values_for
 from appointment_system.serialization import fingerprint
-from appointment_system.settings import BusinessSettings
-from .fixtures import installation, business
+from .fixtures import installation
+# Chunk 03 (map row V-9; plan section 8.1, RD-69): 073 refuses a version 1 or 2 document as the saved one, so this
+# module's own database saves the format 3 twin of `fixtures.business()` (as `BookingFixture` does on the shared
+# target), and its current bookings are format 3 bookings made through the real checkout. Layouts 3 and 4 also keep
+# old bookings' rows: those are read through the old-row fixture (`tests/old_rows.py`, shape `v1-meet-booking`).
+from .format_3_twin import business_3
+from .old_rows import OldRows, comparable
 from .test_sql_booking import BookingFixture
 from .sql_store import IsolatedStore
 
@@ -48,7 +53,7 @@ class CurrentSheetSQL(BookingFixture):
         profile=installation()
         for target in profile['database_targets'].values():target['database']=cls.db.database
         cls.db.value('SELECT appointment_system.configure_installation('+literal(profile)+'::jsonb,'+
-            literal(BusinessSettings.parse(business()).document)+'::jsonb,true);')
+            literal(business_3())+'::jsonb,true);')
         for role,purpose in [('appointment_system_web','web'),('abs_worker','worker'),('abs_staff','staff')]:
             cls.db.scalar('SELECT appointment_system.provision_login('+literal(role)+','+literal(purpose)+');')
 
@@ -83,6 +88,45 @@ class CurrentSheetSQL(BookingFixture):
 
     def make_due(self):
         self.db.sql("UPDATE appointment_system.sheet_current_records SET due_at=clock_timestamp()-interval '1 second';")
+
+    def old_booking(self,layout):
+        """An old Meet booking (version 1, shape `v1-meet-booking`) written beside the format 3 website, its client Sheet
+        history row placed in a layout `layout` workbook, and its current row claimed: answers (written, history job,
+        address, current job)."""
+        if layout!=3:
+            self.db.sql('TRUNCATE appointment_system.google_workbooks,appointment_system.google_workbook_volumes CASCADE;'
+                "INSERT INTO appointment_system.google_workbooks(role,subject,client_id,spreadsheet_id,state,connection_revision,layout_version) "
+                "VALUES('client','synthetic-subject','synthetic-client','synthetic_sheet','ready',1,"+str(layout)+');')
+        written=OldRows(self.db,self.db.database).write('v1-meet-booking',state='confirmed-meet')
+        job=self.worker.claim_google_delivery('client_sheet');self.assertEqual(job['booking_id'],written['booking'])
+        self.assertNotIn('settings_version',job['payload']['service_snapshot'])
+        address=self.worker.assign_sheet_row('client',job,sheet_values(job,layout));self.assertIsNotNone(address)
+        current=self.claim();self.assertEqual((current['record_id'],current['row_number']),(written['booking'],address['row']))
+        return written,job,address,current
+
+    def proves_old_booking(self,layout):
+        written,job,address,current=self.old_booking(layout)
+        captured=written['reads']
+        # Its history row and its current row's snapshot are what the version 1 engine made of them (the history row's
+        # own digest, its last cell in layout 4, covers the fresh ids and moved instants; layout 3 is layout 4's first
+        # cells).
+        if layout==4:
+            self.assertEqual(address['values'][:-1],captured['client_sheet_values_4'][:-1])
+            self.assertEqual(address['values'][-1],fingerprint(address['values'][:-1]))
+        else:
+            self.assertEqual(address['values'],captured['client_sheet_values_4'][:len(address['values'])])
+            self.assertEqual(len(address['values']),33)
+        self.assertEqual(comparable(current['snapshot']),comparable(captured['projection']['snapshot']))
+        self.assertEqual(current['layout_version'],layout)
+        result,digest=self.approve(current);self.assertEqual(result,'ok')
+        self.assertTrue(self.worker.finish_sheet_projection(current,digest,None,False))
+        self.assertIsNone(self.claim())
+
+    def test_an_old_booking_keeps_its_rows_in_layout_three(self):
+        self.proves_old_booking(3)
+
+    def test_an_old_booking_keeps_its_rows_in_layout_four(self):
+        self.proves_old_booking(4)
 
     def test_first_history_address_maps_one_current_row_and_finished_work_stays_scheduled(self):
         booking,history,address=self.mapped();job=self.claim()
@@ -239,50 +283,34 @@ class CurrentSheetSQL(BookingFixture):
         self.assertEqual(self.db.scalar('SELECT count(*) FROM appointment_system.sheet_current_digests;'),'2')
 
     def test_company_can_review_and_requeue_without_bypassing_conflicts_or_creating_another_booking(self):
-        from fastapi.testclient import TestClient
-        from types import SimpleNamespace
-        from appointment_system.application import create_application
-        from appointment_system.company_auth import password_hash
-        from appointment_system.keys import KeyRing
-        from appointment_system.secret_configuration import booking_settings
-        from .test_application import environment,protection,Reader
+        # 2.0: the company's record routes became `website.read`'s records and part B's `site.retry` (owner scope); the
+        # same bodies (owner_operations) run here through the real company login with a master lease's session.
+        from appointment_system.owner_operations import SheetReview,recheck_record_for,record_status_for
+        from appointment_system.service_control import ControlError
+        from .plug_fixtures import lease
         from .test_sql_company_http import Bridge
         self.mapped();job=self.claim()
         self.assertTrue(self.worker.finish_sheet_projection(job,None,'google_row_conflict',True))
-        password='Synthetic company password for tests'
         self.db.scalar("SELECT appointment_system.provision_login('abs_company','company');")
-        self.db.scalar("SELECT appointment_system.provision_company_password('company.owner',"+literal(password_hash(password))+');')
-        facts=installation();ring=KeyRing.parse(protection('company-session',11),purpose='company-session',
-            installation_id=facts['installation_id'],environment=facts['environment'])
-        settings=SimpleNamespace(digest=lambda purpose,value:ring.digest(purpose,value.encode()),google_client_id='synthetic-client')
-        app=create_application(IsolatedStore(self.db,'appointment_system_web'),booking_settings(environment()),
-            company_store=IsolatedStore(self.db,'abs_company'),company_settings=settings,company_database=Bridge(self.db),
-            projection_reader=Reader(False),verified_client_address=lambda request:'127.0.0.1')
-        with TestClient(app,base_url=facts['origin']) as client:
-            self.assertEqual(client.get('/api/company/records/status').status_code,401)
-            headers={'Origin':facts['origin']}
-            login=client.post('/api/company/login',json={'username':'company.owner','password':password},headers=headers)
-            self.assertEqual(login.status_code,200,login.text)
-            headers['X-Company-CSRF']=client.get('/api/company/control/status').json()['csrf_token']
-            response=client.get('/api/company/records/status');self.assertEqual(response.status_code,200,response.text)
-            self.assertIn('no-store',response.headers['cache-control'])
-            item=response.json()['records'][0]
-            self.assertEqual(item['last_error_code'],'google_row_conflict')
-            body={key:item[key] for key in ('role','record_kind','record_id','sequence')}
-            body.update(operation_id=str(uuid4()),reason='Requested another protected spreadsheet check.')
-            self.assertEqual(client.post('/api/company/records/recheck',json=body,headers={'Origin':facts['origin']}).status_code,403)
-            self.assertEqual(client.post('/api/company/records/recheck',json=body,headers=headers|{'Origin':'https://foreign.example'}).status_code,403)
-            for _ in range(2):
-                response=client.post('/api/company/records/recheck',json=body,headers=headers)
-                self.assertEqual(response.status_code,200,response.text)
-                self.assertEqual(response.json()['code'],'check_queued')
-            self.assertEqual(client.get('/api/company/records/status').json()['total'],0)
-            self.assertEqual(client.post('/api/company/records/recheck',json=body|{'reason':'Another reason'},headers=headers).json()['code'],'request_conflict')
-            self.assertEqual(self.db.scalar('SELECT count(*) FROM appointment_system.company_sheet_reviews;'),'1')
-            self.assertEqual(self.db.scalar('SELECT count(*) FROM appointment_system.bookings;'),'1')
-            next_job=self.claim();self.assertEqual(self.approve(next_job,'c'*64)[0],'conflict')
-            self.assertEqual(client.post('/api/company/sign-out',json={},headers=headers).status_code,200)
-            self.assertEqual(client.get('/api/company/records/status').status_code,401)
+        company=Bridge(self.db)
+        with self.assertRaises(ControlError):record_status_for(company,'0'*64)
+        session,csrf,_,_=lease(self.db,role='master')
+        status=record_status_for(company,session)
+        item=status['records'][0]
+        self.assertEqual(item['last_error_code'],'google_row_conflict')
+        body={key:item[key] for key in ('role','record_kind','record_id','sequence')}
+        body.update(operation_id=str(uuid4()),reason='Requested another protected spreadsheet check.')
+        with self.assertRaises(ControlError):recheck_record_for(company,session,'f'*64,SheetReview.model_validate(body))
+        for _ in range(2):
+            self.assertEqual(recheck_record_for(company,session,csrf,SheetReview.model_validate(body))['code'],'check_queued')
+        self.assertEqual(record_status_for(company,session)['total'],0)
+        changed=recheck_record_for(company,session,csrf,SheetReview.model_validate(body|{'reason':'Another reason'}))
+        self.assertEqual(changed['code'],'request_conflict')
+        self.assertEqual(self.db.scalar('SELECT count(*) FROM appointment_system.company_sheet_reviews;'),'1')
+        self.assertEqual(self.db.scalar('SELECT count(*) FROM appointment_system.bookings;'),'1')
+        next_job=self.claim();self.assertEqual(self.approve(next_job,'c'*64)[0],'conflict')
+        self.db.scalar("SELECT appointment_system.plug_end_leases('signed_out',NULL);")
+        with self.assertRaises(ControlError):record_status_for(company,session)
 
     def test_current_address_cannot_be_moved_and_provider_failure_retries_are_bounded(self):
         self.mapped();job=self.claim()

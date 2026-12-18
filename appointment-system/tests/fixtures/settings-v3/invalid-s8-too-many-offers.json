@@ -1,0 +1,859 @@
+{
+ "version": 3,
+ "timezone": "Asia/Kolkata",
+ "languages": [
+  "hi",
+  "en"
+ ],
+ "provider_word": {
+  "hi": "सलाहकार",
+  "en": "Advisor"
+ },
+ "offer_word": {
+  "hi": "कोर्स",
+  "en": "Course"
+ },
+ "slot_step_minutes": 30,
+ "notice_minutes": 120,
+ "horizon_days": 21,
+ "buffer_before_minutes": 0,
+ "buffer_after_minutes": 10,
+ "meeting": "google_meet",
+ "location": null,
+ "display_duration": true,
+ "appointment_changes": "staff_discretion",
+ "booking_verification": {
+  "email": false,
+  "sms": false
+ },
+ "required_contacts": [
+  "phone"
+ ],
+ "email_budget": {
+  "daily": 200,
+  "rolling": 1000,
+  "verification_daily": 0,
+  "verification_rolling": 0
+ },
+ "site": {
+  "online_payment": true,
+  "offers": true,
+  "enquiry": true,
+  "booking_for_someone_else": true,
+  "birth_details": true
+ },
+ "messages": {
+  "channels": {
+   "whatsapp": true,
+   "sms": true,
+   "email": true
+  },
+  "grid": {
+   "booking_confirmation": {
+    "whatsapp": true,
+    "sms": true,
+    "email": true
+   },
+   "booking_new": {
+    "whatsapp": true,
+    "sms": true,
+    "email": true
+   },
+   "booking_changed": {
+    "whatsapp": true,
+    "sms": true,
+    "email": true
+   },
+   "enquiry_new": {
+    "whatsapp": true,
+    "sms": true,
+    "email": true
+   },
+   "enquiry_received": {
+    "whatsapp": true,
+    "sms": true,
+    "email": true
+   }
+  },
+  "team_copy": false,
+  "daily_limit": 200,
+  "code_daily_limit": 50
+ },
+ "providers": [
+  {
+   "id": "asha",
+   "status": "active",
+   "shown": true,
+   "names": {
+    "hi": "आशा जी",
+    "en": "Asha ji"
+   },
+   "booking": true,
+   "payment": {
+    "online": true,
+    "direct_note": {
+     "hi": "बातचीत से पहले, बुकिंग के बाद बताए तरीके से",
+     "en": "Before the conversation, as shown after booking"
+    }
+   },
+   "cancellation": {
+    "rule": "talk",
+    "hours": null
+   },
+   "self_service": {
+    "hours_and_leave": true,
+    "contact_lines": true,
+    "see_enquiries": true
+   },
+   "message_language": "hi",
+   "seller": {
+    "legal_name": {
+     "hi": "आशा शर्मा",
+     "en": "Asha Sharma"
+    },
+    "address": null,
+    "phone": "+919800000001",
+    "email": "asha@example.test",
+    "gstin": null,
+    "receipt_prefix": "AS"
+   }
+  }
+ ],
+ "services": [
+  {
+   "id": "asha-first",
+   "provider_id": "asha",
+   "enabled": true,
+   "names": {
+    "hi": "पहली सलाह",
+    "en": "First consultation"
+   },
+   "duration_minutes": 45,
+   "pricing": {
+    "kind": "fixed",
+    "amount_paise": 60000,
+    "maximum_questions": 1
+   },
+   "required_preparation": [
+    "birth_date",
+    "birth_time"
+   ]
+  }
+ ],
+ "offers": [
+  {
+   "id": "course-0",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-1",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-2",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-3",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-4",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-5",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-6",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-7",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-8",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-9",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-10",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-11",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-12",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-13",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-14",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-15",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-16",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-17",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-18",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-19",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-20",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-21",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-22",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-23",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-24",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-25",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-26",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-27",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-28",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-29",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-30",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-31",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-32",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-33",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-34",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-35",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-36",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-37",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-38",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-39",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-40",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-41",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-42",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-43",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-44",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-45",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-46",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-47",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-48",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-49",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  },
+  {
+   "id": "course-50",
+   "enabled": true,
+   "names": {
+    "hi": "परिचय कोर्स",
+    "en": "Introduction course"
+   },
+   "teachers": [
+    {
+     "provider_id": "asha",
+     "enabled": true
+    }
+   ]
+  }
+ ]
+}

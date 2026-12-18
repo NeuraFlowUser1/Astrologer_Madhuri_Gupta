@@ -7,9 +7,9 @@ from uuid import uuid4
 from appointment_system.errors import Rejected
 from appointment_system.provider_ingress import JournalCipher,JournalStore,persist_verified
 from appointment_system.webhook import accept_webhook,WebhookAccount,InvalidWebhook,EventConflict
-from appointment_system.settings import BusinessSettings
 from tools.checks.sql_target import SQLTarget,literal
-from .fixtures import installation,business
+from .fixtures import installation
+from .format_3_twin import business_3
 from .test_keys import ring
 from .sql_store import IsolatedStore
 from starlette.datastructures import Headers
@@ -101,8 +101,9 @@ class JournalSQL(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
   cls.db=SQLTarget(os.environ['BOOKING_SQL_TEST_TARGET']);cls.db.check_owned();cls.profile=installation()
+  # Chunk 03 (lane VR): the format 3 twin of `fixtures.business()` (versions 1 and 2 leave the engine, plan §8).
   cls.db.scalar('SELECT appointment_system.configure_installation('+literal(cls.profile)+'::jsonb,'+
-    literal(BusinessSettings.parse(business()).document)+'::jsonb,true);')
+    literal(business_3())+'::jsonb,true);')
   for purpose,target in cls.profile['database_targets'].items():
    cls.db.scalar('SELECT appointment_system.provision_login('+literal(target['role'])+','+literal(purpose)+');')
   cls.store=IsolatedJournal(cls.db)

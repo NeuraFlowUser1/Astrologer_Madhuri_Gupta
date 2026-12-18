@@ -1,6 +1,8 @@
 """Reserved example identities and synthetic encrypted archive bytes only."""
 from datetime import datetime,timezone
 import hashlib
+import json
+import re
 from appointment_system.backup.protocol import Identity,digest,sign,canonical,invariant_digest
 from appointment_system.backup.drive import properties
 from .test_backup_protocol import signing
@@ -16,7 +18,7 @@ def manifest(run='1',attempt='1',day='20260101'):
         archive_sha256=hashlib.sha256(b'synthetic-ciphertext').hexdigest(),archive_bytes=20,
         created_at=day[:4]+'-'+day[4:6]+'-'+day[6:]+'T00:00:00Z',postgres_major=16,schemas=['appointment_system'],
         migrations={'001_initial.sql':'c'*64},table_counts={'appointment_system.installation':1,'appointment_system.control_product_state':1},
-        restore_generation='f9f99e48-9c93-4c5e-8786-ab58aa81637d',generation_sequence='1',database_contract=1)
+        restore_generation='f9f99e48-9c93-4c5e-8786-ab58aa81637d',generation_sequence='1',database_contract=2)
 
 def record(name,purpose,run='1',attempt='1',identity=None,body=b'synthetic-ciphertext'):
     return {'id':identity or 'synthetic-'+purpose+'-'+run,'name':name,'mimeType':'application/octet-stream',
@@ -41,3 +43,23 @@ def proven(run,day,export_private,validation_private):
     proof=sign(attestation(export,archive,description),'validator',validation_private,SCOPE)
     validation=record(name+'.restore.json','backup-restore-proof',run,body=canonical(proof))
     return [(archive,b'synthetic-ciphertext'),(description,canonical(export)),(validation,canonical(proof))]
+
+# 2.0.0-rc.2 (fix C): the restore check counts every manifest table in one container call. A scripted restored database
+# answers that call here: each row's name is checked against the table it counts, and each count comes from `count`.
+COUNTING_CALL="SET statement_timeout='25s'; SELECT coalesce(jsonb_object_agg(t,n),'{}'::jsonb) FROM (VALUES "
+COUNTED_ROW=re.compile(r"\('([a-z_]+)\.([a-z0-9_]+)',\(SELECT count\(\*\) FROM \"([a-z_]+)\"\.\"([a-z0-9_]+)\"\)\)")
+
+def counted_tables(statement):
+    """The tables the one counting call names, in its order; anything else in the call is refused."""
+    if not statement.startswith(COUNTING_CALL) or not statement.endswith(') v(t,n)'):raise AssertionError('not the counting call')
+    rows=COUNTED_ROW.findall(statement)
+    body=statement[len(COUNTING_CALL):-len(') v(t,n)')]
+    if not rows or body!=','.join("('%s.%s',(SELECT count(*) FROM \"%s\".\"%s\"))"%row for row in rows):
+        raise AssertionError('unexpected counting rows')
+    if any((schema,name)!=(counted_schema,counted_name) for schema,name,counted_schema,counted_name in rows):
+        raise AssertionError('a row names another table than it counts')
+    return [schema+'.'+name for schema,name,_,_ in rows]
+
+def counting_answer(statement,count):
+    """The restored database's answer to the counting call: a JSON object of each named table's count."""
+    return json.dumps({table:count(table) for table in counted_tables(statement)})

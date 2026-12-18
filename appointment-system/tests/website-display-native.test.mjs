@@ -8,7 +8,7 @@ import {displayProof} from '../tools/checks/website-display.mjs';
 
 const root=process.env.BOOKING_WEBSITE_PROOF_PROJECT,site=process.env.BOOKING_WEBSITE_PROOF_SITE;
 test('built project in Chrome removes booking pages, assets and links while preserving ordinary pages',{skip:!root || !site},async()=>{
- const {chromium}=await import(pathToFileURL(resolve(site,'node_modules/playwright-core/index.mjs')).href);
+ const {chromium}=await import(pathToFileURL(resolve(process.env.BOOKING_BROWSER_NODE_MODULES||resolve(site,'node_modules'),'playwright-core/index.mjs')).href);
  const browser=await chromium.launch({headless:true,...(process.env.BOOKING_CHROME_EXECUTABLE?{executablePath:process.env.BOOKING_CHROME_EXECUTABLE}:{}),args:['--no-sandbox']});
  const proof=await displayProof(root,site),context=await browser.newContext();
  try{

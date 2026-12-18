@@ -1,4 +1,8 @@
-"""Committed company authority and fenced commands on owned synthetic databases."""
+"""Committed company authority and fenced commands on owned synthetic databases.
+
+2.0 (chunk 01): the company session is a lease's session row (contract `docs/room-plug.md` §9.1), made by
+`plug_fixtures.lease` for the master role; the password sign-in these tests used to open it is gone.
+"""
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from copy import deepcopy
@@ -6,11 +10,11 @@ import hashlib
 import os
 import unittest
 from uuid import uuid4
-from appointment_system.company_auth import password_hash
 from appointment_system.serialization import canonical
-from appointment_system.settings import BusinessSettings
 from tools.checks.sql_target import SQLTarget,literal
-from .fixtures import installation,business
+from .fixtures import installation
+from .format_3_twin import business_3
+from .plug_fixtures import install,lease,standard
 
 
 @unittest.skipUnless(os.environ.get("BOOKING_SQL_TEST_TARGET"),"Owned isolated SQL target required.")
@@ -19,32 +23,29 @@ class CompanyFixture(unittest.TestCase):
     def setUpClass(cls):
         cls.db=SQLTarget(os.environ["BOOKING_SQL_TEST_TARGET"]);cls.db.check_owned()
         cls.declared=installation();cls.declared["database_targets"]["web"]["role"]="appointment_system_web"
-        cls.db.scalar("SELECT appointment_system.configure_installation("+literal(cls.declared)+"::jsonb,"+
-                      literal(BusinessSettings.parse(business()).document)+"::jsonb,true);")
-        cls.hash=password_hash("Synthetic company password for tests")
+        # Chunk 03 (lane VR): the format 3 twin of `fixtures.business()` (versions 1 and 2 leave the engine, plan §8),
+        # saved whatever an earlier module left; the standard installation is put back after (plug_fixtures).
+        install(cls.db,cls.declared,business_3())
+        cls.addClassCleanup(standard,cls.db)
+        if cls.db.scalar("SELECT appointment_system.current_business()->>'version';")!='3':
+            raise AssertionError('The format 3 twin is not the saved document.')
 
     def setUp(self):
         self.db.sql("TRUNCATE appointment_system.company_login_attempts CASCADE;"
                     "TRUNCATE appointment_system.control_company_sessions;"
+                    "TRUNCATE appointment_system.plug_leases;"
+                    # A restore barrier (another module's) shuts the plug; every company session here needs it open.
+                    "UPDATE appointment_system.plug_state SET shut=false,shut_at=NULL,shut_by=NULL,shut_reason=NULL,restored_at=NULL;"
                     "UPDATE appointment_system.control_product_state SET winning_operation=NULL,enabled=true,requested_enabled=true;"
                     "DELETE FROM appointment_system.control_command_progress;"
                     "DELETE FROM appointment_system.control_publications;"
                     "DELETE FROM appointment_system.control_operations;")
+        # Keeps the saved document (a repeat run), so a subclass that saves its own before this runs keeps it.
         self.db.scalar("SELECT appointment_system.configure_installation("+literal(self.declared)+"::jsonb,"+
-                      literal(BusinessSettings.parse(business()).document)+"::jsonb,true);")
+                      literal(business_3())+"::jsonb,true);")
         self.db.scalar("SELECT appointment_system.provision_login('abs_company','company');")
-        self.subject=self.db.scalar("SELECT appointment_system.provision_company_password('company.owner',"+literal(self.hash)+");")
-        self.token=uuid4().hex*2;self.csrf=uuid4().hex*2
-        self.assertTrue(self.finish(self.begin(),True))
-
-    def begin(self,name="company.owner",risk=None):
-        return self.db.value("SELECT appointment_system.company_login_begin("+literal(name)+","+
-                  literal(risk or uuid4().hex*2)+","+literal(hashlib.sha256(name.encode()).hexdigest())+");",role='abs_company')
-
-    def finish(self,attempt,verified,revision=None):
-        return self.db.scalar("SELECT appointment_system.company_login_finish("+literal(attempt["attempt_id"])+","+
-               str(attempt["credential_revision"] if revision is None else revision)+","+
-               ("true" if verified else "false")+","+literal(self.token)+","+literal(self.csrf)+");",role='abs_company')=="t"
+        self.subject='plug-team'
+        self.token,self.csrf,self.client_id,self.place=lease(self.db,role='master')
 
     def status(self):
         return self.db.value("SELECT appointment_system.control_control_status("+literal(self.token)+");",role='abs_company')
@@ -68,24 +69,14 @@ class CompanyFixture(unittest.TestCase):
                    ("NULL" if error is None else literal(error))+");",role='abs_company')=="t"
 
 class CompanySQL(CompanyFixture):
-    def test_password_reset_revokes_old_sessions_and_prevents_stale_hash_login(self):
-        attempt=self.begin()
-        self.db.scalar("SELECT appointment_system.provision_company_password('company.owner',"+literal(self.hash)+");")
-        self.assertFalse(self.finish(attempt,True))
-        self.assertEqual(self.db.scalar("SELECT appointment_system.company_session_touch("+literal(self.token)+");"),"f")
-
-    def test_failed_unknown_expired_and_replayed_login_cannot_open_session(self):
-        attempt=self.begin();self.assertFalse(self.finish(attempt,False));self.assertFalse(self.finish(attempt,True))
-        unknown=self.begin("unknown.owner");self.assertIsNone(unknown["password_hash"])
-        unknown["credential_revision"]=1;self.assertFalse(self.finish(unknown,True))
-        attempt=self.begin();self.db.sql("UPDATE appointment_system.company_login_attempts SET expires_at=clock_timestamp()-interval '1 second';")
-        self.assertFalse(self.finish(attempt,True))
-
-    def test_admission_limits_and_idle_expiry_are_enforced_in_database(self):
-        for _ in range(4):self.assertIn("attempt_id",self.begin())
-        self.assertEqual(self.begin(),{"code":"please_wait"})
+    def test_an_ended_lease_or_an_idle_session_row_opens_nothing(self):
+        self.assertIn("snapshot",self.status())
         self.db.sql("UPDATE appointment_system.control_company_sessions SET last_used_at=clock_timestamp()-interval '31 minutes';")
-        self.assertEqual(self.db.scalar("SELECT appointment_system.company_session_touch("+literal(self.token)+");"),"f")
+        self.assertNotEqual(self.db.sql("SELECT appointment_system.control_control_status("+literal(self.token)+");",role='abs_company',check=False).returncode,0)
+        self.token,self.csrf,_,_=lease(self.db,role='master')
+        self.assertIn("snapshot",self.status())
+        self.db.sql("UPDATE appointment_system.plug_leases SET ended_at=clock_timestamp(),ended_reason='signed_out' WHERE session_digest="+literal(self.token)+";")
+        self.assertNotEqual(self.db.sql("SELECT appointment_system.control_control_status("+literal(self.token)+");",role='abs_company',check=False).returncode,0)
 
     def test_off_denies_immediately_and_only_verified_current_probe_is_effective(self):
         result,_=self.change(False);self.assertEqual(result["progress"],"accepted")
@@ -153,9 +144,9 @@ class CompanySQL(CompanyFixture):
         with ThreadPoolExecutor(max_workers=8) as pool:results=list(pool.map(command,range(8)))
         self.assertEqual(sum(result is not None for result in results),1)
 
-    def test_fresh_password_confirmation_is_required_for_new_command_not_receipt_retry(self):
+    def test_freshness_is_required_for_new_command_not_receipt_retry(self):
         accepted,statement=self.change(False)
-        self.db.sql("UPDATE appointment_system.control_company_sessions SET created_at=clock_timestamp()-interval '1 hour',"
+        self.db.sql("UPDATE appointment_system.control_company_sessions SET created_at=clock_timestamp()-interval '11 minutes',"
                     "fresh_until=clock_timestamp()-interval '1 second';")
         self.assertEqual(self.db.value(statement)["receipt"],accepted["receipt"])
         with self.assertRaises(AssertionError):self.change(True)

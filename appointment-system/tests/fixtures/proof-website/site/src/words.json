@@ -1,0 +1,55 @@
+{
+ "nav": {"home": "Home", "contact": "Contact", "questions": "Ask a question", "book": "Book a consultation", "myBooking": "My booking", "offBook": "Send a question"},
+ "pages": {
+  "/": {"title": "Unhurried consultations, booked in a minute", "body": ["Choose a consultation, pick a time that suits you and pay online or at the visit.", "Every booking carries a booking number you can use to open it again later."]},
+  "/contact": {"title": "Contact us", "body": ["Send a question and we reply by email, usually within a day.", "Mobile and email details are below; we answer on working days."]},
+  "/questions": {"title": "Ask a question", "body": ["Not sure which consultation fits you? Ask first; the booking can wait.", "We reply by email, usually within a day."]},
+  "loading": "Opening the booking page…"
+ },
+ "contactLines": [{"label": "Phone", "value": "+91 98000 00011", "copy": "Copy phone number"}, {"label": "Email", "value": "hello@example.test", "copy": "Copy email address"}],
+ "help": {"button": "How do I arrange a consultation?", "text": "Call us to agree a time and how we meet."},
+ "enquiry": {
+  "name": "Full name", "email": "Email", "phone": "Mobile number", "message": "Your question", "topic": "Topic",
+  "topics": ["General question", "Payment question", "Booking question"], "reference": "Booking number",
+  "referencePrefix": "Booking reference: ", "dob": "Date of birth", "send": "Send question",
+  "defaultMessage": "Please contact me about this enquiry.", "subject": "Website enquiry",
+  "errors": {"name": "Enter your full name (2–100 characters).", "email": "Enter a valid email address.",
+   "phone": "Include your country code and check the number.", "phoneRequired": "Enter your mobile number.",
+   "message": "Write your question (5–4,000 characters).",
+   "tooLong": "Please shorten your question slightly to leave room for the booking reference."},
+  "codeSent": "We emailed you a six-digit code.", "code": "Code from the email", "verify": "Verify and send",
+  "check": "Check saved question", "resend": "Send a new code", "retry": "Retry the same request",
+  "received": "We have your question and will reply by email.", "receivedTitle": "Question received",
+  "another": "Write another question", "expired": "This code has expired. Ask for a new one.",
+  "dialogTitle": "Verify your question", "close": "Close verification", "continue": "Continue saved question",
+  "digit": "Verification digit "
+ },
+ "booking": {
+  "title": "Book a consultation", "intro": "Choose a consultation and a time. You pay before the time is confirmed.",
+  "service": "Consultation", "provider": "Who you see", "date": "Appointment date", "times": "Free times",
+  "loadingTimes": "Finding free times…", "noTimes": "No times are free on this date. Please choose another date.",
+  "retryTimes": "Check available times again", "reloadPolicy": "Load the consultations again",
+  "name": "Full name", "email": "Email", "phone": "Mobile number", "country": "Country calling code",
+  "countryIndia": "India (+91)", "countryOther": "Other — type the + code", "notes": "Anything we should know",
+  "birthDate": "Date of birth", "birthTime": "Time of birth", "birthPlace": "Place of birth",
+  "ack": "I agree to the booking and cancellation terms.", "submit": "Continue to payment",
+  "steps": ["Service", "Date & time", "Your details", "Review"],
+  "serviceTitle": "Choose a consultation", "appointmentTitle": "Choose a date and time", "detailsTitle": "Your details",
+  "reviewTitle": "Review your booking", "toDate": "Choose a date and time →", "toDetails": "Fill your details →",
+  "toReview": "Review your booking →", "backService": "← Service", "backDate": "← Date & time", "edit": "Edit",
+  "receiptTitle": "Your saved booking", "refresh": "Refresh saved booking", "detailsTitle2": "Find your appointment"
+ },
+ "panel": {
+  "en": {"title": "Book a consultation", "language": "Language", "service": "Consultation", "day": "Day", "times": "Free times",
+   "name": "Full name", "phone": "Mobile number with +91", "email": "Email", "code": "Code from the text message",
+   "sendCode": "Send code", "checkCode": "Check code", "book": "Book this time", "pay": "Pay now", "booked": "Your booking"},
+  "hi-Latn": {"title": "Consultation book karein", "language": "Bhasha", "service": "Consultation", "day": "Din", "times": "Khaali samay",
+   "name": "Poora naam", "phone": "Mobile number +91 ke saath", "email": "Email", "code": "SMS wala code",
+   "sendCode": "Code bhejein", "checkCode": "Code check karein", "book": "Yeh samay book karein", "pay": "Abhi pay karein", "booked": "Aapki booking"},
+  "languages": {"en": "English", "hi": "हिन्दी", "hi-Latn": "Hinglish"},
+  "routes": {"en": {"online": "Pay online now", "direct": "Pay at the visit"}, "hi-Latn": {"online": "Abhi online pay karein", "direct": "Mulaqaat par pay karein"}}
+ },
+ "mine": {"title": "My booking", "phone": "Mobile number used when booking", "send": "Send me a code", "code": "Six-digit code",
+  "check": "Show my bookings", "sent": {"sms": "We sent a code by text message.", "email": "We sent a code by email."},
+  "change": "Use another number", "list": "Your bookings", "back": "Back to my bookings", "open": "Open"}
+}

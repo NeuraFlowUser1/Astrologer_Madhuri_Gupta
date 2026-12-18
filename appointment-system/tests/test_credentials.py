@@ -82,10 +82,10 @@ class CredentialTests(unittest.TestCase):
     def test_original_context_text_key_is_not_silently_decoded_as_a_new_binary_key(self):
         name="old-text";identifier=uuid4();token=str(identifier)+"."+"a"*64
         text_key="The original printable key, stored as text"
-        definition={name:{"algorithm":"hmac-sha256","purpose":"context","audience":"astro:003:checkout-context:v1:",
+        definition={name:{"algorithm":"hmac-sha256","purpose":"context","audience":"site-a:checkout-context:v1:",
                          "key_id":"saved-text","encoding":"uuid-hex64"}}
         keys=ContextKeys(ring(purpose="context"),definition,(("saved-text",text_key.encode()),))
-        expected=hmac.new(text_key.encode(),("astro:003:checkout-context:v1:"+token).encode(),hashlib.sha256).hexdigest()
+        expected=hmac.new(text_key.encode(),("site-a:checkout-context:v1:"+token).encode(),hashlib.sha256).hexdigest()
         self.assertEqual(keys.digest(token,format=name),expected)
         with self.assertRaises(Rejected):ContextKeys(ring(purpose="context"),definition)
 

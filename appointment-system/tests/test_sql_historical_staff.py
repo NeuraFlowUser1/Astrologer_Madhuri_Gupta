@@ -1,41 +1,43 @@
 """Import actual translated old support records and exercise current SQL/HTTP."""
 from dataclasses import replace
 from datetime import datetime,timedelta,timezone
-from types import SimpleNamespace
-from uuid import UUID
+from uuid import UUID,uuid4
 import psycopg
 from fastapi.testclient import TestClient
 from appointment_system.application import create_application
 from appointment_system.configuration import installation
-from tools.conversion.handover import Handover
-from tools.conversion.records import Translation
-from tools.conversion.recovery import RecoveryTransfer
-from tools.conversion.support import SupportHistoryTransfer
-from tools.conversion import verification
-from .test_conversion_staff_history import fixture
-from .test_conversion_records import bindings
+from psycopg.types.json import Jsonb
 from . import test_sql_receipt_recovery as receipt_tests
 from .test_sql_staff import CLIENT,ORIGIN
 
 
 class HistoricalStaffSQL(receipt_tests.ReceiptRecoveryFixture):
  def imported(self,*,attempts=0,expired=False):
-  booking=self.confirmed();keys,source,row=fixture(booking['booking'],booking['request'])
-  now=datetime.now(timezone.utc);operation=source['public.staff_operations'][0]
-  operation['created_at']=(now-timedelta(minutes=2)).isoformat()
-  row.update(attempts=attempts,redeemed_at=None,redeemed_digest=None,
-   expires_at=(now+timedelta(minutes=-1 if expired else 10)).isoformat())
-  reader=SupportHistoryTransfer(recovery=RecoveryTransfer(keys,'historical-code'))
-  layout=SimpleNamespace(project='003',schema='public');tables={}
-  for table in ('staff_operations','staff_appointment_history','receipt_recoveries'):
-   records=[row] if table=='receipt_recoveries' else source['public.'+table]
-   tables.update(reader(layout,table,records,source))
+  # Chunk 03 (MR-13): the hand-over tools left 2.0. The rows they imported from a pre-1.0 support history are written
+  # as they wrote them (`tools/conversion/support.py`, `recovery.py` and `handover.py` `insert` at 1dbc250): the
+  # operation and its history unchanged, the recovery code reduced to its retained facts (no code digest, no
+  # redemption, no contacts), each row through `jsonb_populate_record` as the database owner.
+  booking=self.confirmed();now=datetime.now(timezone.utc);operation=str(uuid4())
+  created=(now-timedelta(minutes=2)).isoformat()
+  expires=(now+timedelta(minutes=-1 if expired else 10)).isoformat()
+  row={'operation_id':operation,'booking_id':booking['booking'],'action':'contact_correction','actor':'client:123456789',
+   'body_hash':'a'*64,'previous_revision':1,'revision':2,'created_at':created,
+   'result':{'code':'support_saved','operation_id':operation,'revision':2,'booking_id':booking['booking'],
+             'reference':booking['request']}}
+  history={'operation_id':operation,'previous_start':'2031-04-04T10:30:00Z','current_start':'2031-04-04T10:30:00Z',
+   'notice_seconds':86400,'late_exception':False,'reason':'Synthetic verified support'}
+  recovery={'operation_id':operation,'expires_at':expires,'attempts':attempts,'superseded_at':None,'redeemed_at':None,
+   'request_id':booking['request'],'action':'contact_correction','actor':'client:123456789',
+   'reason':'Synthetic verified support','verified_payment_id':None,'verification_method':'retained_staff_operation',
+   'historical_operation_id':operation,'previous_revision':1,'revision':2,'created_at':created,
+   'previous_email':None,'previous_phone':None,'new_email':None,'new_phone':None}
   with psycopg.connect(host=self.db.native_socket(),dbname='postgres',user='postgres',autocommit=True) as connection:
    with connection.transaction():
-    Handover(connection,bindings(),'a'*64,('old_fixture_writer',)).insert(
-     Translation('legacy-003-40','b'*64,tables,{},{}))
-    manifest=verification.capture(connection,tables)
-    self.assertRegex(verification.verify(connection,manifest),r'^[0-9a-f]{64}$')
+    for table,value in (('historical_staff_operations',row),('historical_staff_appointment_history',history),
+                        ('receipt_recoveries',recovery)):
+     fields=','.join(sorted(value))
+     connection.execute('INSERT INTO appointment_system.'+table+' ('+fields+') SELECT '+fields+
+      ' FROM jsonb_populate_record(NULL::appointment_system.'+table+',%s)',(Jsonb(value),))
   return booking,row,None
 
  def test_imported_history_has_no_customer_code_authority(self):

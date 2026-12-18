@@ -8,6 +8,7 @@ from decimal import Decimal
 from urllib.parse import quote
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from .booking_format import format_3
 from .google_access import refresh_connection
 from .google_oauth import GoogleFailure
 from .google_workspace import Workspace, WorkspaceFailure, SHEETS, column_name, resource_id
@@ -24,7 +25,8 @@ ENQUIRY_HEADERS = ['Reference', 'Received at (UTC)', 'Source', 'Kind', 'Name', '
 
 def definition(kind, layout):
     if kind == 'booking':
-        return 'Appointments', 4010, BOOKING_HEADERS
+        from .sheet_layout import appointment_headers
+        return 'Appointments', 4010, appointment_headers()
     if kind == 'enquiry':
         return ('Enquiries' if layout == 4 else 'Enquiry current'), 4011, ENQUIRY_HEADERS
     raise WorkspaceFailure('google_record_job_invalid')
@@ -36,6 +38,9 @@ def values_for(job):
         if job['record_kind'] == 'booking':
             local = timestamp(data['starts_at']).astimezone(ZoneInfo(data['practice_timezone']))
             preparation = data.get('preparation') or {}
+            # Format 3 (D-104): birth details stay in the booking system, so these three cells stay empty.
+            if format_3(data):
+                preparation = {key: value for key, value in preparation.items() if key == 'notes'}
             values = [data['request_id'], data['state'], data['created_at'], data['full_name'],
                 '' if data['email'] is None else data['email'], data['phone'], data['service_snapshot']['name'], str(data['questions']),
                 str(Decimal(data['amount_paise']) / 100), data['currency'], local.date().isoformat(),
@@ -43,6 +48,9 @@ def values_for(job):
                 preparation.get('birth_time') or '', preparation.get('birth_place') or '',
                 preparation.get('notes') or '', data.get('meet_url') or '',
                 data.get('payment_reference') or '', data.get('cancelled_at') or '', str(data['revision'])]
+            if format_3(data):
+                from .sheet_layout import booking_number_cell
+                values.append(booking_number_cell(data))
         elif job['record_kind'] == 'enquiry':
             payload = data['payload']
             values = [data['request_id'], data['verified_at'], payload.get('source', 'unknown'),

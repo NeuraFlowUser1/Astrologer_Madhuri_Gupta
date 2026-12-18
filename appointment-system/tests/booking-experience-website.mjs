@@ -1,25 +1,34 @@
-/** Actual built pages, local signed OFF boundary and synthetic API/provider contracts. */
+/** Actual built pages, local signed OFF boundary and synthetic API/provider contracts. The engine answers in settings
+ * format 3 (the only format since 073; build map section 15, VB-3): the website's own format 3 settings, as the policy.
+ * Drives the neutral proof website (chunk 07 section 5.2) in the layout BOOKING_PROOF_LAYOUT names (`single-form`: the
+ * birth details with the year jump; `stepped`: the service choice, Enter to the next step and the sticky step strip). */
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {randomUUID} from 'node:crypto';
+import {tmpdir} from 'node:os';
 import {displayProof} from '../tools/checks/website-display.mjs';
 import {localDate} from '../browser/display-formatting.mjs';
+import {receipt} from './booking-browser-format-3-fixture.mjs';
+import {projectServices,projectDay} from './booking-project-format-3.mjs';
+import {proofWebsite,words,freshPolicy} from './proof-website-fixture.mjs';
 
-const project=process.env.BOOKING_WEBSITE_PROOF_PROJECT,site=process.env.BOOKING_WEBSITE_PROOF_SITE;
-if(!project||!site)throw Error('Explicit local project and built website required.');
-const {chromium}=await import(pathToFileURL(resolve(site,'node_modules/playwright-core/index.mjs')).href);
+const website=proofWebsite();
+if(!website)throw Error('Explicit local project and built website required.');
+const {root:project,site,layout}=website,single=layout==='single-form',w=words.booking;
+const {chromium}=await import(pathToFileURL(resolve(process.env.BOOKING_BROWSER_NODE_MODULES||resolve(site,'node_modules'),'playwright-core/index.mjs')).href);
 const headed=process.env.BOOKING_EXPERIENCE_HEADED==='1';
 const browser=await chromium.launch({headless:!headed,executablePath:process.env.BOOKING_CHROME_EXECUTABLE,args:['--no-sandbox']});
 const proof=await displayProof(project,site,{enabled:true});
-const evidence=resolve(process.env.BOOKING_EXPERIENCE_EVIDENCE||'/tmp/booking-experience-browser');mkdirSync(evidence,{recursive:true});
-const business=JSON.parse(readFileSync(resolve(project,'appointment-settings/business-settings.json')));
+const evidence=resolve(process.env.BOOKING_EXPERIENCE_EVIDENCE||resolve(tmpdir(),'booking-experience-browser'));mkdirSync(evidence,{recursive:true});
+const business=website.business;
 const otp=process.env.BOOKING_EXPERIENCE_OTP!=='off';
 business.booking_verification.email=otp;business.required_contacts=otp?['email','phone']:['phone'];
+const offered=freshPolicy(business);
 const errors=[],calls=[],assets=[],checks=[],now=new Date(),tomorrow=new Date(now);tomorrow.setUTCDate(tomorrow.getUTCDate()+1);
-const day=localDate(tomorrow,business.timezone),service=business.services.find(s=>s.enabled),id=project.endsWith('003')?'003':'004';
-const quote='a'.repeat(64),binding='b'.repeat(64),operation=randomUUID();let status=null;
+const day=localDate(tomorrow,business.timezone),id=layout;
+const binding=offered.booking_verification_policy_hash,operation=randomUUID();let status=null;
 const check=(label)=>{checks.push(label);console.log(label);},accessibility=[];
 const context=await browser.newContext({viewport:{width:1440,height:900}});
 await context.addInitScript(()=>{window.__testPayment={opened:0};window.Razorpay=function(options){this.open=()=>{window.__testPayment.opened++;window.__testPayment.options=options;};this.close=()=>{};};});
@@ -30,38 +39,34 @@ await context.route('**/*',async route=>{
  if(url.pathname==='/api/service-state')return route.continue();
  const body=request.postData()?request.postDataJSON():null;calls.push({path:url.pathname,body});
  let reply;
- if(url.pathname==='/api/booking-policy')reply={policy:business,quote_version:quote,booking_verification_policy_hash:binding,
-  server_now:new Date().toISOString(),schedule_browsing_open:true,receipt_access:{version:1,key_id:'current'}};
+ if(url.pathname==='/api/booking-policy')reply=offered;
  else if(url.pathname==='/api/availability'){
-  const selected=business.services.find(s=>s.id===url.searchParams.get('service_id')),date=url.searchParams.get('day');
-  const starts=date+'T06:00:00Z',ends=new Date(Date.parse(starts)+selected.duration_minutes*60000).toISOString();
-  reply={date,server_now:new Date().toISOString(),service:{...selected,amount_paise:selected.pricing.amount_paise,questions:1,currency:'INR',timezone:business.timezone,quote_version:quote},
-   slots:Date.parse(starts)>Date.now()?[{starts_at:starts,ends_at:ends}]:[]};
+  const date=url.searchParams.get('day'),starts=date+'T06:00:00Z';
+  reply=projectDay(offered,url,Date.parse(starts)>Date.now()?undefined:[]);
  }else if(url.pathname==='/api/checkout-context')reply={ready:true,renewed:false};
  else if(url.pathname.startsWith('/api/booking-verification/'))reply=url.pathname.endsWith('verify')?
   {code:'ok',state:'verified',booking_verification_policy_hash:binding,verification_grant:'bv1.current.'+'a'.repeat(43),expires_at:new Date(Date.now()+300000).toISOString()}:
   {code:'ok',state:'awaiting_verification',challenge_id:operation,generation:1,booking_verification_policy_hash:binding,expires_at:new Date(Date.now()+300000).toISOString()};
  else if(url.pathname==='/api/checkout/status')reply=status;
  else if(url.pathname==='/api/checkout'){
-  const booked=business.services.find(s=>s.id===body.service_id);
-  status={request_id:body.request_id,appointment_state:'held',order_state:'ready',payment_state:'unobserved',service_name:booked.name,amount_paise:booked.pricing.amount_paise*body.questions,
-   currency:'INR',captured_paise:0,refunded_paise:0,starts_at:body.starts_at,ends_at:new Date(Date.parse(body.starts_at)+booked.duration_minutes*60000).toISOString(),
-   timezone:business.timezone,server_now:new Date().toISOString(),hold_expires_at:new Date(Date.now()+900000).toISOString(),next_actions:['resume_payment','check_status'],
-   booking_revision:1,meeting_mode:'google_meet',meeting_state:'not_created',meet_url:null,acknowledgement_state:body.email===null?'not_requested':'pending',meeting_email_state:body.email===null?'not_requested':'pending',
-   email_copy:{operation_id:null,booking_revision:null,state:'not_requested',has_booking_email:body.email!==null,target_hint:null,next_request_at:null,remaining_requests:3,can_request:false,blocked_reason:'booking_unavailable'}};
-  reply={receipt:status,checkout:{key_id:'rzp_live_synthetic',order_id:'order_synthetic',amount_paise:status.amount_paise,currency:'INR',email_optional:body.email===null}};
+  // The format 3 receipt facts (format-3-records.md); the route is the provider's, the promise the one shown with the time.
+  const booked=projectServices(offered).find(s=>s.id===body.service_id),amount=booked.pricing.amount_paise*body.questions;
+  assert.equal(body.promise,booked.promise);
+  status=receipt(body.request_id,{service_id:booked.id,service_name:booked.names.en,resource_id:booked.provider.id,resource_name:booked.provider.names.en,
+   amount_paise:amount,amount_due_paise:amount,starts_at:body.starts_at,ends_at:new Date(Date.parse(body.starts_at)+booked.duration_minutes*60000).toISOString(),
+   timezone:offered.read.site.timezone,server_now:new Date().toISOString(),hold_expires_at:new Date(Date.now()+900000).toISOString(),
+   next_actions:['resume_payment','check_status']});
+  reply={receipt:status,checkout:{key_id:'rzp_test_synth',order_id:'order_synthetic',amount_paise:amount,currency:'INR',mode:'test',email_optional:body.email===null}};
  }else if(url.pathname==='/api/checkout/verify-payment'){
-  status={...status,appointment_state:'confirmed',payment_state:'captured',captured_paise:status.amount_paise,meeting_state:'ready',meet_url:'https://meet.google.com/abc-defg-hij',next_actions:['check_status'],
-   email_copy:{...status.email_copy,can_request:true,blocked_reason:null}};reply={receipt:status};
- }else if(url.pathname==='/api/checkout/email-details'){
-  status={...status,email_copy:{...status.email_copy,operation_id:body.operation_id,booking_revision:1,state:'pending',target_hint:'c***@example.test',remaining_requests:2,can_request:false,blocked_reason:'delivery_pending'}};
-  reply={code:'receipt_copy_accepted',request_id:body.request_id,operation_id:body.operation_id,booking_revision:1,email_copy:status.email_copy};
+  status={...status,appointment_state:'confirmed',payment_state:'captured',captured_paise:status.amount_paise,amount_due_paise:0,
+   paid_at:new Date().toISOString(),payment_reference:'pay_synthetic',receipt_number:'KR/26-27/0001',customer_message_code:'confirmed',
+   meeting_state:'ready',meet_url:'https://meet.google.com/abc-defg-hij',next_actions:['check_status']};reply={receipt:status};
  }else return route.fulfill({status:404,contentType:'application/json',body:'{"code":"fixture_route_unavailable"}'});
  return route.fulfill({status:200,contentType:'application/json',headers:{'cache-control':'no-store'},body:JSON.stringify(reply)});
 });
 const page=await context.newPage();if(headed)await (await context.newCDPSession(page)).send('Emulation.setFocusEmulationEnabled',{enabled:false});page.on('pageerror',error=>errors.push(error.message));
 async function pickerFits(label){
- const caption=label==='birth-date'?'Date of birth (Optional)':label==='birth-time'?'Exact time of birth (Optional)':'Appointment date';
+ const caption=label==='birth-date'?w.birthDate:label==='birth-time'?w.birthTime:w.date;
  for(const [width,height] of [[320,740],[390,844],[768,1024],[1440,900]]){
   await page.keyboard.press('Escape');await page.locator('.abs-booking-picker').waitFor({state:'hidden'});
   await page.setViewportSize({width,height});
@@ -96,13 +101,13 @@ try{
  await page.locator('#full_name,#name').fill('Uncommitted synthetic draft');await page.reload();
  await page.locator('#full_name,#name').waitFor();assert.equal(await page.locator('#full_name,#name').inputValue(),'');
  check('Deliberate refresh starts an empty draft');
- if(id==='003')await page.waitForFunction(()=>[...document.querySelectorAll('.astro-booking-form > *, .astro-booking-form .contents > *')].every(n=>parseFloat(getComputedStyle(n).opacity)>.99));
+ if(single)await page.waitForFunction(()=>[...document.querySelectorAll('.proof-booking-form > *')].every(n=>parseFloat(getComputedStyle(n).opacity)>.99));
  for(const width of [390,1440]){
   await page.setViewportSize({width,height:width===390?844:900});
   await page.screenshot({path:resolve(evidence,id+'-'+width+'-form.png'),fullPage:true});
  }
- await a11y('Unfilled booking form',['#booking-form','.sarsa-booking form','.sarsa-booking .journey-nav']);
- if(id==='004'){
+ await a11y('Unfilled booking form',['#booking-form','.proof-stepped form','.proof-stepped .journey-nav']);
+ if(!single){
   const radios=page.locator('input[name="service"]');await radios.first().focus();const initial=await page.evaluate(()=>window.scrollY);
   await radios.first().press('ArrowRight');await page.waitForTimeout(300);assert.ok(Math.abs(await page.evaluate(()=>window.scrollY)-initial)<10);
   const selected=page.locator('input[name="service"]:checked');await selected.press('Enter');await page.waitForTimeout(350);
@@ -110,8 +115,9 @@ try{
   assert.ok(await page.locator('.journey-nav').evaluate(n=>Math.abs(n.getBoundingClientRect().top-parseFloat(getComputedStyle(n).top))<2));
   check('Arrow navigation stays in services; deliberate Enter advances with the strip below the header');
  }
- if(id==='003'){
-  await page.locator('.abs-date-picker').filter({has:page.getByText('Date of birth (Optional)',{exact:true})}).locator('.abs-date-group').click();
+ // The birth details are the single-form layout's, when the website's settings ask them.
+ if(single && website.settings.birth_details){
+  await page.locator('.abs-date-picker').filter({has:page.getByText(w.birthDate,{exact:true})}).locator('.abs-date-group').click();
   const jump=page.locator('.abs-calendar-jump');await jump.waitFor();
   await jump.getByLabel('Year',{exact:true}).fill('2000');
   await jump.getByLabel('Month',{exact:true}).selectOption('2');
@@ -122,7 +128,7 @@ try{
    body:{rect:document.body.getBoundingClientRect().toJSON(),position:getComputedStyle(document.body).position}})),null,2));
   await page.screenshot({path:resolve(evidence,id+'-birth-date-open.png'),fullPage:false});
   await page.locator('.abs-calendar-cell:not([data-outside-month])').filter({hasText:/^29$/}).click();
-  await page.locator('.abs-date-picker').filter({has:page.getByText('Exact time of birth (Optional)',{exact:true})}).locator('.abs-date-group').click();
+   await page.locator('.abs-date-picker').filter({has:page.getByText(w.birthTime,{exact:true})}).locator('.abs-date-group').click();
   assert.equal(await page.getByLabel('Minute',{exact:true}).locator('option').count(),60);
   await pickerFits('birth-time');
   await page.getByLabel('Hour',{exact:true}).selectOption('12');await page.getByLabel('Minute',{exact:true}).selectOption('59');await page.getByLabel('AM / PM',{exact:true}).selectOption('AM');
@@ -130,7 +136,7 @@ try{
   await page.screenshot({path:resolve(evidence,id+'-birth-time-open.png'),fullPage:false});
   await page.getByRole('button',{name:'Apply',exact:true}).click();check('Birth controls support a direct year jump, leap day and all 60 minutes');
  }
- await page.locator('.abs-date-picker').filter({has:page.getByText('Appointment date',{exact:true})}).locator('.abs-date-group').click();
+ await page.locator('.abs-date-picker').filter({has:page.getByText(w.date,{exact:true})}).locator('.abs-date-group').click();
  const cells=page.getByRole('gridcell');await cells.first().waitFor();
  await a11y('Open calendar',['.abs-booking-picker']);
  await pickerFits('appointment-date');check('Date and time menus remain fully within phone, tablet and desktop screens');
@@ -141,7 +147,8 @@ try{
  await page.locator('input[name="time"],button[data-booking-time]').first().waitFor();check('Whole-field date control opens and selects an authoritative day');
  await page.locator('#full_name,#name').fill('Synthetic Customer');if(otp)await page.locator('#email').fill('Customer@example.test');await page.locator('#phone').fill('9876543210');
  assert.equal(await page.locator('#email').evaluate(n=>n.required),otp);
- if(!otp)assert.match(await page.locator('label[for="email"]').innerText(),/optional/i);
+ // Rule 10.11: a required field carries the star and an optional one carries nothing (the word "Optional" is never written).
+ assert.equal(await page.locator('#email').evaluate(n=>n.closest('.proof-field').classList.contains('proof-required')),otp);
  const slot=page.locator('input[name="time"],button[data-booking-time]').first();if(await slot.evaluate(node=>node.tagName==='INPUT'))await slot.check();else await slot.click();
  if(otp){await page.getByRole('button',{name:'Send email code',exact:true}).click();await page.getByLabel('Email verification code',{exact:true}).fill('123456');}
  const selectedBefore=await page.evaluate(()=>({day:document.querySelector('input[name="bookingDate"],input[name="appointmentDate"]')?.value,
@@ -166,16 +173,15 @@ try{
  await page.evaluate(()=>window.__testPayment.options.handler({razorpay_order_id:'order_synthetic',razorpay_payment_id:'pay_synthetic',razorpay_signature:'a'.repeat(64)}));
  await page.getByRole('heading',{name:'Your appointment is confirmed',exact:true}).waitFor();check('The real page completes its booking using the shared contract');
  assert.equal(await page.getByRole('link',{name:'Open Google Meet ↗',exact:true}).getAttribute('rel'),'noopener noreferrer');
- assert.equal(assets.filter(path=>/fontkit|receipt-pdf|\.ttf$/i.test(path)).length,0,'PDF code and font are not loaded before the deliberate document request');
- await page.getByRole('button',{name:'Download appointment PDF',exact:true}).click();await page.getByRole('link',{name:'Download PDF',exact:true}).waitFor();
- assert.ok(assets.some(path=>/fontkit/i.test(path)));assert.ok(assets.some(path=>/\.ttf$/i.test(path)));
- check('Document tools and the rupee font load only after the PDF request');
- const download=page.waitForEvent('download');await page.getByRole('link',{name:'Download PDF',exact:true}).click();const file=await download;
- await file.saveAs(resolve(evidence,'appointment-'+id+'.pdf'));check('A real PDF is downloadable from fresh owned receipt facts');
- await page.getByRole('button',{name:'Email appointment details',exact:true}).click();
- if(!otp){await page.getByLabel('Email address for this copy',{exact:true}).fill('copy@example.test');await page.getByRole('button',{name:'Send email copy',exact:true}).click();}
- await page.getByText('Your email-copy request is saved. Delivery status is shown below.',{exact:true}).waitFor();
- assert.equal(calls.filter(c=>c.path==='/api/checkout/email-details').length,1);check('One deliberate email request creates one copy operation');
+ // A format 3 receipt's PDF is not drawn by the package (receipt-fields.mjs: her seller details and receipt number are
+ // not on it): no document button, and no PDF code or font is ever loaded. The PDF itself is proven on the lookup of a
+ // booking saved before the move (project-booking-states-native.test.mjs), where the package draws it.
+ assert.equal(await page.getByRole('button',{name:'Download appointment PDF',exact:true}).count(),0);
+ assert.equal(assets.filter(path=>/fontkit|receipt-pdf|\.ttf$/i.test(path)).length,0,'A format 3 receipt loads no PDF code or font');
+ check('A format 3 receipt offers no PDF and loads no document tools');
+ // Format 3 has no "email me the details" call (the engine refuses it, copy_unavailable): the receipt offers none.
+ assert.equal(await page.getByRole('button',{name:'Email appointment details',exact:true}).count(),0);
+ assert.equal(calls.filter(c=>c.path==='/api/checkout/email-details').length,0);check('A format 3 receipt offers no email copy and sends none');
  for(const width of [320,390,768,1440,1920]){
   await page.setViewportSize({width,height:900});await page.waitForTimeout(100);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
@@ -186,7 +192,10 @@ try{
  proof.setEnabled(false);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
  await page.waitForFunction(()=>!document.body.innerText.includes('Your appointment is confirmed'));
  assert.equal(await page.locator('a[href^="blob:"]').count(),0);check('OFF removes the receipt and prepared document links');
- for(const path of [...new Set(assets.filter(path=>/fontkit|receipt-pdf|\.ttf$/i.test(path)))]){
+ // Every booking-only document asset of the build (the PDF code and the rupee font) is absent while booking is OFF.
+ const documents=Object.entries(proof.manifest.assets).filter(([path,kind])=>kind==='booking' && /fontkit|receipt-pdf|\.ttf$/i.test(path));
+ assert.ok(documents.length>0,'The build declares its document assets');
+ for(const [path] of documents){
   const response=await context.request.get(proof.origin+path);assert.equal(response.status(),404,'OFF guards document asset '+path);
  }
  assert.equal(await page.locator('.abs-picker-portal').count(),0,'OFF disposes the calendar portal containers');

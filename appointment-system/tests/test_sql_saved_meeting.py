@@ -27,7 +27,9 @@ class SavedMeetingSQL(StaffFixture):
         self.assertEqual(self.db.scalar('SELECT count(*) FROM appointment_system.accepted_payments;'), '1')
         self.assertEqual(self.db.scalar("SELECT count(*) FROM appointment_system.payment_observations WHERE status='refunded';"), '0')
         self.assertEqual(self.db.scalar('SELECT count(*) FROM appointment_system.delivery_jobs WHERE booking_revision=2 AND recipient_role IN (\'client_sheet\',\'agency_sheet\');'), '2')
-        self.assertEqual(self.db.scalar('SELECT count(*) FROM appointment_system.delivery_jobs WHERE booking_revision=2 AND recipient_role IN (\'customer\',\'client\');'), '2')
+        # Chunk 03 (lane VR): on format 3 the staff copy goes to the person booked ('resource'); version 1's went to the
+        # practice ('client'). Still one email to the visitor and one to the staff side per revision.
+        self.assertEqual(self.db.scalar('SELECT count(*) FROM appointment_system.delivery_jobs WHERE booking_revision=2 AND recipient_role IN (\'customer\',\'resource\');'), '2')
 
     def test_google_move_retains_old_cleanup_and_new_meeting_after_default_becomes_internal(self):
         booking = self.accepted('google_meet', 'internal')

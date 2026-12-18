@@ -14,6 +14,8 @@ from appointment_system.google_workspace import Workspace, WorkspaceFailure, PRO
 from appointment_system.google_records import prepare_owner_workbook, sheet_values
 from appointment_system.google_delivery import run_google_delivery_once
 
+from . import old_rows
+
 
 class WorkspaceTests(unittest.TestCase):
     def test_missing_customer_email_keeps_meeting_creation_without_a_fake_attendee(self):
@@ -25,9 +27,13 @@ class WorkspaceTests(unittest.TestCase):
         self.grant = Grant('client','subject',OWNERS['client'],'synthetic-refresh',scopes_for('client'))
         self.access = Access('synthetic-access',datetime.now(timezone.utc)+timedelta(hours=1),self.grant)
         starts=datetime.now(timezone.utc)+timedelta(days=2)
-        self.booking = dict(id=str(uuid4()), revision=1, state='confirmed',service_snapshot={'name':'Consultation'},
-            starts_at=starts.isoformat(),ends_at=(starts+timedelta(minutes=30)).isoformat(),
+        # Chunk 03 (map row V-8, RD-69): the owner's calendar and the 1.x Sheet layout serve old bookings only; the booking
+        # is a real old one, a version 1 Meet booking as a worker claimed its calendar job (shape `v1-meet-booking`,
+        # `tests/old_rows.py`), with the values these checks name set on it.
+        self.booking = old_rows.reads('v1-meet-booking','confirmed-meet')['calendar_job']['payload']|dict(id=str(uuid4()),
+            revision=1,state='confirmed',starts_at=starts.isoformat(),ends_at=(starts+timedelta(minutes=30)).isoformat(),
             full_name='=formula',email='test@example.invalid',phone='+919876543210',amount_paise=250000,practice_timezone='Asia/Kolkata')
+        self.assertNotIn('settings_version',self.booking['service_snapshot'])
         self.intent = str(uuid4())
         self.file = dict(id='synthetic_sheet',mimeType='application/vnd.google-apps.spreadsheet',trashed=False,
             owners=[{'emailAddress':OWNERS['client']}],permissions=[{'type':'user','role':'owner','emailAddress':OWNERS['client']}],appProperties={'project':PROJECT,'role':'client','intent':self.intent})

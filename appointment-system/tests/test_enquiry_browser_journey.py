@@ -15,8 +15,14 @@ class EnquiryBrowserJourneySQL(EnquiryFixture):
         script='enquiry-website-native.mjs' if website else 'enquiry-browser-native.mjs'
         forms=['/contact']
         if website:
-            profile=json.loads((Path(os.environ['BOOKING_WEBSITE_PROOF_PROJECT'])/'appointment-settings/enquiry-browser.json').read_text())
-            if 'prashna' in profile['channels']:forms=['/contact','/','/services/prashna-kundali']
+            # Chunk 07 section 5.2 (RD-41, RD-62): the question pages are the
+            # built proof website's own (`proof-site.json`), never a rule
+            # derived from a client's channels. A website without that file
+            # offers its one Contact form; the real UI/API journey still has
+            # to submit, reload and verify each owned enquiry.
+            site_file=Path(os.environ['BOOKING_WEBSITE_PROOF_PROJECT'])/'appointment-settings/proof-site.json'
+            if site_file.is_file():
+                forms=[form['path'] for form in json.loads(site_file.read_text())['enquiry']['forms']]
         process=subprocess.Popen([node,str(Path(__file__).with_name(script))],
             stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1)
         lines=ChildLines(process.stdout);completed=False

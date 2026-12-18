@@ -37,10 +37,19 @@ def add_checkout_verification_route(app, store, settings, accounts, browser_requ
             raise AccessDenied()
         if accounts is None:
             raise StorageUnavailable('Payment verification is not configured.')
+        adapter = None
         try:
-            adapter = accounts.pinned(row['merchant_id'], row['mode'], row['credential_version'])
+            # The pinned secret while the host still lists that key, else her merchant's
+            # current one (C14); a failed check never loses the payment: the notice and
+            # recovery confirm it from Razorpay's own record.
+            adapter = accounts.reading(row['merchant_id'], row['mode'], row['credential_version'])
             if not verify_checkout(row['provider_order_id'], body.razorpay_payment_id,
                                    body.razorpay_signature, adapter.credentials.key_secret):
+                if adapter.read_adapter is not None:
+                    # Her booking's key is no longer listed: a payment launched with it just
+                    # before the replacement was signed with the old secret. Nothing is saved
+                    # from this unproven request; recovery confirms it from Razorpay (pending).
+                    raise RazorpayFailure('payment_signature_unverifiable')
                 raise AccessDenied()
             # Save the authenticated reference before the remote read. A crash
             # or timeout must not lose a payment ID that the order listing has
@@ -54,10 +63,14 @@ def add_checkout_verification_route(app, store, settings, accounts, browser_requ
                 raise StorageUnavailable('Payment reference could not be saved.')
             fetch_and_record(store, adapter, row['context_id'], row['booking_id'],
                              body.razorpay_payment_id)
-        except RazorpayFailure:
+        except RazorpayFailure as failure:
             # Existing order remains recoverable. Do not report a failed payment
             # or offer a second checkout because a provider read was unavailable.
             store.wake_payment_recovery(row['booking_id'])
+            if failure.code == 'payment_credentials_rejected':
+                # Hook 3 (C8): after the check's own outcome is saved; an outage never marks.
+                from .payment_accounts import note_refused
+                note_refused(store, accounts, adapter)
             if wake is not None:
                 wake.publish()
             current = receipt_view(store.receipt_snapshot(body.request_id), body.request_id,

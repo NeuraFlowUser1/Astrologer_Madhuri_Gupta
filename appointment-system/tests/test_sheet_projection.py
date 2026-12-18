@@ -16,6 +16,8 @@ from appointment_system.serialization import fingerprint
 from appointment_system.sheet_projection import (
     BOOKING_HEADERS, ENQUIRY_HEADERS, definition, normalized, values_for, synchronize, run_projection_once)
 
+from . import old_rows
+
 
 class CurrentSheets(unittest.TestCase):
     def test_missing_booking_email_is_a_blank_cell_in_both_supported_current_layouts(self):
@@ -32,9 +34,13 @@ class CurrentSheets(unittest.TestCase):
         self.job = dict(role='client', record_kind='booking', record_id=str(uuid4()), lease=str(uuid4()), sequence=1,
             grant_id=str(uuid4()), subject=grant.subject, client_id='synthetic-client', volume_number=1,
             layout_version=3, generation=str(uuid4()), intent=str(uuid4()), row_number=24, spreadsheet_id='synthetic_sheet',
-            snapshot=dict(request_id=str(uuid4()), state='confirmed', revision=1, created_at='2026-10-01T12:00:00Z',
+            # Chunk 03 (map row V-8, RD-69): layouts 3 and 4 hold old bookings only; the snapshot is a real old one, a
+            # version 1 Meet booking's Sheet projection as a worker claimed it (shape `v1-meet-booking`,
+            # `tests/old_rows.py`), with the values these checks name set on it.
+            snapshot=old_rows.reads('v1-meet-booking', 'confirmed-meet')['projection']['snapshot'] | dict(
+                request_id=str(uuid4()), state='confirmed', revision=1, created_at='2026-10-01T12:00:00Z',
                 full_name='=A1', email='person@example.invalid', phone='+919876543210',
-                service_snapshot={'name': 'Consultation'}, starts_at='2026-10-06T10:30:00Z',
+                starts_at='2026-10-06T10:30:00Z',
                 questions=1, amount_paise=100, currency='INR', practice_timezone='Asia/Kolkata',
                 preparation={'notes': 'Private note'}, meet_url=None, payment_reference='pay_synthetic'))
         self.file = dict(id='synthetic_sheet', trashed=False, mimeType='application/vnd.google-apps.spreadsheet',

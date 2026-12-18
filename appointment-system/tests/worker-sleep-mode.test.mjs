@@ -1,5 +1,6 @@
-// Sleep mode while booking is OFF: the pure rules, health while resting, and the recovery object reading the worker's
-// own signed ON/OFF copy (a storage double and a scripted website; no Neon, no network).
+// Sleep mode while booking is OFF (ported to 2.0 from 1.2.0-rc.4, plan section 6, RD-43): the pure rules, health while
+// resting, and the recovery object reading the worker's own signed ON/OFF copy (a storage double and a scripted website;
+// no Neon, no network). 2.0's eleven lanes, its message lanes included, all count in "nothing owed, stuck or waiting".
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -142,6 +143,52 @@ test('health while resting allows a week-old full look, never a failure, and end
  assert.equal(healthy(view(),{...marks,last_tick_at:F},null,undefined,F+TICK_STALE+1,F),false);
  // A non-numeric mark is ignored.
  assert.equal(healthy(view(),marks,null,undefined,F+23*HOUR,'x'),false);
+});
+
+test('2.0: every one of the eleven lanes, the message lanes included, keeps a site awake while it owes or is stuck',()=>{
+ assert.deepEqual(LANES,['verification_email','payment_events','payment','booking_records','email_events','notification_email',
+  'enquiry_records','maintenance','control_publication','verification_sms','messages']);
+ for(const lane of LANES) {
+  assert.equal(resting(withLane(lane,{remaining_due:1,next_due_at:F}),off(),noMarks),false,lane);
+  assert.deepEqual(decide(withLane(lane,{remaining_due:1,next_due_at:F}),noMarks,null,F+PERIOD,digest,off()),{run:true,reason:'remaining'},lane);
+  assert.equal(resting(withLane(lane,{remaining_due:2,next_due_at:F,stall:2}),off(),noMarks),false,lane);
+  // A known future due time does not prevent rest and runs on time.
+  assert.equal(resting(withLane(lane,{next_due_at:F+DAY}),off(),noMarks),true,lane);
+  if(lane!=='control_publication')
+   assert.deepEqual(decide(withLane(lane,{next_due_at:F+DAY}),noMarks,null,F+DAY,digest,off()),{run:true,reason:'due',rest:true},lane);
+ }
+ // A notebook written before 2.0's lanes existed (nine lanes) still rests only on what it holds.
+ const nine=view();delete nine.lanes.verification_sms;delete nine.lanes.messages;
+ assert.equal(resting(nine,off(),noMarks),true);
+});
+
+// A provider's payment account with a lasting problem (049's entry_finish_provider_payment_check: after the fourth
+// failed check the next is due 24 hours later) is due work of the payment lane (recovery_due_work), so a resting
+// website wakes once a day for it instead of once a week: seven short runs a week, each a plan, the payment lane's
+// one check and the end.
+function week(due) {
+ let current=view({full_at:F,full_started_at:F,run_started_at:F,attempt_at:F,observed_at:F}),runs=[];
+ if(due!==null) current.lanes.payment={...current.lanes.payment,next_due_at:due};
+ const marks={...noMarks};
+ for(let now=F+PERIOD;now<=F+7*DAY;now+=PERIOD) {
+  const decision=decide(current,marks,null,now,digest,off());
+  if(decision.hint_at!==undefined) marks.hint_at=decision.hint_at;
+  if(!decision.run) continue;
+  runs.push(decision);marks.hint_at=null;
+  const lanes=structuredClone(current.lanes);
+  if(due!==null) lanes.payment.next_due_at=now+DAY; // the check failed again: the next one in 24 hours
+  current={...current,lanes,full_at:now+3000,full_started_at:now,run_started_at:now,attempt_at:now,observed_at:now+3000};
+ }
+ return runs;
+}
+test('2.0: a payment account with a lasting problem wakes a resting site once a day, not once a week',()=>{
+ const daily=week(F+DAY);
+ assert.equal(daily.length,7);assert.ok(daily.every(decision=>decision.reason==='due' && decision.rest===true));
+ const quiet=week(null);
+ assert.equal(quiet.length,1);assert.deepEqual(quiet[0],{run:true,reason:'dormant_check',rest:true});
+ // Each daily run is due within one tick of its time and never turns health red.
+ const marks={...noMarks,last_tick_at:F+DAY};
+ assert.equal(healthy(withLane('payment',{next_due_at:F+2*DAY}),marks,null,undefined,F+DAY,F+DAY),true);
 });
 
 // ---- The recovery object with a storage double, a scripted website and a scripted product-state object ----

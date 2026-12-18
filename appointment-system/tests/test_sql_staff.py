@@ -1,27 +1,34 @@
-"""Real staff capacity changes, idempotency, configured hours and private OFF settlement."""
+"""Real staff capacity changes, idempotency, configured hours and private OFF settlement.
+
+2.0 (chunk 01, security review L3): the studio's staff login reaches nothing, so these engine checks run as the plug
+runs them in owner scope: the company login, a master lease's session and the support marker (`ORIGIN` below).
+"""
 import hashlib
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from uuid import uuid4
-from appointment_system.company_auth import password_hash
 from .test_sql_booking import BookingFixture
+from .format_3_twin import PROVIDER
+from .sql_settings_v3 import SettingsV3Fixture,booking_profile
+from .plug_fixtures import lease
 from tools.checks.sql_target import literal
 from .sql_store import IsolatedStore
 
 CLIENT='123456789-syntheticclient.apps.googleusercontent.com'
-ORIGIN='https://practice.example.test'
+SITE='https://practice.example.test'
+# The owner scope's marker (contract §15.1): the plug calls the staff functions with it and the Google client id.
+ORIGIN=SITE+'/company/booking-support'
 
 class StaffFixture(BookingFixture):
     def setUp(self):
         super().setUp()
         for role,purpose in [('abs_staff','staff'),('abs_company','company')]:
             self.db.scalar('SELECT appointment_system.provision_login('+literal(role)+','+literal(purpose)+');')
-        self.db.sql("TRUNCATE appointment_system.studio_sessions CASCADE;"
-            "INSERT INTO appointment_system.studio_identities(role,subject) VALUES('client','123456789') ON CONFLICT(role) DO UPDATE SET subject=excluded.subject;")
-        self.session=uuid4().hex*2
-        self.db.sql('INSERT INTO appointment_system.studio_sessions(digest,role,subject,client_id,origin,expires_at) VALUES ('+
-            literal(self.session)+",'client','123456789',"+literal(CLIENT)+','+literal(ORIGIN)+",clock_timestamp()+interval '1 hour');")
-        self.staff=IsolatedStore(self.db,'abs_staff')
+        self.db.sql("TRUNCATE appointment_system.studio_sessions CASCADE;TRUNCATE appointment_system.control_company_sessions;"
+            "TRUNCATE appointment_system.plug_leases;"
+            'UPDATE appointment_system.plug_state SET shut=false,shut_at=NULL,shut_by=NULL,shut_reason=NULL,restored_at=NULL;')
+        self.session,self.csrf,client,place=lease(self.db,role='master')
+        self.assertEqual((client,place),(CLIENT,ORIGIN))
+        self.staff=IsolatedStore(self.db,'abs_company')
 
     def confirmed(self,**changes):
         booking=self.booking(**changes);self.assertEqual(self.start_order(booking),'t');self.assertEqual(self.record_order(booking),'ready')
@@ -73,70 +80,24 @@ class StaffSQL(StaffFixture):
         row=self.staff.studio_calendar_list(self.session,CLIENT,ORIGIN,day,None)['items'][0]
         self.assertEqual(datetime.fromisoformat(row['starts_at']),start)
 
-    def test_closure_race_has_one_winner_and_cannot_overlap_confirmed_appointment(self):
-        booking=self.confirmed();start=datetime.fromisoformat(self.starts[0]);end=datetime.fromisoformat(self.starts[1])
-        result=self.staff.studio_calendar_close(self.session,CLIENT,ORIGIN,uuid4(),'Synthetic absence',start,end)
-        self.assertEqual(result['code'],'time_already_reserved')
-        start=datetime.fromisoformat(self.starts[4]);end=datetime.fromisoformat(self.starts[5])
-        def close(_):return self.staff.studio_calendar_close(self.session,CLIENT,ORIGIN,uuid4(),'Synthetic absence',start,end)
-        with ThreadPoolExecutor(max_workers=8) as pool:results=list(pool.map(close,range(8)))
-        self.assertEqual(sum(row['code']=='closed' for row in results),1)
-        claim=next(row['claim_id'] for row in results if row['code']=='closed');operation=uuid4()
-        opened=self.staff.studio_calendar_reopen(self.session,CLIENT,ORIGIN,operation,claim,'Synthetic reopening')
-        self.assertEqual(opened['code'],'reopened')
-        self.assertEqual(self.staff.studio_calendar_reopen(self.session,CLIENT,ORIGIN,operation,claim,'Synthetic reopening')['code'],'existing')
-
-    def test_password_company_can_resolve_paid_appointment_off_but_client_cannot(self):
-        booking=self.confirmed();token=uuid4().hex*2;csrf=uuid4().hex*2
-        self.db.sql('TRUNCATE appointment_system.company_login_attempts;TRUNCATE appointment_system.control_company_sessions;')
-        self.db.scalar("SELECT appointment_system.provision_company_password('company.owner',"+literal(password_hash('Synthetic company password for tests'))+');')
-        attempt=self.db.value("SELECT appointment_system.company_login_begin('company.owner',"+literal(uuid4().hex*2)+','+literal(hashlib.sha256(b'company.owner').hexdigest())+');',role='abs_company')
-        self.assertEqual(self.db.scalar('SELECT appointment_system.company_login_finish('+literal(attempt['attempt_id'])+','+str(attempt['credential_revision'])+',true,'+literal(token)+','+literal(csrf)+');',role='abs_company'),'t')
-        self.db.sql('UPDATE appointment_system.control_product_state SET enabled=false;')
-        with self.assertRaises(AssertionError):self.move(booking,self.starts[2])
-        company=IsolatedStore(self.db,'abs_company')
-        result=self.move(booking,self.starts[2],store=company,session=token,origin=ORIGIN+'/company/booking-support')
-        self.assertEqual(result['code'],'rescheduled')
-
-    def test_late_move_keeps_original_deadline_and_does_not_apply_new_booking_horizon(self):
+    def test_the_owner_scope_resolves_a_paid_appointment_while_off_and_the_old_staff_login_reaches_nothing(self):
         booking=self.confirmed()
-        self.db.sql('UPDATE appointment_system.bookings SET starts_at=clock_timestamp()+interval \'6 hours\','
-            'ends_at=clock_timestamp()+interval \'6 hours 30 minutes\',original_starts_at=clock_timestamp()+interval \'6 hours\' WHERE id='+literal(booking['booking'])+';'
-            'UPDATE appointment_system.slot_claims SET starts_at=(SELECT starts_at FROM appointment_system.bookings WHERE id='+literal(booking['booking'])+'),'
-            'ends_at=(SELECT ends_at FROM appointment_system.bookings WHERE id='+literal(booking['booking'])+') WHERE id='+literal(booking['claim'])+';')
-        # A fixed today+13 lands on the closed Sunday once every week. Select
-        # an open day beyond the ordinary horizon and within the saved allowance.
-        # Keep the real current-hours rule; do not open Sunday to satisfy a test.
-        start=self.db.scalar("WITH observed AS (SELECT clock_timestamp() AS instant), candidate AS ("
-            "SELECT offered.starts_at FROM observed CROSS JOIN generate_series(11,13) AS offset_day "
-            "CROSS JOIN LATERAL appointment_system.schedule_starts(appointment_system.current_business(),30,"
-            "(instant AT TIME ZONE 'Asia/Kolkata')::date+offset_day,instant,instant+interval '14 days 6 hours') offered) "
-            "SELECT starts_at::text FROM candidate ORDER BY starts_at LIMIT 1;")
-        self.assertTrue(start)
-        self.assertEqual(self.db.scalar("SELECT count(*) FROM appointment_system.schedule_starts(appointment_system.current_business(),30,"
-            "("+literal(start)+"::timestamptz AT TIME ZONE 'Asia/Kolkata')::date,clock_timestamp());"),'0')
-        result=self.move(booking,start);self.assertEqual(result['code'],'rescheduled')
-        self.assertEqual(self.db.scalar('SELECT reschedule_deadline_at=original_starts_at+interval \'14 days\' FROM appointment_system.bookings WHERE id='+literal(booking['booking'])+';'),'t')
-        self.assertEqual(self.db.scalar('SELECT late_exception FROM appointment_system.staff_appointment_actions WHERE booking_id='+literal(booking['booking'])+';'),'t')
+        self.db.sql('UPDATE appointment_system.control_product_state SET enabled=false;')
+        with self.assertRaisesRegex(AssertionError,'permission denied'):
+            self.move(booking,self.starts[2],store=IsolatedStore(self.db,'abs_staff'))
+        self.assertEqual(self.move(booking,self.starts[2])['code'],'rescheduled')
+
+    # Chunk 03 (073, plan section 8; RD-60; lane V): version 1's late-move rules (the original deadline beyond the horizon,
+    # the unknown original time, the used late allowance) ran on version 1's document through `schedule_starts`, dropped by
+    # 073; on format 3 the master is free of the limits (RD-60) and a version 1 booking keeps its own rule:
+    # `test_sql_frozen_rules` (F). The three tests are listed in `E/removed-tests.md`.
+
 
     def test_current_business_hours_and_notice_apply_to_moves_as_well_as_new_bookings(self):
-        booking=self.confirmed();self.spec['weekly_windows']=[];self.set_policy(self.spec)
+        # Chunk 03 (lane VR, F-3): on format 3 the hours are hers, so her hours close (version 1 emptied `weekly_windows`).
+        booking=self.confirmed();SettingsV3Fixture.fill(self,PROVIDER,booking_profile()|{'hours':[]})
+        self.db.scalar('SELECT appointment_system.refresh_public_read();')
         self.assertEqual(self.move(booking,self.starts[2])['code'],'time_unavailable')
         self.assertEqual(self.db.scalar('SELECT revision FROM appointment_system.bookings WHERE id='+literal(booking['booking'])+';'),'1')
 
-    def test_unknown_original_time_cannot_create_a_new_late_move_entitlement(self):
-        booking=self.confirmed()
-        self.db.sql('UPDATE appointment_system.bookings SET starts_at=clock_timestamp()+interval \'6 hours\','
-            'ends_at=clock_timestamp()+interval \'6 hours 30 minutes\',original_starts_at=NULL WHERE id='+literal(booking['booking'])+';')
-        self.assertEqual(self.move(booking,self.starts[2])['code'],'original_time_review_required')
-        self.assertEqual(self.db.scalar('SELECT revision FROM appointment_system.bookings WHERE id='+literal(booking['booking'])+';'),'1')
-        self.db.sql('UPDATE appointment_system.bookings SET reschedule_deadline_at=clock_timestamp()+interval \'13 days\' WHERE id='+literal(booking['booking'])+';')
-        self.assertEqual(self.move(booking,self.starts[2])['code'],'rescheduled')
 
-    def test_saved_used_late_allowance_cannot_be_reset_by_missing_legacy_history(self):
-        booking=self.confirmed()
-        self.db.sql('UPDATE appointment_system.bookings SET starts_at=clock_timestamp()+interval \'6 hours\','
-            'ends_at=clock_timestamp()+interval \'6 hours 30 minutes\','
-            'preparation=preparation||\'{"_legacy_late_reschedule_used":true}\'::jsonb WHERE id='+literal(booking['booking'])+';')
-        self.assertEqual(self.move(booking,self.starts[2])['code'],'late_reschedule_used')
-        self.assertEqual(self.db.scalar('SELECT revision FROM appointment_system.bookings WHERE id='+literal(booking['booking'])+';'),'1')

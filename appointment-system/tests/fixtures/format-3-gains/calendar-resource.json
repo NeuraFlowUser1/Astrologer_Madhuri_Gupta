@@ -1,0 +1,64 @@
+{
+ "contract": "docs/format-3-gains.md section 8 (G7), section 15",
+ "provider_to_resource": [
+  {
+   "provider": "asha",
+   "resource": "calendar_asha"
+  },
+  {
+   "provider": "default",
+   "resource": "calendar"
+  },
+  {
+   "provider": "a-1",
+   "resource": "calendar_a-1"
+  }
+ ],
+ "resource_to_provider": [
+  {
+   "default_saved": false,
+   "provider": "asha",
+   "resource": "calendar_asha"
+  },
+  {
+   "default_saved": true,
+   "provider": "asha",
+   "resource": "calendar_asha"
+  },
+  {
+   "default_saved": true,
+   "provider": "default",
+   "resource": "calendar"
+  },
+  {
+   "default_saved": false,
+   "provider": null,
+   "resource": "calendar"
+  },
+  {
+   "default_saved": true,
+   "provider": null,
+   "resource": "client_sheet"
+  },
+  {
+   "default_saved": true,
+   "provider": null,
+   "resource": "agency_sheet"
+  },
+  {
+   "default_saved": true,
+   "provider": null,
+   "resource": "calendar_"
+  },
+  {
+   "default_saved": true,
+   "provider": null,
+   "resource": "calendar_Asha"
+  },
+  {
+   "default_saved": true,
+   "provider": null,
+   "resource": "calendars"
+  }
+ ]
+}

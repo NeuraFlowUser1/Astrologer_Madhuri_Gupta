@@ -52,9 +52,6 @@ class JournalStore(Store):
         return self._call('SELECT appointment_system.journal_provider_event(%s,%s,%s,%s,%s,%s,%s)',
             (provider,account,mode,event,body_hash,Jsonb(payload),Jsonb(envelope)))
 
-    def readiness(self,nonce,release_digest):
-        return self._call('SELECT appointment_system.journal_readiness(%s,%s)',(nonce,release_digest))
-
 def persist_verified(store,provider,account,mode,event,body_hash,payload,body):
     if getattr(store,'buffers_original_events',False) is True:
         return store.save_verified_provider_event(provider,account,mode,event,body_hash,payload,body)

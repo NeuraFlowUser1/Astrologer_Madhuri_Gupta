@@ -81,8 +81,12 @@ export class BookingProductState {
   load() {
     const rows = this.ctx.storage.sql.exec('SELECT snapshot,body_hash,restore_pending,published_at_ms FROM product_state WHERE singleton=1').toArray();
     if (!rows.length) return null;
-    return {snapshot:checkedSnapshot(JSON.parse(rows[0].snapshot), this.env, Boolean(rows[0].restore_pending)),
-      digest:rows[0].body_hash, pending:Boolean(rows[0].restore_pending), published_at_ms:rows[0].published_at_ms};
+    // A stored row that no longer reads as this installation's state is this object's fault, never the caller's: every
+    // route answers it as unavailable (503), not as an invalid request (400; lane F11, chunk 07).
+    let snapshot;
+    try { snapshot = checkedSnapshot(JSON.parse(rows[0].snapshot), this.env, Boolean(rows[0].restore_pending)); }
+    catch (error) { throw error.message === 'state_configuration' ? error : Error('state_unavailable'); }
+    return {snapshot, digest:rows[0].body_hash, pending:Boolean(rows[0].restore_pending), published_at_ms:rows[0].published_at_ms};
   }
   save(value, hash, pending = false) {
     this.ctx.storage.sql.exec('INSERT INTO product_state(singleton,snapshot,body_hash,restore_pending,published_at_ms) VALUES(1,?,?,?,?) ON CONFLICT(singleton) DO UPDATE SET snapshot=excluded.snapshot,body_hash=excluded.body_hash,restore_pending=excluded.restore_pending,published_at_ms=excluded.published_at_ms', canonical(value), hash, pending ? 1 : 0,Date.now());

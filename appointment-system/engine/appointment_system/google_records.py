@@ -5,6 +5,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 from .serialization import fingerprint
 
+from .booking_format import format_3
 from .google_access import refresh_connection
 from .google_workspace import PROJECT, Workspace, WorkspaceFailure
 from .receipt_view import timestamp
@@ -61,6 +62,8 @@ def sheet_values(job,layout_version=3,*,project=PROJECT):
     if layout_version in (1,2):return base
     if layout_version not in (3,4):raise WorkspaceFailure('google_workbook_layout_changed')
     preparation=booking.get('preparation') or {};payment=booking.get('payment_identity') or {}
+    # Format 3 (D-104): birth details stay in the booking system, so these three cells stay empty.
+    if format_3(booking):preparation={key:value for key,value in preparation.items() if key=='notes'}
     values=base+[
         booking.get('currency','INR'),str(booking.get('questions',1)),preparation.get('birth_date') or '',
         preparation.get('birth_time') or '',preparation.get('birth_place') or '',preparation.get('notes') or '',
@@ -87,5 +90,6 @@ def copy_booking_record(store, services, job, *, transport=None):
     assigned = store.assign_sheet_row(role, job, values)
     if not assigned or assigned['spreadsheet_id']!=saved['spreadsheet_id'] or assigned['intent']!=saved['intent']:
         raise WorkspaceFailure('google_record_assignment_unavailable')
-    workspace.write_booking_row(assigned['spreadsheet_id'],assigned['intent'],assigned['row'],assigned['values'])
+    workspace.write_booking_row(assigned['spreadsheet_id'],assigned['intent'],assigned['row'],assigned['values'],
+        replaces=assigned.get('replaces'))
     return assigned['spreadsheet_id']

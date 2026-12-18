@@ -3,7 +3,7 @@ import {facts} from './installation.mjs';
 import {canonical,productObject} from './service-state.mjs';
 import {decide,followUp,healthy,summarise,failed,merged,usable} from './quiet-timer.mjs';
 export const LANES=Object.freeze(['verification_email','payment_events','payment','booking_records','email_events',
- 'notification_email','enquiry_records','maintenance','control_publication']);
+ 'notification_email','enquiry_records','maintenance','control_publication','verification_sms','messages']);
 const PERIOD=900000,DEADLINE=90000,HTTP_TIMEOUT=25000,STATE_TIMEOUT=1500;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const HEX=/^[a-f0-9]{64}$/;
@@ -41,7 +41,7 @@ function identity(value,expected) {
 export function checkedPlan(value,expected,now=Date.now()) {
  if (!exact(value,'contract,application,environment,installation_id,generation,release_digest,run_id,evaluated_at,cursor,lanes,attention')
   || !identity(value,expected) || !time(value.evaluated_at) || Math.abs(now-value.evaluated_at)>60000
-  || !count(value.cursor,8) || typeof value.attention!=='boolean' || !exact(value.lanes,LANES.join(','))) throw Error('plan_invalid');
+  || !count(value.cursor,LANES.length-1) || typeof value.attention!=='boolean' || !exact(value.lanes,LANES.join(','))) throw Error('plan_invalid');
  for (const item of Object.values(value.lanes)) {
   if (!exact(item,'remaining_due,next_due_at') || !count(item.remaining_due)
    || !(item.next_due_at===null || time(item.next_due_at))) throw Error('plan_invalid');

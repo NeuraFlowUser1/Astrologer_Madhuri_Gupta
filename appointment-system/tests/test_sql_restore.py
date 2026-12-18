@@ -18,8 +18,10 @@ class RestoreSQL(CompanyFixture,BookingFixture):
         self.operation=str(uuid4());self.external=self.db.value('SELECT appointment_system.control_snapshot();')
 
     def tearDown(self):
-        # Only the declared disconnected proof target is reset between cases.
-        self.db.sql('TRUNCATE appointment_system.control_restore_operations CASCADE;')
+        # Only the declared disconnected proof target is reset between cases; since 064 the barrier also shuts the
+        # plug, reopened here so no later case or module meets a shut plug.
+        self.db.sql('TRUNCATE appointment_system.control_restore_operations CASCADE;'
+                    'UPDATE appointment_system.plug_state SET shut=false,shut_at=NULL,shut_by=NULL,shut_reason=NULL,restored_at=NULL;')
 
     def restore(self,external=None,operation=None,role='abs_maintenance'):
         return self.db.value('SELECT appointment_system.control_restore_barrier('+literal(operation or self.operation)+','+

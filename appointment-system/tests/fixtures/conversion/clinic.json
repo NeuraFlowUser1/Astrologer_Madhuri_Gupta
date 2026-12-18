@@ -1,0 +1,524 @@
+{
+ "counts": {
+  "google_resources": {
+   "calendar_doctor-one": "active"
+  },
+  "open_reviews": 0,
+  "payment_account": "active",
+  "upcoming_bookings": {
+   "doctor-one": 2,
+   "doctor-two": 1
+  }
+ },
+ "facts": {
+  "facts": "conversion-facts/1",
+  "offer_word": {
+   "en": "programme"
+  },
+  "provider_word": {
+   "en": "doctor"
+  },
+  "providers": {
+   "doctor-one": {
+    "contact": {
+     "email": {
+      "shown": false,
+      "value": null
+     },
+     "map": {
+      "kind": "pin",
+      "label": "Example Clinic",
+      "shown": true,
+      "url": "https://maps.example.test/clinic"
+     },
+     "phone": {
+      "shown": true,
+      "value": "+919800000021"
+     },
+     "whatsapp": {
+      "shown": false,
+      "value": null
+     }
+    },
+    "direct_note": {
+     "en": "Pay at the reception desk."
+    },
+    "names": {
+     "en": "Doctor One"
+    },
+    "seller": {
+     "address": "4 Sample Street, Example Town 400001",
+     "email": "one@clinic.example.test",
+     "gstin": null,
+     "legal_name": "Doctor One Practice",
+     "phone": "+919800000001",
+     "receipt_prefix": "DO"
+    }
+   },
+   "doctor-two": {
+    "direct_note": {
+     "en": "Pay at the reception desk."
+    },
+    "names": {
+     "en": "Doctor Two"
+    },
+    "seller": {
+     "address": null,
+     "email": "two@clinic.example.test",
+     "gstin": null,
+     "legal_name": "Doctor Two Practice",
+     "phone": "+919800000022",
+     "receipt_prefix": "DT"
+    }
+   }
+  },
+  "sources": {
+   "offer_word.en": "a neutral word: the website has no offers",
+   "provider_word.en": "the website's home page",
+   "providers.doctor-one.contact": "the website's contact page",
+   "providers.doctor-one.direct_note.en": "the website's payment page",
+   "providers.doctor-one.names.en": "the website's about page",
+   "providers.doctor-one.seller.address": "the website's policy and contact pages",
+   "providers.doctor-one.seller.email": "the website's policy and contact pages",
+   "providers.doctor-one.seller.gstin": "the website's policy and contact pages",
+   "providers.doctor-one.seller.legal_name": "the website's policy and contact pages",
+   "providers.doctor-one.seller.phone": "the website's policy and contact pages",
+   "providers.doctor-one.seller.receipt_prefix": "chosen once for this provider",
+   "providers.doctor-two.direct_note.en": "the website's payment page",
+   "providers.doctor-two.names.en": "the website's about page",
+   "providers.doctor-two.seller.address": "the website's policy and contact pages",
+   "providers.doctor-two.seller.email": "the website's policy and contact pages",
+   "providers.doctor-two.seller.gstin": "the website's policy and contact pages",
+   "providers.doctor-two.seller.legal_name": "the website's policy and contact pages",
+   "providers.doctor-two.seller.phone": "the website's policy and contact pages",
+   "providers.doctor-two.seller.receipt_prefix": "chosen once for this provider"
+  }
+ },
+ "installation": {
+  "aliases": [],
+  "database_targets": {
+   "backup": {
+    "database": "bookings",
+    "host": "db.clinic.example.test",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_backup"
+   },
+   "company": {
+    "database": "bookings",
+    "host": "db.clinic.example.test",
+    "pooling": true,
+    "port": 5432,
+    "role": "abs_company"
+   },
+   "journal": {
+    "database": "bookings",
+    "host": "db.clinic.example.test",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_journal"
+   },
+   "maintenance": {
+    "database": "bookings",
+    "host": "db.clinic.example.test",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_maintenance"
+   },
+   "migration": {
+    "database": "bookings",
+    "host": "db.clinic.example.test",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_migration"
+   },
+   "staff": {
+    "database": "bookings",
+    "host": "db.clinic.example.test",
+    "pooling": true,
+    "port": 5432,
+    "role": "abs_staff"
+   },
+   "web": {
+    "database": "bookings",
+    "host": "db.clinic.example.test",
+    "pooling": true,
+    "port": 5432,
+    "role": "abs_web"
+   },
+   "worker": {
+    "database": "bookings",
+    "host": "db.clinic.example.test",
+    "pooling": false,
+    "port": 5432,
+    "role": "abs_worker"
+   }
+  },
+  "environment": "production",
+  "installation_id": "3e6a1f90-4c27-4b58-a1d3-8f5e0b2c7d64",
+  "label": "Example Clinic",
+  "origin": "https://clinic.example.test",
+  "owners": {
+   "agency_email": "support@agency.example.test",
+   "client_email": "owner@clinic.example.test"
+  },
+  "project_id": "clinic-example",
+  "providers": {
+   "calendar": "google",
+   "email": "resend",
+   "payment": "razorpay",
+   "sms": null
+  },
+  "public_contacts": [
+   {
+    "label": "Reception",
+    "phone": "+919800000020"
+   }
+  ],
+  "resource_calendars": {
+   "doctor-one": "one@clinic.example.test"
+  },
+  "resource_notifications": {
+   "doctor-one": "one@clinic.example.test",
+   "doctor-two": "two@clinic.example.test"
+  },
+  "schedule_management": [
+   "client",
+   "agency"
+  ],
+  "sender": {
+   "email": "booking@clinic.example.test",
+   "name": "Example Clinic",
+   "reply_to": "owner@clinic.example.test"
+  },
+  "surfaces": [
+   {
+    "class": "general",
+    "path": "/"
+   },
+   {
+    "class": "booking",
+    "path": "/booking"
+   },
+   {
+    "class": "company",
+    "path": "/studio"
+   },
+   {
+    "class": "enquiry",
+    "path": "/contact"
+   }
+  ],
+  "version": 1,
+  "worker": {
+   "name": "clinic-worker",
+   "origin": "https://worker.clinic.example.test"
+  }
+ },
+ "provider_login": "abs_provider",
+ "saved": {
+  "appointment_changes": "staff_discretion",
+  "booking_verification": {
+   "email": false,
+   "sms": false
+  },
+  "buffer_after_minutes": 0,
+  "buffer_before_minutes": 0,
+  "display_duration": false,
+  "email_budget": {
+   "daily": 40,
+   "rolling": 1000,
+   "verification_daily": 10,
+   "verification_rolling": 300
+  },
+  "horizon_days": 21,
+  "location": {
+   "address": "4 Sample Street, Example Town 400001",
+   "maps_url": "https://maps.example.test/clinic",
+   "name": "Example Clinic"
+  },
+  "meeting": "in_person",
+  "notice_minutes": 60,
+  "payment_methods": [
+   "online",
+   "at_clinic"
+  ],
+  "required_contacts": [
+   "phone"
+  ],
+  "resources": [
+   {
+    "id": "doctor-one",
+    "name": "Doctor One",
+    "weekly_windows": [
+     {
+      "end": "13:00",
+      "extra_starts": [
+       "13:30"
+      ],
+      "start": "10:00",
+      "start_grace_minutes": 30,
+      "weekday": 0
+     },
+     {
+      "end": "20:00",
+      "extra_starts": [
+       "20:30"
+      ],
+      "start": "18:00",
+      "start_grace_minutes": 30,
+      "weekday": 0
+     },
+     {
+      "end": "13:00",
+      "extra_starts": [
+       "13:30"
+      ],
+      "start": "10:00",
+      "start_grace_minutes": 30,
+      "weekday": 1
+     },
+     {
+      "end": "20:00",
+      "extra_starts": [
+       "20:30"
+      ],
+      "start": "18:00",
+      "start_grace_minutes": 30,
+      "weekday": 1
+     },
+     {
+      "end": "13:00",
+      "extra_starts": [
+       "13:30"
+      ],
+      "start": "10:00",
+      "start_grace_minutes": 30,
+      "weekday": 2
+     },
+     {
+      "end": "20:00",
+      "extra_starts": [
+       "20:30"
+      ],
+      "start": "18:00",
+      "start_grace_minutes": 30,
+      "weekday": 2
+     },
+     {
+      "end": "13:00",
+      "extra_starts": [
+       "13:30"
+      ],
+      "start": "10:00",
+      "start_grace_minutes": 30,
+      "weekday": 3
+     },
+     {
+      "end": "20:00",
+      "extra_starts": [
+       "20:30"
+      ],
+      "start": "18:00",
+      "start_grace_minutes": 30,
+      "weekday": 3
+     },
+     {
+      "end": "13:00",
+      "extra_starts": [
+       "13:30"
+      ],
+      "start": "10:00",
+      "start_grace_minutes": 30,
+      "weekday": 4
+     },
+     {
+      "end": "20:00",
+      "extra_starts": [
+       "20:30"
+      ],
+      "start": "18:00",
+      "start_grace_minutes": 30,
+      "weekday": 4
+     },
+     {
+      "end": "13:00",
+      "extra_starts": [
+       "13:30"
+      ],
+      "start": "10:00",
+      "start_grace_minutes": 30,
+      "weekday": 5
+     },
+     {
+      "end": "20:00",
+      "extra_starts": [
+       "20:30"
+      ],
+      "start": "18:00",
+      "start_grace_minutes": 30,
+      "weekday": 5
+     },
+     {
+      "end": "13:00",
+      "extra_starts": [
+       "13:30"
+      ],
+      "start": "10:00",
+      "start_grace_minutes": 30,
+      "weekday": 6
+     }
+    ]
+   },
+   {
+    "id": "doctor-two",
+    "name": "Doctor Two",
+    "weekly_windows": [
+     {
+      "end": "13:00",
+      "extra_starts": [
+       "13:30"
+      ],
+      "start": "10:00",
+      "start_grace_minutes": 30,
+      "weekday": 0
+     },
+     {
+      "end": "20:00",
+      "extra_starts": [
+       "20:30"
+      ],
+      "start": "18:00",
+      "start_grace_minutes": 30,
+      "weekday": 0
+     },
+     {
+      "end": "13:00",
+      "extra_starts": [
+       "13:30"
+      ],
+      "start": "10:00",
+      "start_grace_minutes": 30,
+      "weekday": 1
+     },
+     {
+      "end": "20:00",
+      "extra_starts": [
+       "20:30"
+      ],
+      "start": "18:00",
+      "start_grace_minutes": 30,
+      "weekday": 1
+     },
+     {
+      "end": "13:00",
+      "extra_starts": [
+       "13:30"
+      ],
+      "start": "10:00",
+      "start_grace_minutes": 30,
+      "weekday": 3
+     },
+     {
+      "end": "20:00",
+      "extra_starts": [
+       "20:30"
+      ],
+      "start": "18:00",
+      "start_grace_minutes": 30,
+      "weekday": 3
+     },
+     {
+      "end": "13:00",
+      "extra_starts": [
+       "13:30"
+      ],
+      "start": "10:00",
+      "start_grace_minutes": 30,
+      "weekday": 4
+     },
+     {
+      "end": "20:00",
+      "extra_starts": [
+       "20:30"
+      ],
+      "start": "18:00",
+      "start_grace_minutes": 30,
+      "weekday": 4
+     },
+     {
+      "end": "13:00",
+      "extra_starts": [
+       "13:30"
+      ],
+      "start": "10:00",
+      "start_grace_minutes": 30,
+      "weekday": 5
+     },
+     {
+      "end": "20:00",
+      "extra_starts": [
+       "20:30"
+      ],
+      "start": "18:00",
+      "start_grace_minutes": 30,
+      "weekday": 5
+     },
+     {
+      "end": "13:00",
+      "extra_starts": [
+       "13:30"
+      ],
+      "start": "10:00",
+      "start_grace_minutes": 30,
+      "weekday": 6
+     }
+    ]
+   }
+  ],
+  "services": [
+   {
+    "duration_minutes": 20,
+    "enabled": true,
+    "id": "visit-one",
+    "name": "Clinic visit",
+    "pricing": {
+     "amount_paise": 80000,
+     "kind": "fixed",
+     "maximum_questions": 1
+    },
+    "required_preparation": [],
+    "resource_id": "doctor-one"
+   },
+   {
+    "duration_minutes": 20,
+    "enabled": true,
+    "id": "visit-two",
+    "name": "Clinic visit",
+    "pricing": {
+     "amount_paise": 90000,
+     "kind": "fixed",
+     "maximum_questions": 1
+    },
+    "required_preparation": [],
+    "resource_id": "doctor-two"
+   },
+   {
+    "duration_minutes": 20,
+    "enabled": true,
+    "id": "review-two",
+    "name": "Report review",
+    "pricing": {
+     "amount_paise": 50000,
+     "kind": "fixed",
+     "maximum_questions": 1
+    },
+    "required_preparation": [],
+    "resource_id": "doctor-two"
+   }
+  ],
+  "slot_step_minutes": 20,
+  "timezone": "Asia/Kolkata",
+  "version": 2
+ }
+}

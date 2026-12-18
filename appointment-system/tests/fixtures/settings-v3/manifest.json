@@ -1,0 +1,2752 @@
+{
+ "contract": 1,
+ "ceiling_bytes": 131072,
+ "how_to_run": "Each file is one whole settings document. Read the raw text: Python runs BusinessSettings.parse(decode(bytes)); SQL runs validate_business(text::jsonb). `python` and `sql` give each side's expected answer, and they differ only where `note` says why.",
+ "naming": "valid-<rule>-<what>.json and invalid-<rule>-<what>.json; each invalid file breaks exactly one rule.",
+ "sql_stage": "validator: validate_business must answer. cast: the text cannot become jsonb, so the cast error is the refusal and the harness must count it as one.",
+ "not_judged_here": "Status moves, ids never removed or reused, completeness from her own row and one-way versions need a previous document or database rows, so the save judges them (S5, S6, S7, S12).",
+ "shared_rules_for_sql": {
+  "edge_whitespace": "A word with whitespace at either end is refused, as Python's str.strip() sees it, which includes U+00A0. btrim alone does not.",
+  "control_characters": "U+0000-U+001F and U+007F-U+009F in every string. U+200C and U+200D stay allowed.",
+  "direct_note": "One pattern on both sides, settings.py DIRECT_NOTE_RULE and direct_note_pattern(): refuse @ (also U+FE6B and U+FF20), http and www. in any case, and a run of 7 or more Unicode decimal digits. Only a Latin or Devanagari letter ends a run; anything else may sit between digits.",
+  "map_address": "Python's host rule (DNS in settings.py) and SQL's regular expression both apply in format 3."
+ },
+ "cases": [
+  {
+   "file": "invalid-c4-ages-adult-from-eleven.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "ages"
+  },
+  {
+   "file": "invalid-c4-ages-adult-from-text.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "ages"
+  },
+  {
+   "file": "invalid-c4-ages-adult-from-twenty-two.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "ages"
+  },
+  {
+   "file": "invalid-c4-ages-asked-not-boolean.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "ages"
+  },
+  {
+   "file": "invalid-c4-ages-missing-asked.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "ages"
+  },
+  {
+   "file": "invalid-c4-ages-not-an-object.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "ages"
+  },
+  {
+   "file": "invalid-c4-ages-unknown-key.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "ages"
+  },
+  {
+   "file": "invalid-c4-catalogue-label-missing-hinglish.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "site_catalogue"
+  },
+  {
+   "file": "invalid-c4-direct-note-missing-hinglish.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note"
+  },
+  {
+   "file": "invalid-c4-direct-per-phone-removed.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-c4-grid-unknown-row.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-c4-hinglish-only-with-hindi-names.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "names"
+  },
+  {
+   "file": "invalid-c4-languages-four.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "languages"
+  },
+  {
+   "file": "invalid-c4-languages-hinglish-duplicate.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "languages"
+  },
+  {
+   "file": "invalid-c4-languages-hinglish-lower-case.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "languages"
+  },
+  {
+   "file": "invalid-c4-lookup-not-text.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "lookup"
+  },
+  {
+   "file": "invalid-c4-lookup-null.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "lookup"
+  },
+  {
+   "file": "invalid-c4-lookup-unknown.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "lookup"
+  },
+  {
+   "file": "invalid-c4-message-language-hinglish-not-listed.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "message_language"
+  },
+  {
+   "file": "invalid-c4-names-missing-hinglish.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "names"
+  },
+  {
+   "file": "invalid-c4-payment-account-not-text.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "payment"
+  },
+  {
+   "file": "invalid-c4-payment-account-null.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "payment"
+  },
+  {
+   "file": "invalid-c4-payment-account-unknown.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "payment"
+  },
+  {
+   "file": "invalid-c4-payment-direct-not-boolean.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "payment"
+  },
+  {
+   "file": "invalid-c4-payment-direct-null.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "payment"
+  },
+  {
+   "file": "invalid-c4-payment-neither-route.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "payment"
+  },
+  {
+   "file": "invalid-c4-provider-word-missing-hinglish.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "provider_word"
+  },
+  {
+   "file": "invalid-c4-reminder-hours-fraction.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-c4-reminder-hours-null.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-c4-reminder-hours-one.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-c4-reminder-hours-seventy-three.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-c4-reminder-hours-text.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-c4-reminder-row-missing-channel.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-c4-reminder-row-not-boolean.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-c4-reminder-row-unknown-channel.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-c4-seller-legal-name-missing-hinglish.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-c4-shared-prefix-archived-person.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "receipt_prefix"
+  },
+  {
+   "file": "invalid-c4-shared-prefix-different-gstin.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "receipt_prefix"
+  },
+  {
+   "file": "invalid-c4-shared-prefix-different-seller.json",
+   "rule": "C4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "receipt_prefix"
+  },
+  {
+   "file": "invalid-s1-appointment-changes-unknown.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "appointment_changes"
+  },
+  {
+   "file": "invalid-s1-buffer-after-boolean.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "buffer_after_minutes"
+  },
+  {
+   "file": "invalid-s1-buffer-after-too-high.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "buffer_after_minutes"
+  },
+  {
+   "file": "invalid-s1-buffer-before-too-high.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "buffer_before_minutes"
+  },
+  {
+   "file": "invalid-s1-display-duration-not-boolean.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "display_duration"
+  },
+  {
+   "file": "invalid-s1-duplicate-key.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "python_field": "settings",
+   "note": "SQL cannot judge this: jsonb keeps the last value before any validator runs. Python refuses it only when it reads raw text (a settings file); an HTTP body has already become a dict."
+  },
+  {
+   "file": "invalid-s1-email-budget-missing-key.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-email-budget-rolling-under-daily.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "email_budget"
+  },
+  {
+   "file": "invalid-s1-email-budget-too-high.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "email_budget"
+  },
+  {
+   "file": "invalid-s1-email-budget-verification-daily-over-its-rolling.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "email_budget"
+  },
+  {
+   "file": "invalid-s1-email-budget-verification-over-daily.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "email_budget"
+  },
+  {
+   "file": "invalid-s1-email-budget-verification-over-rolling.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "email_budget"
+  },
+  {
+   "file": "invalid-s1-email-required-without-verification.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "required_contacts"
+  },
+  {
+   "file": "invalid-s1-exponent-number.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "python_field": "settings",
+   "note": "SQL cannot judge this: jsonb turns 2.1e1 into 21 before any validator runs, so it sees a valid number. The value stored is the same."
+  },
+  {
+   "file": "invalid-s1-fractional-number.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-horizon-too-high.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "horizon_days"
+  },
+  {
+   "file": "invalid-s1-horizon-zero.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "horizon_days"
+  },
+  {
+   "file": "invalid-s1-location-address-too-long.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "location"
+  },
+  {
+   "file": "invalid-s1-location-control-character.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "control_characters"
+  },
+  {
+   "file": "invalid-s1-location-missing-for-in-person.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-location-missing-key.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-location-name-leading-space.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "location"
+  },
+  {
+   "file": "invalid-s1-location-name-too-long.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "location"
+  },
+  {
+   "file": "invalid-s1-location-object-without-in-person.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "location"
+  },
+  {
+   "file": "invalid-s1-location-unknown-key.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-location-url-bad-port.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "location"
+  },
+  {
+   "file": "invalid-s1-location-url-host-ends-with-hyphen.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "location"
+  },
+  {
+   "file": "invalid-s1-location-url-inner-space.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "location"
+  },
+  {
+   "file": "invalid-s1-location-url-other-port.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "location"
+  },
+  {
+   "file": "invalid-s1-location-url-plain-http.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "location"
+  },
+  {
+   "file": "invalid-s1-location-url-with-user.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "location"
+  },
+  {
+   "file": "invalid-s1-meeting-unknown.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "meeting"
+  },
+  {
+   "file": "invalid-s1-missing-booking-verification.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-buffer-after-minutes.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-buffer-before-minutes.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-display-duration.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-email-budget.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-horizon-days.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-languages.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-location.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-meeting.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-messages.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-notice-minutes.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-offer-word.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-offers.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-provider-word.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-providers.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-required-contacts.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-services.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-site.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-slot-step-minutes.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-timezone.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-missing-version.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "version"
+  },
+  {
+   "file": "invalid-s1-not-an-object.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "version"
+  },
+  {
+   "file": "invalid-s1-notice-negative.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "notice_minutes"
+  },
+  {
+   "file": "invalid-s1-notice-too-high.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "notice_minutes"
+  },
+  {
+   "file": "invalid-s1-required-contacts-duplicate.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "required_contacts"
+  },
+  {
+   "file": "invalid-s1-required-contacts-unknown.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "required_contacts"
+  },
+  {
+   "file": "invalid-s1-slot-step-not-multiple-of-five.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "slot_step_minutes"
+  },
+  {
+   "file": "invalid-s1-slot-step-too-high.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "slot_step_minutes"
+  },
+  {
+   "file": "invalid-s1-slot-step-too-low.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "slot_step_minutes"
+  },
+  {
+   "file": "invalid-s1-timezone-not-text.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-timezone-unknown.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "timezone"
+  },
+  {
+   "file": "invalid-s1-unknown-key.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-v2-payment-methods-key.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-v2-resources-key.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-v2-weekly-windows-key.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-verification-email-not-boolean.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "booking_verification"
+  },
+  {
+   "file": "invalid-s1-verification-email-without-email-contact.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "required_contacts"
+  },
+  {
+   "file": "invalid-s1-verification-missing-sms.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s1-verification-sms-not-boolean.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "booking_verification"
+  },
+  {
+   "file": "invalid-s1-version-as-text.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "version"
+  },
+  {
+   "file": "invalid-s1-version-four.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "version"
+  },
+  {
+   "file": "invalid-s1-version-fractional.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings",
+   "note": "jsonb keeps 3.0, and 3.0 = 3 as jsonb: SQL must compare with bounded_integer, not with =."
+  },
+  {
+   "file": "invalid-s1-version-true.json",
+   "rule": "S1",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "version"
+  },
+  {
+   "file": "invalid-s2-broken-text.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "cast",
+   "python_field": "settings",
+   "note": "SQL refuses at the jsonb cast, before the validator."
+  },
+  {
+   "file": "invalid-s2-control-c1-in-note.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "control_characters"
+  },
+  {
+   "file": "invalid-s2-control-delete-in-name.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "control_characters"
+  },
+  {
+   "file": "invalid-s2-control-in-offer-name.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "control_characters"
+  },
+  {
+   "file": "invalid-s2-control-newline-in-name.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "control_characters"
+  },
+  {
+   "file": "invalid-s2-control-nul.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "cast",
+   "python_field": "control_characters",
+   "note": "SQL refuses at the jsonb cast, before the validator."
+  },
+  {
+   "file": "invalid-s2-control-tab-in-word.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "control_characters"
+  },
+  {
+   "file": "invalid-s2-direct-note-empty.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note"
+  },
+  {
+   "file": "invalid-s2-direct-note-extra-language.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note"
+  },
+  {
+   "file": "invalid-s2-direct-note-missing-language.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note"
+  },
+  {
+   "file": "invalid-s2-direct-note-too-long.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note"
+  },
+  {
+   "file": "invalid-s2-languages-duplicate.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "languages"
+  },
+  {
+   "file": "invalid-s2-languages-empty.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "languages"
+  },
+  {
+   "file": "invalid-s2-languages-not-a-list.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "languages"
+  },
+  {
+   "file": "invalid-s2-languages-unknown.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "languages"
+  },
+  {
+   "file": "invalid-s2-offer-name-missing-language.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "names"
+  },
+  {
+   "file": "invalid-s2-offer-name-too-long.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "names"
+  },
+  {
+   "file": "invalid-s2-offer-word-extra-language.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "offer_word"
+  },
+  {
+   "file": "invalid-s2-offer-word-missing-language.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "offer_word"
+  },
+  {
+   "file": "invalid-s2-offer-word-too-long.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "offer_word"
+  },
+  {
+   "file": "invalid-s2-provider-name-empty.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "names"
+  },
+  {
+   "file": "invalid-s2-provider-name-extra-language.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "names"
+  },
+  {
+   "file": "invalid-s2-provider-name-leading-space.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "names"
+  },
+  {
+   "file": "invalid-s2-provider-name-missing-language.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "names"
+  },
+  {
+   "file": "invalid-s2-provider-name-not-text.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "names"
+  },
+  {
+   "file": "invalid-s2-provider-name-too-long.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "names"
+  },
+  {
+   "file": "invalid-s2-provider-name-trailing-no-break-space.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "names"
+  },
+  {
+   "file": "invalid-s2-provider-word-empty.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "provider_word"
+  },
+  {
+   "file": "invalid-s2-provider-word-extra-language.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "provider_word"
+  },
+  {
+   "file": "invalid-s2-provider-word-missing-language.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "provider_word"
+  },
+  {
+   "file": "invalid-s2-provider-word-too-long.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "provider_word"
+  },
+  {
+   "file": "invalid-s2-service-name-missing-language.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "names"
+  },
+  {
+   "file": "invalid-s2-service-name-too-long.json",
+   "rule": "S2",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "names"
+  },
+  {
+   "file": "invalid-s3-site-missing-switch.json",
+   "rule": "S3",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "site"
+  },
+  {
+   "file": "invalid-s3-site-switch-not-boolean.json",
+   "rule": "S3",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "site"
+  },
+  {
+   "file": "invalid-s3-site-unknown-switch.json",
+   "rule": "S3",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "site"
+  },
+  {
+   "file": "invalid-s4-channel-not-boolean.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-channels-missing-channel.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-channels-unknown-channel.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-code-daily-limit-fraction.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s4-code-daily-limit-missing.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-code-daily-limit-too-high.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-code-daily-limit-zero.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-daily-limit-missing.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-daily-limit-text.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-daily-limit-too-high.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-daily-limit-zero.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-grid-cell-not-boolean.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-grid-missing-channel.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-grid-missing-kind.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-grid-unknown-channel.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-grid-unknown-kind.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-messages-unknown-key.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-team-copy-missing.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s4-team-copy-not-boolean.json",
+   "rule": "S4",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "messages"
+  },
+  {
+   "file": "invalid-s5-booking-not-boolean.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "providers"
+  },
+  {
+   "file": "invalid-s5-cancellation-free-until-without-hours.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "cancellation"
+  },
+  {
+   "file": "invalid-s5-cancellation-hours-boolean.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "cancellation"
+  },
+  {
+   "file": "invalid-s5-cancellation-missing-hours.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "cancellation"
+  },
+  {
+   "file": "invalid-s5-cancellation-one-change-other-hours.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "cancellation"
+  },
+  {
+   "file": "invalid-s5-cancellation-rule-unknown.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "cancellation"
+  },
+  {
+   "file": "invalid-s5-cancellation-talk-with-hours.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "cancellation"
+  },
+  {
+   "file": "invalid-s5-cancellation-unknown-key.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "cancellation"
+  },
+  {
+   "file": "invalid-s5-direct-note-at-sign-full-width.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-at-sign-hindi.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-at-sign-small.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-at-sign.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-digit-run-arabic.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-digit-run-bengali.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-digit-run-devanagari.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-digit-run-full-width.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-digit-run-mixed-scripts.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-digit-run-with-brackets.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-digit-run-with-dots.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-digit-run-with-en-dash.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-digit-run-with-hyphens.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-digit-run-with-mixed-gaps.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-digit-run-with-no-break-space.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-digit-run-with-slashes.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-digit-run-with-spaces.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-digit-run.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-http-capitals.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-http.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-www-capitals.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-direct-note-www.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "direct_note_content"
+  },
+  {
+   "file": "invalid-s5-id-capitals.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "provider_id"
+  },
+  {
+   "file": "invalid-s5-id-default.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "provider_id"
+  },
+  {
+   "file": "invalid-s5-id-duplicate.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "providers"
+  },
+  {
+   "file": "invalid-s5-id-starts-with-hyphen.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "provider_id"
+  },
+  {
+   "file": "invalid-s5-id-too-long.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "provider_id"
+  },
+  {
+   "file": "invalid-s5-message-language-missing.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "providers"
+  },
+  {
+   "file": "invalid-s5-message-language-not-listed.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "message_language"
+  },
+  {
+   "file": "invalid-s5-message-language-not-text.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "message_language"
+  },
+  {
+   "file": "invalid-s5-message-language-unknown.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "message_language"
+  },
+  {
+   "file": "invalid-s5-payment-missing-note.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "payment"
+  },
+  {
+   "file": "invalid-s5-payment-online-not-boolean.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "payment"
+  },
+  {
+   "file": "invalid-s5-payment-unknown-key.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "payment"
+  },
+  {
+   "file": "invalid-s5-provider-missing-key.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "providers"
+  },
+  {
+   "file": "invalid-s5-provider-not-an-object.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "providers"
+  },
+  {
+   "file": "invalid-s5-provider-unknown-key.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "providers"
+  },
+  {
+   "file": "invalid-s5-providers-empty.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "providers"
+  },
+  {
+   "file": "invalid-s5-providers-not-a-list.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "providers"
+  },
+  {
+   "file": "invalid-s5-self-service-missing-switch.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "self_service"
+  },
+  {
+   "file": "invalid-s5-self-service-not-boolean.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "self_service"
+  },
+  {
+   "file": "invalid-s5-self-service-unknown-switch.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "self_service"
+  },
+  {
+   "file": "invalid-s5-seller-address-one-language.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-address-too-long.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-email-capitals.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-email-not-ascii.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-email-null.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-email-without-dot.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-gstin-lower-case.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-gstin-malformed.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-legal-name-empty.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-legal-name-missing-language.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-legal-name-too-long.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-legal-name-trailing-space.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-missing-address.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-missing-gstin.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-missing.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "providers"
+  },
+  {
+   "file": "invalid-s5-seller-not-an-object.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-phone-null.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-phone-with-spaces.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-phone-without-plus.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-receipt-prefix-empty.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-receipt-prefix-lower-case.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-receipt-prefix-too-long.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-seller-unknown-key.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "seller"
+  },
+  {
+   "file": "invalid-s5-shown-not-boolean.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "shown"
+  },
+  {
+   "file": "invalid-s5-shown-while-archived.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "shown"
+  },
+  {
+   "file": "invalid-s5-shown-while-draft.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "shown"
+  },
+  {
+   "file": "invalid-s5-status-not-text.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "status"
+  },
+  {
+   "file": "invalid-s5-status-unknown.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "status"
+  },
+  {
+   "file": "invalid-s5-too-many-providers.json",
+   "rule": "S5",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "providers"
+  },
+  {
+   "file": "invalid-s6-duration-not-multiple-of-five.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "duration_minutes"
+  },
+  {
+   "file": "invalid-s6-duration-too-long.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "duration_minutes"
+  },
+  {
+   "file": "invalid-s6-duration-too-short.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "duration_minutes"
+  },
+  {
+   "file": "invalid-s6-preparation-duplicate.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "required_preparation"
+  },
+  {
+   "file": "invalid-s6-preparation-unknown.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "required_preparation"
+  },
+  {
+   "file": "invalid-s6-pricing-amount-too-high.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "amount_paise"
+  },
+  {
+   "file": "invalid-s6-pricing-amount-zero.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "amount_paise"
+  },
+  {
+   "file": "invalid-s6-pricing-fixed-with-questions.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "pricing"
+  },
+  {
+   "file": "invalid-s6-pricing-kind-unknown.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "pricing"
+  },
+  {
+   "file": "invalid-s6-pricing-missing-key.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s6-pricing-questions-too-high.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "maximum_questions"
+  },
+  {
+   "file": "invalid-s6-pricing-total-too-high.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "pricing"
+  },
+  {
+   "file": "invalid-s6-service-bad-id.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "service_id"
+  },
+  {
+   "file": "invalid-s6-service-enabled-not-boolean.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings"
+  },
+  {
+   "file": "invalid-s6-service-id-duplicate.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "services"
+  },
+  {
+   "file": "invalid-s6-service-missing-provider.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "services"
+  },
+  {
+   "file": "invalid-s6-service-not-an-object.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "services"
+  },
+  {
+   "file": "invalid-s6-service-provider-not-text.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "provider_id"
+  },
+  {
+   "file": "invalid-s6-service-unknown-provider.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "provider_id"
+  },
+  {
+   "file": "invalid-s6-service-v2-name-key.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "services"
+  },
+  {
+   "file": "invalid-s6-service-v2-resource-key.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "services"
+  },
+  {
+   "file": "invalid-s6-services-empty.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "services"
+  },
+  {
+   "file": "invalid-s6-services-not-a-list.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "services"
+  },
+  {
+   "file": "invalid-s6-too-many-services.json",
+   "rule": "S6",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "services"
+  },
+  {
+   "file": "invalid-s7-no-provider-active-and-shown.json",
+   "rule": "S7",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "no_provider_shown"
+  },
+  {
+   "file": "invalid-s7-only-provider-hidden.json",
+   "rule": "S7",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "no_provider_shown"
+  },
+  {
+   "file": "invalid-s8-offer-bad-id.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "offer_id"
+  },
+  {
+   "file": "invalid-s8-offer-enabled-not-boolean.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "offers"
+  },
+  {
+   "file": "invalid-s8-offer-id-duplicate.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "offers"
+  },
+  {
+   "file": "invalid-s8-offer-missing-key.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "offers"
+  },
+  {
+   "file": "invalid-s8-offer-not-an-object.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "offers"
+  },
+  {
+   "file": "invalid-s8-offer-unknown-key.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "offers"
+  },
+  {
+   "file": "invalid-s8-offers-not-a-list.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "offers"
+  },
+  {
+   "file": "invalid-s8-teacher-duplicate.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "teachers"
+  },
+  {
+   "file": "invalid-s8-teacher-enabled-not-boolean.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "teachers"
+  },
+  {
+   "file": "invalid-s8-teacher-not-an-object.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "teachers"
+  },
+  {
+   "file": "invalid-s8-teacher-provider-not-text.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "teachers"
+  },
+  {
+   "file": "invalid-s8-teacher-unknown-key.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "teachers"
+  },
+  {
+   "file": "invalid-s8-teacher-unknown-provider.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "teachers"
+  },
+  {
+   "file": "invalid-s8-teachers-empty.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "teachers"
+  },
+  {
+   "file": "invalid-s8-teachers-not-a-list.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "teachers"
+  },
+  {
+   "file": "invalid-s8-too-many-offers.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "offers"
+  },
+  {
+   "file": "invalid-s8-too-many-teachers.json",
+   "rule": "S8",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "teachers"
+  },
+  {
+   "file": "invalid-s9-over-the-ceiling.json",
+   "rule": "S9",
+   "python": "refuse",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "python_field": "settings",
+   "canonical_bytes": 195206,
+   "jsonb_text_bytes": 204170
+  },
+  {
+   "file": "valid-c4-ages-asked.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c4-ages-highest.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c4-ages-lowest.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c4-english-and-hinglish.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c4-every-new-member.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c4-hinglish-only.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c4-lookup-code.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c4-lookup-name-phone.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c4-payment-both-routes.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "note": "RD-88: the visitor may pay online now or at the visit."
+  },
+  {
+   "file": "valid-c4-payment-direct-only.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c4-payment-online-only.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c4-payment-own-account.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c4-payment-website-account.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "note": "RD-90: two people paid into the website's one account."
+  },
+  {
+   "file": "valid-c4-reminder-email-only.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c4-reminder-hours-highest.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c4-reminder-hours-lowest.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c4-shared-prefix-one-seller.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "note": "RD-90: one receipt prefix for two people is one seller's one series, allowed while the seller details are equal."
+  },
+  {
+   "file": "valid-c4-three-languages-catalogue-and-reviews.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-c4-three-languages.json",
+   "rule": "C4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "note": "Hinglish is `hi-Latn` (RD-95): every words map carries it."
+  },
+  {
+   "file": "valid-s1-email-verification.json",
+   "rule": "S1",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s1-highest-bounds.json",
+   "rule": "S1",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s1-in-person.json",
+   "rule": "S1",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s1-internal-meeting.json",
+   "rule": "S1",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s1-lowest-bounds.json",
+   "rule": "S1",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s1-minimal-no-offers.json",
+   "rule": "S1",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s1-no-required-contacts.json",
+   "rule": "S1",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s1-verification-sms-on.json",
+   "rule": "S1",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "note": "Under format 3 `sms` is the owner's switch for the visitor's phone code (054, R17); versions 1 and 2 keep it off."
+  },
+  {
+   "file": "valid-s2-english-first.json",
+   "rule": "S2",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s2-joiner-inside-hindi-name.json",
+   "rule": "S2",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "note": "U+200D (a format character Hindi text needs) is not a control character. SQL must not use a test that catches it."
+  },
+  {
+   "file": "valid-s2-longest-words.json",
+   "rule": "S2",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s2-one-language-en.json",
+   "rule": "S2",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s2-one-language-hi.json",
+   "rule": "S2",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s3-switches-off.json",
+   "rule": "S3",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s4-limits-highest.json",
+   "rule": "S4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s4-limits-lowest-and-team-copy.json",
+   "rule": "S4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s4-messages-off.json",
+   "rule": "S4",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s5-cancellation-rules.json",
+   "rule": "S5",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s5-direct-note-digit-groups-apart.json",
+   "rule": "S5",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s5-direct-note-hindi-words-split-the-digits.json",
+   "rule": "S5",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "note": "Only a letter ends a run. A Devanagari letter is one, and so is a word's vowel sign."
+  },
+  {
+   "file": "valid-s5-direct-note-long-number-is-split-by-words.json",
+   "rule": "S5",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s5-direct-note-six-digits.json",
+   "rule": "S5",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s5-message-language-en.json",
+   "rule": "S5",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s5-provider-states.json",
+   "rule": "S5",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s5-seller-every-field.json",
+   "rule": "S5",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s6-every-preparation-field.json",
+   "rule": "S6",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s6-per-question-pricing.json",
+   "rule": "S6",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s6-second-person.json",
+   "rule": "S6",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "note": "A pair service asks for a second person (format 3 only; 052 settings_service_valid)."
+  },
+  {
+   "file": "valid-s6-switched-off-service-of-archived-provider.json",
+   "rule": "S6",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s7-shown-without-enabled-service.json",
+   "rule": "S7",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "note": "S7's other half needs her own row, so the save judges it, not the validator."
+  },
+  {
+   "file": "valid-s8-five-teachers.json",
+   "rule": "S8",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s8-teachers-not-active-or-not-shown.json",
+   "rule": "S8",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator"
+  },
+  {
+   "file": "valid-s9-largest-realistic.json",
+   "rule": "S9",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "canonical_bytes": 121726,
+   "jsonb_text_bytes": 130690
+  },
+  {
+   "file": "valid-s9-size-between-the-two-measures.json",
+   "rule": "S9",
+   "python": "accept",
+   "sql": "refuse",
+   "sql_stage": "validator",
+   "note": "Python accepts and SQL refuses: each side keeps today's measure (S9). Python counts compact canonical bytes; SQL counts jsonb text, which adds a space after every comma and colon. The database is the judge.",
+   "canonical_bytes": 122138,
+   "jsonb_text_bytes": 131102
+  },
+  {
+   "file": "valid-spec-example.json",
+   "rule": "S1-S8",
+   "python": "accept",
+   "sql": "accept",
+   "sql_stage": "validator",
+   "note": "The example of the specification, section 2, word for word, with the members S4 and S5 have required since 052 and 054: the three `messages` keys, her `message_language` and her `seller`."
+  }
+ ]
+}

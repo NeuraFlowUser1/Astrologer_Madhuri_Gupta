@@ -3,7 +3,9 @@ import json,shutil,subprocess,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 from tools.install.package import build,verify,install,identical,PackageError,INTENT
-from .fixtures import installation,business
+# Chunk 03 (plan section 8.1): a website is installed with a format 3 document (the engine refuses 1 and 2).
+from .fixtures import installation
+from .format_3_twin import business_3
 
 class PackageTests(unittest.TestCase):
     def setUp(self):
@@ -11,17 +13,17 @@ class PackageTests(unittest.TestCase):
         self.source=self.root/'master';(self.source/'engine/appointment_system').mkdir(parents=True)
         (self.source/'engine/appointment_system/application.py').write_text('VALUE=1\n')
         (self.source/'requirements.txt').write_text('fastapi==0.142.2\n')
-        self.release=build(self.source)
+        self.release=build(self.source,release='2.0.0-rc.1',test_copy=True)
         self.target=self.root/'client';self.target.mkdir()
         subprocess.run(['git','init','-q',str(self.target)],check=True)
         settings=self.target/'appointment-settings';settings.mkdir()
-        (settings/'project.json').write_text(json.dumps(installation()));(settings/'business-settings.json').write_text(json.dumps(business()))
+        (settings/'project.json').write_text(json.dumps(installation()));(settings/'business-settings.json').write_text(json.dumps(business_3()))
         self.options=dict(expected_root=self.target,installation_id=installation()['installation_id'],project_id=installation()['project_id'])
 
     def run_install(self,**changes):return install(self.source,self.target,**(self.options|changes))
 
     def test_releases_are_deterministic_and_all_copies_match(self):
-        self.assertEqual(build(self.source),self.release)
+        self.assertEqual(build(self.source,release='2.0.0-rc.1',test_copy=True),self.release)
         report=self.run_install();self.assertEqual(report['status'],'installed')
         self.assertEqual(identical(self.source,self.target/'appointment-system'),self.release['content_digest'])
         self.assertEqual(self.run_install()['status'],'existing')
@@ -29,7 +31,7 @@ class PackageTests(unittest.TestCase):
     def test_unrelated_dirty_files_and_settings_are_preserved_on_upgrade(self):
         page=self.target/'website.html';page.write_text('existing user work')
         settings=(self.target/'appointment-settings/project.json').read_bytes();self.run_install()
-        (self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');build(self.source,release='1.0.0-rc.2')
+        (self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');build(self.source,release='2.0.0-rc.2',test_copy=True)
         with self.assertRaises(PackageError):self.run_install()
         report=self.run_install(upgrade=True)
         self.assertEqual(page.read_text(),'existing user work');self.assertEqual((self.target/'appointment-settings/project.json').read_bytes(),settings)
@@ -41,7 +43,7 @@ class PackageTests(unittest.TestCase):
         application.write_text('VALUE=1\n');extra=self.source/'engine/appointment_system/extra.py';extra.write_text('VALUE=3')
         with self.assertRaises(PackageError):verify(self.source)
         extra.unlink();(self.source/'.env').write_text('synthetic private setting')
-        with self.assertRaises(PackageError):build(self.source)
+        with self.assertRaises(PackageError):build(self.source,release='2.0.0-rc.1',test_copy=True)
 
     def test_manifest_duplicates_boolean_contracts_and_path_traversal_are_rejected(self):
         path=self.source/'release.json';original=path.read_text()
@@ -63,7 +65,7 @@ class PackageTests(unittest.TestCase):
         link=self.root/'linked';link.symlink_to(self.target,target_is_directory=True)
         with self.assertRaises(PackageError):install(self.source,link,**(self.options|{'expected_root':link}))
         (self.source/'engine/appointment_system/link.py').symlink_to(self.source/'engine/appointment_system/application.py')
-        with self.assertRaises(PackageError):build(self.source)
+        with self.assertRaises(PackageError):build(self.source,release='2.0.0-rc.1',test_copy=True)
 
     def test_wrong_installation_missing_settings_and_unrecognized_package_are_rejected(self):
         with self.assertRaises(PackageError):self.run_install(project_id='foreign-project')
@@ -75,8 +77,8 @@ class PackageTests(unittest.TestCase):
     def test_interrupted_upgrade_resumes_before_or_after_old_directory_move(self):
         for before_move in (True,False):
             if (self.target/'appointment-system').exists():shutil.rmtree(self.target/'appointment-system')
-            (self.source/'engine/appointment_system/application.py').write_text('VALUE=1\n');build(self.source);self.run_install()
-            (self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');build(self.source,release='1.0.0-rc.2')
+            (self.source/'engine/appointment_system/application.py').write_text('VALUE=1\n');build(self.source,release='2.0.0-rc.1',test_copy=True);self.run_install()
+            (self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');build(self.source,release='2.0.0-rc.2',test_copy=True)
             import os
             replace=os.replace
             def power_outage(source,target):
@@ -90,7 +92,7 @@ class PackageTests(unittest.TestCase):
             self.assertFalse((self.target/INTENT).exists());identical(self.source,self.target/'appointment-system')
 
     def test_failed_activation_restores_previous_package(self):
-        self.run_install();(self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');build(self.source,release='1.0.0-rc.2')
+        self.run_install();(self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');build(self.source,release='2.0.0-rc.2',test_copy=True)
         import os
         replace=os.replace
         def fail_stage(source,target):
@@ -109,7 +111,7 @@ class PackageTests(unittest.TestCase):
 
     def test_changed_settings_during_staging_preserve_previous_package_and_user_work(self):
         self.run_install();owner=self.target/'owner-page.txt';owner.write_text('Preserve this page')
-        (self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');build(self.source,release='1.0.0-rc.2')
+        (self.source/'engine/appointment_system/application.py').write_text('VALUE=2\n');build(self.source,release='2.0.0-rc.2',test_copy=True)
         copy=shutil.copyfile;changed=False
         def change_settings(source,target):
             nonlocal changed

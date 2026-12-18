@@ -3,9 +3,27 @@ from pathlib import Path
 import contextlib,io,json,runpy,shutil,subprocess,sys,tempfile,unittest
 from unittest.mock import patch
 from tools.install.package import build,install,verify,PackageError
-from tools.install.host import prepare as entry
+from tools.install.host import prepare as entry,ENTRIES
 from tools.install import source
-from .fixtures import installation,business
+from .fixtures import installation
+from .format_3_twin import business_3
+
+# The booking entry that 1.x generated (no 503 fall-back), as `tools/install/host.py` wrote it in 1.2.0-rc.4.
+OLD_ENTRY = '''"""Project-contained appointment application; no account work runs on import."""
+import os
+import sys
+from pathlib import Path
+
+entry = Path(__file__).absolute()
+if any(path.is_symlink() for path in (entry, *entry.parents)):
+    raise RuntimeError("Project entry point links are forbidden.")
+project = entry.parents[1]
+package = project / "appointment-system"
+sys.path[:0] = [str(package), str(package / "engine")]
+from appointment_system.runtime import create_application
+
+app = create_application(project / "appointment-settings/project.json", dict(os.environ))
+'''
 
 
 class HostingSource(unittest.TestCase):
@@ -14,10 +32,11 @@ class HostingSource(unittest.TestCase):
   self.master=self.root/'master';(self.master/'engine/appointment_system').mkdir(parents=True)
   (self.master/'engine/appointment_system/runtime.py').write_text('SYNTHETIC=1\n')
   (self.master/'engine/appointment_system/application.py').write_text('SYNTHETIC=1\n')
-  (self.master/'requirements.txt').write_text('synthetic-package==1\n');build(self.master)
+  (self.master/'requirements.txt').write_text('synthetic-package==1\n');build(self.master,release='2.0.0-rc.1',test_copy=True)
   self.project=self.root/'client';self.project.mkdir();subprocess.run(['git','init','-q',str(self.project)],check=True)
   settings=self.project/'appointment-settings';settings.mkdir()
-  (settings/'project.json').write_text(json.dumps(installation()));(settings/'business-settings.json').write_text(json.dumps(business()))
+  # Chunk 03 (plan section 8.1, J10; row VP-2): the engine reads a format 3 document only, so the installed copy gets one.
+  (settings/'project.json').write_text(json.dumps(installation()));(settings/'business-settings.json').write_text(json.dumps(business_3()))
   install(self.master,self.project,expected_root=self.project,installation_id=installation()['installation_id'],project_id=installation()['project_id'])
   entry(self.project,expected_root=self.project)
   for name,body in [('requirements.txt','-r appointment-system/requirements.txt\n'),('package.json','{}'),('vercel.json','{}'),('index.html','Synthetic website')]:
@@ -76,6 +95,36 @@ class HostingSource(unittest.TestCase):
   (self.project/'api/index.py').write_text('import old_backend\n')
   with self.assertRaises(PackageError):self.run_export()
 
+ def test_an_edited_or_missing_public_read_entry_is_not_exported(self):
+  read=self.project/'api/public-read.py';original=read.read_text()
+  read.write_text('from appointment_system.runtime import create_application\n')
+  with self.assertRaisesRegex(PackageError,'contained engine'):self.run_export()
+  read.unlink()
+  with self.assertRaises(PackageError):self.run_export()
+  read.write_text(original);self.names.remove('api/public-read.py');self.save()
+  with self.assertRaisesRegex(PackageError,'incomplete'):self.run_export()
+  self.assertEqual(self.created,[])
+
+ def test_the_openings_entry_is_required_and_drift_checked_like_the_others(self):
+  # Booking panel A3: `REQUIRED` gains `api/openings.py` (C4), and the export knows each current generated text.
+  self.assertTrue({'api/index.py','api/public-read.py','api/openings.py'}<=source.REQUIRED)
+  self.assertEqual(sorted(ENTRIES),['index.py','openings.py','public-read.py'])
+  openings=self.project/'api/openings.py';original=openings.read_text()
+  openings.write_text(original.replace('create_public_read','create_application'))
+  with self.assertRaisesRegex(PackageError,'contained engine'):self.run_export()
+  openings.unlink()
+  with self.assertRaises(PackageError):self.run_export()
+  openings.write_text(original);self.names.remove('api/openings.py');self.save()
+  with self.assertRaisesRegex(PackageError,'incomplete'):self.run_export()
+  self.assertEqual(self.created,[])
+
+ def test_the_older_unguarded_booking_entry_is_not_exported(self):
+  # The 1.x entry (`tools/install/host.py` of 1.2.0-rc.4, copied here word for word): it loads the application
+  # without the 503 fall-back that session 2.3 (C21) added, so the export refuses it as drift.
+  (self.project/'api/index.py').write_text(OLD_ENTRY)
+  with self.assertRaisesRegex(PackageError,'contained engine'):self.run_export()
+  self.assertEqual(self.created,[])
+
  def test_changed_engine_manifest_is_rejected(self):
   (self.project/'appointment-system/engine/appointment_system/runtime.py').write_text('CHANGED=2\n')
   with self.assertRaises(PackageError):self.run_export()
@@ -87,7 +136,7 @@ class HostingSource(unittest.TestCase):
    result=original(root,name,destination)
    if name=='vercel.json':
     (root/'appointment-system/engine/appointment_system/runtime.py').write_text('UPGRADED=2\n')
-    build(root/'appointment-system',release='1.0.0-rc.2')
+    build(root/'appointment-system',release='2.0.0-rc.2',test_copy=True)
    return result
   with patch.object(source,'copy_checked',side_effect=upgrade),self.assertRaisesRegex(PackageError,'changed'):
    self.run_export()
@@ -103,6 +152,50 @@ class HostingSource(unittest.TestCase):
   with patch.object(sys,'argv',arguments),self.assertRaises(SystemExit) as error:
    runpy.run_module('tools.install.source',run_name='__main__')
   self.assertNotIn('synthetic-do-not-print',str(error.exception));self.assertIn('preparation refused',str(error.exception))
+
+ def test_the_entry_command_prints_only_its_result_and_refuses_an_edited_entry_plainly(self):
+  arguments=['host',str(self.project),'--expected-root',str(self.project)]
+  output=io.StringIO()
+  with patch.object(sys,'argv',arguments),contextlib.redirect_stdout(output):
+   runpy.run_module('tools.install.host',run_name='__main__')
+  # Chunk 04 D2: the answer also says whether the website's vercel.json forwards /admin (this one, `{}`, does not).
+  self.assertEqual(json.loads(output.getvalue())|{'release_digest':None},{'status':'existing','entry':'api/index.py',
+   'public_read_entry':'api/public-read.py','openings_entry':'api/openings.py','release_digest':None,'admin_forwarding':False,
+   'google_repair_forwarding':False})
+  (self.project/'api/public-read.py').write_text('import synthetic_do_not_print\n')
+  with patch.object(sys,'argv',arguments),self.assertRaises(SystemExit) as error:
+   runpy.run_module('tools.install.host',run_name='__main__')
+  self.assertIn('Host preparation refused',str(error.exception));self.assertNotIn('synthetic_do_not_print',str(error.exception))
+
+ def test_a_file_that_changes_while_it_is_copied_is_refused(self):
+  real=self.project/'index.html'
+  class Moving(type(real)):
+   calls=0
+   def stat(self,**kwargs):
+    Moving.calls+=1;value=real.stat();return type('Stat',(),{'st_dev':value.st_dev,'st_ino':value.st_ino,'st_size':value.st_size,
+     'st_mtime_ns':value.st_mtime_ns+Moving.calls})()
+  destination=self.root/'copy-target';destination.mkdir()
+  with patch.object(source,'regular',return_value=Moving(real)),self.assertRaisesRegex(PackageError,'changed during'):
+   source.copy_checked(self.project,'index.html',destination)
+
+ def test_a_website_list_or_identity_that_differs_in_the_copy_removes_the_export(self):
+  original=source.copy_checked
+  def relisted(root,name,destination):
+   result=original(root,name,destination)
+   if name=='vercel.json':self.names.remove('index.html');self.save()
+   return result
+  with patch.object(source,'copy_checked',side_effect=relisted),self.assertRaisesRegex(PackageError,'website manifest changed'):
+   self.run_export()
+  self.assertFalse(self.created[-1].exists())
+  self.names.append('index.html');self.save()
+  def renamed(root,name,destination):
+   result=original(root,name,destination)
+   if name=='appointment-settings/project.json':
+    (destination/name).write_text(json.dumps(installation()|{'label':'Another synthetic practice'}))
+   return result
+  with patch.object(source,'copy_checked',side_effect=renamed),self.assertRaisesRegex(PackageError,'identity changed'):
+   self.run_export()
+  self.assertFalse(self.created[-1].exists())
 
  def test_editing_an_earlier_file_while_copying_removes_the_incomplete_export(self):
   original=source.copy_checked

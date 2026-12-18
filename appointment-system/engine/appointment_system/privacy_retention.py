@@ -11,6 +11,7 @@ class PrivacyDatabase(RecoveryDatabase):
     def freeze(self,operation,record):return self.call('SELECT appointment_system.privacy_freeze(%s,%s)',(operation,Jsonb(record)))
     def attach(self,operation,proof):
         return self.call('SELECT appointment_system.control_privacy_attach_export(%s,%s,%s,%s,%s)',(operation,proof['sequence'],proof['entry_hash'],proof['head_hash'],proof['file_id']))
+    def due(self):return self.call('SELECT appointment_system.privacy_due()')
     def required_sequence(self):return self.call('SELECT appointment_system.privacy_required_sequence()')
     def replay_apply(self,restore,operation):return self.call('SELECT appointment_system.control_privacy_replay_apply(%s,%s)',(restore,operation))
     def apply(self,operation):return self.call('SELECT appointment_system.control_privacy_apply(%s)',(operation,))

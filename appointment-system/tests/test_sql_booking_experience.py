@@ -2,6 +2,7 @@
 from copy import deepcopy
 from .test_sql_booking import BookingFixture
 from tools.checks.sql_target import literal
+from appointment_system.serialization import fingerprint
 
 class BookingExperienceSQL(BookingFixture):
     def test_optional_email_preserves_calendar_staff_and_both_record_jobs(self):
@@ -10,13 +11,18 @@ class BookingExperienceSQL(BookingFixture):
         self.assertEqual(self.db.scalar('SELECT email IS NULL FROM appointment_system.bookings WHERE id='+literal(draft['booking'])+';'),'t')
         self.start_order(draft);self.record_order(draft);self.capture(draft)
         jobs=self.db.value('SELECT jsonb_agg(jsonb_build_array(kind,recipient_role) ORDER BY kind,recipient_role) FROM appointment_system.delivery_jobs WHERE booking_id='+literal(draft['booking'])+';')
-        self.assertEqual(jobs,[['booking_ack','client'],['booking_calendar','calendar'],['sheet_booking','agency_sheet'],['sheet_booking','client_sheet']])
+        # Chunk 03 (lane VR): on format 3 the staff copy goes to the person booked ('resource'); version 1's went to
+        # the practice ('client'). The calendar and both record jobs are as before.
+        self.assertEqual(jobs,[['booking_ack','resource'],['booking_calendar','calendar'],['sheet_booking','agency_sheet'],['sheet_booking','client_sheet']])
 
     def test_missing_email_remains_invalid_for_old_versions_and_verification_on(self):
         for version in (None,1,2,True,'3',4):
             changes={'email':None}
             if version is not None:changes['normalization_version']=version
-            result=self.reserve(self.draft(**changes));self.assertEqual(result['code'],'invalid_details',version)
+            draft=self.draft(**changes)
+            # Chunk 03 (lane VR): the format 3 draft names version 3; "no version" leaves the member out, as before.
+            if version is None:draft['payload'].pop('normalization_version');draft['hash']=fingerprint(draft['payload'])
+            result=self.reserve(draft);self.assertEqual(result['code'],'invalid_details',version)
         spec=deepcopy(self.spec);spec['booking_verification']['email']=True;spec['required_contacts']=['email','phone'];self.set_policy(spec)
         self.assertEqual(self.reserve(self.draft(email=None,normalization_version=3))['code'],'invalid_details')
 

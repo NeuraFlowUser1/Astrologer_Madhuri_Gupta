@@ -26,7 +26,7 @@ class HostBoundaries(TestCase):
         with self.assertRaises(StorageUnavailable):hosting.purpose_store({},'web')
         for purpose in ('staff','worker','company'):
             self.assertIsInstance(hosting.purpose_store({'BOOKING_DATABASE_URL':'other-duty'},purpose),UnavailableStore)
-        for purpose,key in [('web','BOOKING_DATABASE_URL'),('staff','BOOKING_STAFF_DATABASE_URL')]:
+        for purpose,key in [('web','BOOKING_DATABASE_URL'),('worker','BOOKING_WORKER_DATABASE_URL')]:
             with patch.object(hosting,'Store',return_value='synthetic-store') as factory:
                 self.assertEqual(hosting.purpose_store({key:'synthetic-purpose-url'},purpose),'synthetic-store')
                 factory.assert_called_once_with('synthetic-purpose-url',expected_host=installation()['database_targets'][purpose]['host'],purpose=purpose)
@@ -59,7 +59,10 @@ class HostBoundaries(TestCase):
             self.assertEqual(surfaces.classify('/services/offline/details'),'mixed')
             self.assertEqual(surfaces.classify('/portrait.html'),'booking')
             self.assertEqual(surfaces.classify('/index.html'),'general')
-            self.assertEqual(surfaces.classify('/BOOKING//index.html'),'booking')
+            # Changed by chunk 04 D1: `/booking` is a page address, which the application never serves; only the
+            # package's `/api` booking addresses are booking here (the prebuilt guard keeps the pages: surface-split).
+            self.assertEqual(surfaces.classify('/BOOKING//index.html'),'general')
+            self.assertEqual(surfaces.classify('/API//Booking/index.html'),'booking')
             self.assertEqual(surfaces.classify('/api/company/support'),'private')
             self.assertEqual(surfaces.classify('/unrelated'),'general')
 

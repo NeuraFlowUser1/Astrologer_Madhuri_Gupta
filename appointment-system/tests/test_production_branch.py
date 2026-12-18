@@ -1,4 +1,6 @@
-"""Configured branch acceptance and refusal through actual operational commands."""
+"""Chunk 04 D6 (RD-86): each website's publishing branch for its background workflows, ported from 1.0.2-rc.3's
+`tests/test_production_branch.py` to 2.0 (RD-41: the files hold no repository and no owner). Configured branch
+acceptance and refusal through the actual operational commands; no network."""
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -11,7 +13,8 @@ from unittest.mock import patch
 from appointment_system.backup.protocol import BackupError
 from tools.automation import backup, eligibility, monitor, trigger
 from tools.automation.production import (
-    ProductionBranchError, branch_name, configuration_branch, render_workflow,
+    FIELDS, WORKFLOWS, ProductionBranchError, branch_name, configuration_branch, read_settings, render_workflow,
+    rendered_workflows, settings_branch,
 )
 from tools.install.monitor import prepare
 from tools.install.package import PackageError
@@ -46,21 +49,20 @@ class ProductionBranchContract(unittest.TestCase):
                 branch_name(name)
 
     def test_version_one_stays_main_and_version_two_is_explicit_without_unknown_keys(self):
-        fields = {'version', 'repository'}
-        self.assertEqual(configuration_branch({'version': 1, 'repository': 'Owner/Repo'}, fields), 'main')
-        self.assertEqual(configuration_branch(
-            {'version': 2, 'repository': 'Owner/Repo', 'production_branch': 'prod'}, fields), 'prod')
-        invalid = [None, [], {}, {'version': True, 'repository': 'Owner/Repo'},
-                   {'version': 1.0, 'repository': 'Owner/Repo'},
-                   {'version': 3, 'repository': 'Owner/Repo'},
-                   {'version': 2, 'repository': 'Owner/Repo'},
-                   {'version': 1, 'repository': 'Owner/Repo', 'production_branch': 'prod'},
-                   {'version': 2, 'repository': 'Owner/Repo', 'production_branch': 'prod', 'extra': 1},
-                   {'version': 2, 'production_branch': 'prod'},
-                   {'version': 2, 'repository': 'Owner/Repo', 'production_branch': False}]
+        fields = FIELDS['monitor.json']
+        base = {'version': 1, 'installation_id': 'x', 'environment': 'production', 'cron': monitor.CRON}
+        self.assertEqual(configuration_branch(base, fields), 'main')
+        self.assertEqual(configuration_branch(base | {'version': 2, 'production_branch': 'prod'}, fields), 'prod')
+        invalid = [None, [], {}, base | {'version': True}, base | {'version': 1.0}, base | {'version': 3},
+                   base | {'version': 2}, base | {'production_branch': 'prod'},
+                   base | {'version': 2, 'production_branch': 'prod', 'extra': 1},
+                   base | {'version': 2, 'production_branch': 'prod', 'repository': 'Owner/Repo'},
+                   {'version': 2, 'production_branch': 'prod'}, base | {'version': 2, 'production_branch': False}]
         for value in invalid:
             with self.subTest(value=value), self.assertRaises(ProductionBranchError):
                 configuration_branch(value, fields)
+        self.assertEqual(FIELDS['backup.json'], {'version', 'installation_id', 'environment', 'folder', 'folder_name',
+                                                 'cron', 'retention'})
 
     def test_three_trusted_workflows_pin_guards_and_source_filter_to_the_same_branch(self):
         for name in ('appointment-background-monitor.yml', 'appointment-database-backup.yml',
@@ -73,9 +75,9 @@ class ProductionBranchContract(unittest.TestCase):
                 self.assertIn("github.ref == 'refs/heads/" + branch + "'", rendered)
                 self.assertIn("github.event.repository.visibility == 'public'", rendered)
                 self.assertIn("github.event.repository.fork) == 'false'", rendered)
+                self.assertEqual(rendered.count("github.ref == 'refs/heads/" + branch + "'"), WORKFLOWS[name][0])
                 if name == 'appointment-backup-validation.yml':
                     self.assertIn('branches: [' + branch + ']', rendered)
-                    self.assertEqual(rendered.count("github.ref == 'refs/heads/" + branch + "'"), 2)
             for invalid in (None, b'\xff', body.replace(b'refs/heads/main', b'refs/heads/foreign'),
                             body + b'\n# refs/heads/foreign'):
                 with self.assertRaisesRegex(ProductionBranchError, 'workflow_invalid'):
@@ -140,7 +142,7 @@ class ProductionBranchContract(unittest.TestCase):
             body.update(invalid)
             path.write_text(json.dumps(body))
             with self.assertRaisesRegex(monitor.MonitorError, 'profile'):
-                monitor.public(helper.settings / 'project.json')
+                monitor.public(helper.settings / 'project.json', helper.env)
         with self.assertRaisesRegex(monitor.MonitorError, 'profile'):
             monitor.eligible(helper.repository, helper.repository['full_name'], branch=False)
 
@@ -174,7 +176,7 @@ class ProductionBranchContract(unittest.TestCase):
         helper.record['head_branch'] = 'prod'
         helper.event['repository'] = deepcopy(helper.repository)
         helper.environment['GITHUB_REF'] = 'refs/heads/prod'
-        trigger.public_settings.return_value = {'repository': 'Owner/SyntheticProject',
+        trigger.public_settings.return_value = {'repository': helper.repository['full_name'],
                                                 'production_branch': 'prod'}
         helper.run_trigger()
         self.assertIn('source_run=123', helper.output.read_text())
@@ -206,6 +208,7 @@ class ProductionBranchContract(unittest.TestCase):
     def test_version_two_backup_file_is_validated_before_source_selection(self):
         helper = self.helper(backup_fixtures.BackupCommandBoundaries)
         config = helper.config | {'version': 2, 'production_branch': 'prod'}
+        saved_v2 = helper.saved | {'version': 2, 'production_branch': 'prod'}
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             package = root / 'appointment-system'
@@ -217,18 +220,18 @@ class ProductionBranchContract(unittest.TestCase):
             saved = settings / 'backup.json'
             with patch.object(backup, 'ROOT', package), patch.object(backup, 'load'), patch.object(
                     backup, 'installation', return_value=helper.facts):
-                saved.write_text(json.dumps(config))
-                self.assertEqual(backup.public_settings(profile), config)
+                saved.write_text(json.dumps(saved_v2))
+                self.assertEqual(backup.public_settings(profile, helper.source), config)
                 for change in ({'version': 1}, {'production_branch': False}, {'extra': 1},
-                               {'owner_email': 'foreign@example.test'}):
-                    saved.write_text(json.dumps(config | change))
+                               {'owner_email': 'foreign@example.test'}, {'production_branch': 'a..b'}):
+                    saved.write_text(json.dumps(saved_v2 | change))
                     with self.assertRaises(BackupError):
-                        backup.public_settings(profile)
-                missing = dict(config)
+                        backup.public_settings(profile, helper.source)
+                missing = dict(saved_v2)
                 del missing['production_branch']
                 saved.write_text(json.dumps(missing))
                 with self.assertRaises(BackupError):
-                    backup.public_settings(profile)
+                    backup.public_settings(profile, helper.source)
 
     def test_production_cli_flag_and_invalid_template_refuse_without_disclosing_input(self):
         import contextlib
@@ -255,11 +258,166 @@ class ProductionBranchContract(unittest.TestCase):
         template = helper.package / 'deploy/workflows/appointment-background-monitor.yml'
         template.write_text('malformed managed workflow')
         from tools.install.package import build
-        build(helper.package)
+        build(helper.package, release='2.0.0-rc.1', test_copy=True)
         with self.assertRaisesRegex(PackageError, 'workflow is invalid'):
             prepare(helper.project, expected_root=helper.project, repository=helper.repository,
                     production_branch='prod')
         self.assertFalse(helper.config.exists())
         self.assertFalse(helper.workflow.exists())
+
+
+class WebsiteWorkflows(unittest.TestCase):
+    """The workflows a website already has, rendered for the one branch its automation files name (install and
+    move)."""
+
+    def test_one_branch_for_both_files_main_when_neither(self):
+        backup_v2 = {'version': 2, 'installation_id': 'x', 'environment': 'production', 'folder': 'f', 'folder_name': 'n',
+                     'cron': '37 1 * * *', 'retention': {}, 'production_branch': 'prod'}
+        monitor_v2 = {'version': 2, 'installation_id': 'x', 'environment': 'production', 'cron': monitor.CRON,
+                      'production_branch': 'prod'}
+        self.assertEqual(settings_branch({}), 'main')
+        self.assertEqual(settings_branch({'backup.json': backup_v2, 'monitor.json': monitor_v2}), 'prod')
+        monitor_v1 = {key: value for key, value in monitor_v2.items() if key != 'production_branch'} | {'version': 1}
+        self.assertEqual(settings_branch({'monitor.json': monitor_v1}), 'main')
+        with self.assertRaisesRegex(ProductionBranchError, 'configuration_invalid'):
+            settings_branch({'backup.json': backup_v2, 'monitor.json': monitor_v1})
+
+    def test_rendered_from_the_sealed_templates_main_byte_for_byte(self):
+        names = set(WORKFLOWS)
+        plain = rendered_workflows(ROOT, {}, names)
+        for name in names:
+            self.assertEqual(plain[name], (ROOT / 'deploy/workflows' / name).read_bytes())
+        monitor_v2 = {'version': 2, 'installation_id': 'x', 'environment': 'production', 'cron': monitor.CRON,
+                      'production_branch': 'prod'}
+        prod = rendered_workflows(ROOT, {'monitor.json': monitor_v2}, {'appointment-database-backup.yml'})
+        self.assertEqual(set(prod), {'appointment-database-backup.yml'})
+        self.assertEqual(prod['appointment-database-backup.yml'].count(b"refs/heads/prod"), 2)
+        with self.assertRaisesRegex(ProductionBranchError, 'workflow_invalid'):
+            rendered_workflows(ROOT, {}, {'foreign.yml'})
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaisesRegex(ProductionBranchError, 'workflow_invalid'):
+                rendered_workflows(temporary, {}, {'appointment-database-backup.yml'})
+
+    def test_the_settings_folder_is_read_strictly(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            self.assertEqual(read_settings(folder), {})
+            (folder / 'monitor.json').write_text('{"version": 1}')
+            self.assertEqual(read_settings(folder), {'monitor.json': {'version': 1}})
+            (folder / 'backup.json').write_text('not json')
+            with self.assertRaisesRegex(ProductionBranchError, 'configuration_invalid'):
+                read_settings(folder)
+            (folder / 'backup.json').unlink()
+            (folder / 'backup.json').symlink_to(folder / 'monitor.json')
+            with self.assertRaisesRegex(ProductionBranchError, 'configuration_invalid'):
+                read_settings(folder)
+
+
+class InstallAndMove(unittest.TestCase):
+    """The workflows written at installation (all three) and at a move (those the website has), and the move keeping
+    a version 2 file as it is (`move._automation`)."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name) / 'website'
+        templates = self.root / 'appointment-system/deploy/workflows'
+        templates.mkdir(parents=True)
+        for name in WORKFLOWS:
+            (templates / name).write_bytes((ROOT / 'deploy/workflows' / name).read_bytes())
+        self.settings = self.root / 'appointment-settings'
+        self.settings.mkdir()
+        self.backup_v2 = {'version': 2, 'installation_id': 'x', 'environment': 'production', 'folder': 'f', 'folder_name': 'n',
+                          'cron': '37 1 * * *', 'retention': {}, 'production_branch': 'prod'}
+        self.folder = self.root / '.github/workflows'
+
+    def test_installation_writes_all_three_for_the_branch_and_never_overwrites_owner_work(self):
+        from tools.automation.production import website_workflows
+        (self.settings / 'backup.json').write_text(json.dumps(self.backup_v2))
+        written = website_workflows(self.root)
+        self.assertEqual(set(written), set(WORKFLOWS))
+        for name in WORKFLOWS:
+            body = (self.folder / name).read_bytes()
+            self.assertNotIn(b'refs/heads/main', body)
+            self.assertEqual(body.count(b'refs/heads/prod'), WORKFLOWS[name][0])
+        self.assertEqual(website_workflows(self.root), written)
+        (self.folder / 'appointment-background-monitor.yml').write_text('owner work')
+        with self.assertRaisesRegex(ProductionBranchError, 'workflow_conflict'):
+            website_workflows(self.root)
+        self.assertEqual((self.folder / 'appointment-background-monitor.yml').read_text(), 'owner work')
+        self.assertEqual(sorted(path.name for path in self.folder.iterdir()), sorted(WORKFLOWS))
+
+    def test_a_move_rewrites_only_the_workflows_the_website_has(self):
+        from tools.automation.production import website_workflows
+        (self.settings / 'backup.json').write_text(json.dumps(self.backup_v2))
+        self.folder.mkdir(parents=True)
+        (self.folder / 'appointment-database-backup.yml').write_text('the 1.x workflow')
+        written = website_workflows(self.root, existing_only=True)
+        self.assertEqual(set(written), {'appointment-database-backup.yml'})
+        self.assertEqual((self.folder / 'appointment-database-backup.yml').read_bytes(), written['appointment-database-backup.yml'])
+        self.assertIn(b'refs/heads/prod', written['appointment-database-backup.yml'])
+        self.assertFalse((self.folder / 'appointment-background-monitor.yml').exists())
+        self.assertEqual(website_workflows(self.root, existing_only=True), written)
+
+    def test_unsafe_places_are_refused(self):
+        from tools.automation.production import website_workflows
+        (self.root / '.github').write_text('not a folder')
+        with self.assertRaisesRegex(ProductionBranchError, 'workflow_invalid'):
+            website_workflows(self.root)
+        (self.root / '.github').unlink()
+        self.folder.mkdir(parents=True)
+        (self.folder / 'appointment-database-backup.yml').mkdir()
+        with self.assertRaisesRegex(ProductionBranchError, 'workflow_invalid'):
+            website_workflows(self.root, existing_only=True)
+
+    def test_the_move_keeps_version_two_and_writes_the_workflows_at_step_4(self):
+        from tools.install import move
+        old_backup = dict(self.backup_v2, owner_email='practice@example.test', repository='Owner/Repo')
+        old_monitor = {'version': 2, 'installation_id': 'x', 'environment': 'production', 'repository': 'Owner/Repo',
+                       'cron': monitor.CRON, 'production_branch': 'prod'}
+        automation = move._automation({'appointment-settings/backup.json': json.dumps(old_backup).encode(),
+                                       'appointment-settings/monitor.json': json.dumps(old_monitor).encode()})
+        self.assertEqual(automation['backup.json'], self.backup_v2)
+        self.assertEqual(automation['monitor.json']['production_branch'], 'prod')
+        self.assertEqual(automation['monitor.json']['version'], 2)
+        conversion = {'installation_changes': {'committed': {'installation_id': 'x'}}, 'document': {'version': 3},
+                      'automation': automation}
+        self.folder.mkdir(parents=True)
+        (self.folder / 'appointment-background-monitor.yml').write_text('the 1.x workflow')
+        evidence = move._settings(self.root, conversion, [])
+        self.assertIn('.github/workflows/appointment-background-monitor.yml', evidence)
+        self.assertNotIn('.github/workflows/appointment-database-backup.yml', evidence)
+        self.assertIn(b"refs/heads/prod", (self.folder / 'appointment-background-monitor.yml').read_bytes())
+        self.assertEqual(json.loads((self.settings / 'monitor.json').read_text())['production_branch'], 'prod')
+        monitor_v1 = {key: value for key, value in automation['monitor.json'].items() if key != 'production_branch'}
+        conversion['automation'] = {'backup.json': self.backup_v2, 'monitor.json': monitor_v1 | {'version': 1}}
+        with self.assertRaises(move.MoveError) as caught:
+            move._settings(self.root, conversion, [])
+        self.assertEqual(str(caught.exception), 'move_workflows_invalid')
+
+    def test_the_command_line_needs_the_git_root_and_prints_no_input(self):
+        import contextlib
+        import io
+        from tools.automation import production
+        printed = io.StringIO()
+        with contextlib.redirect_stderr(printed):
+            self.assertEqual(production.main([str(self.root), '--expected-root', str(self.root)]), 1)
+        self.assertIn('fresh clone', printed.getvalue())
+        subprocess.run(['git', 'init', '-q', str(self.root)], check=True)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(production.main([str(self.root), '--expected-root', str(self.root)]), 0)
+        self.assertEqual(json.loads(out.getvalue()), {'status': 'prepared', 'workflows': sorted(WORKFLOWS), 'published': False})
+        (self.folder / 'appointment-backup-validation.yml').write_text('owner work')
+        printed = io.StringIO()
+        with contextlib.redirect_stderr(printed):
+            self.assertEqual(production.main([str(self.root), '--expected-root', str(self.root)]), 1)
+        self.assertEqual(json.loads(printed.getvalue()), {'status': 'failed', 'code': 'automation_workflow_conflict'})
+        printed = io.StringIO()
+        with contextlib.redirect_stderr(printed), patch.object(production, 'website_workflows', side_effect=OSError('private')):
+            self.assertEqual(production.main([str(self.root), '--expected-root', str(self.root)]), 1)
+        self.assertEqual(json.loads(printed.getvalue())['code'], 'automation_workflow_invalid')
+
+
 if __name__ == '__main__':
     unittest.main()

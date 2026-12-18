@@ -13,6 +13,7 @@ from appointment_system.contact_records import enquiry_values, HISTORY_HEADERS a
 from appointment_system.serialization import fingerprint
 from appointment_system.sheet_layout import prepare_named_tab
 from appointment_system.sheet_projection import BOOKING_HEADERS, ENQUIRY_HEADERS
+from appointment_system.sheet_layout import BOOKING_NUMBER_HEADER
 from . import test_sheet_projection as projection_fixture
 
 
@@ -23,7 +24,9 @@ class FourTabWorkbook(unittest.TestCase):
         self.file=fixture.file;self.file['appProperties']['layout']='4'
         self.access=fixture.access;self.requests=[];self.tabs=[];self.cells={}
         self.lose_add=False;self.lose_values=False
-        self.expected={'Appointments':BOOKING_HEADERS,'Enquiries':ENQUIRY_HEADERS,
+        # Chunk 03 (lane VR): the process starts on format 3 (tests/__init__.py), whose new 'Appointments' tab ends
+        # with the booking number (sheet_layout.appointment_headers); version 1's had no such column.
+        self.expected={'Appointments':BOOKING_HEADERS+[BOOKING_NUMBER_HEADER],'Enquiries':ENQUIRY_HEADERS,
             'Appointment history':BOOKING_HISTORY,'Enquiry history':ENQUIRY_HISTORY}
 
     def handle(self,request):

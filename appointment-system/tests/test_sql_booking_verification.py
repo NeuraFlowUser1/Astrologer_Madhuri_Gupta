@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from .test_sql_booking import BookingFixture
 from .test_application import environment,protection,Reader
 from .test_mail_contracts import document
-from .fixtures import business
+from .format_3_twin import business_3
 from .sql_store import IsolatedStore
 from tools.checks.sql_target import literal
 from appointment_system.application import create_application
@@ -25,7 +25,8 @@ class BookingCodeFixture(BookingFixture):
         super().setUpClass();cls.db.scalar("SELECT appointment_system.provision_login('abs_worker','worker');")
 
     def setUp(self):
-        super().setUp();self.spec=business(booking_otp=True);self.set_policy(self.spec)
+        # Chunk 03 (lane VR): the format 3 twin with the email code on (versions 1 and 2 leave the engine, plan §8).
+        super().setUp();self.spec=business_3(booking_otp=True);self.set_policy(self.spec)
         self.db.sql('TRUNCATE appointment_system.email_reservations;TRUNCATE appointment_system.enquiries CASCADE;TRUNCATE appointment_system.request_limits;')
         self.public=IsolatedStore(self.db,'appointment_system_web');self.worker=IsolatedStore(self.db,'abs_worker')
         env=environment()|{'BOOKING_VERIFICATION_DIGEST_KEYS':canonical(protection('booking-verification-digest',11)),
@@ -63,7 +64,8 @@ class BookingCodeFixture(BookingFixture):
         draft=self.draft(context=self.context);body=draft['payload']|{'email':self.email,'verification_grant':token}
         if request:body['request_id']=request
         secret=self.settings.receipt_key.issue()
-        return self.public.reserve(self.context,body,secret,self.settings.receipt_key,self.account,verification_keys=self.keys),body,secret
+        # Format 3: the host passes the ready list of her account (050's p_expected), not version 1's one account.
+        return self.public.reserve(self.context,body,secret,self.settings.receipt_key,self.ready(),verification_keys=self.keys),body,secret
 
 class BookingCodeSQL(BookingCodeFixture):
     def test_email_code_is_protected_before_send_and_is_not_booking_or_payment(self):
@@ -135,6 +137,6 @@ class BookingCodeSQL(BookingCodeFixture):
         self.reader.enabled=False
         self.assertEqual(self.client.post('/api/booking-verification/start',headers=self.headers,json={'operation_id':str(uuid4()),'email':self.email}).status_code,404)
         self.assertEqual(self.db.scalar('SELECT count(*) FROM appointment_system.booking_verification_challenges;'),'0')
-        self.reader.enabled=True;self.set_policy(business(booking_otp=False))
+        self.reader.enabled=True;self.set_policy(business_3(booking_otp=False))
         response=self.client.post('/api/booking-verification/start',headers=self.headers,json={'operation_id':str(uuid4()),'email':self.email})
         self.assertEqual(response.status_code,409);self.assertEqual(response.json()['code'],'verification_not_required')

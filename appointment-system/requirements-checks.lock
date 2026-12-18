@@ -1,4 +1,6 @@
 # Fully pinned transitive dependencies for CPython 3.12, Linux x86_64.
 # Rebuild explicitly when changing a dependency or runtime; no floating install.
 -r requirements.lock
+argon2-cffi==25.1.0 --hash=sha256:fdc8b074db390fccb6eb4a3604ae7231f219aa669a2652e0f20e16ba513d5741
+argon2-cffi-bindings==26.1.0 --hash=sha256:27f1821903e2ceadcb88ec2b45ef190897b7682449c772f4d9b53e42c520cf29
 coverage==7.16.2 --hash=sha256:5375ebd99038021b35e99dc88255022912c06565d316212f4a576e4b08d30f5d

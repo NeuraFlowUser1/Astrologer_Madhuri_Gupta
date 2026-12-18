@@ -7,9 +7,17 @@ from appointment_system.google_records import sheet_values
 from appointment_system.google_workspace import event_id,HISTORY_HEADERS,PROJECT
 from appointment_system.serialization import fingerprint
 from tools.checks.sql_target import literal
+from .format_3_twin import PROVIDER
+from .sql_settings_v3 import SettingsV3Fixture
 
 class OwnedRecordsSQL(resource_tests.ResourceSQL):
     def confirmed_record(self):
+        # Chunk 03 (lane VR): on format 3 she books through her own calendar, which `ResourceSQL.setUp`'s truncate of
+        # the grants removed, so it is connected again (and named in the installation, so its jobs can finish); and a
+        # request carries only the preparation its service asks for (strict preparation), where version 1 took these
+        # details unasked: the service asks for all four.
+        SettingsV3Fixture.calendar(self,PROVIDER);self.name_calendar()
+        self.spec['services'][0]['required_preparation']=['birth_date','birth_time','birth_place','notes'];self.set_policy(self.spec)
         b=self.booking(birth_date='1990-01-02',birth_time='10:12',birth_place='Delhi',notes='Private consultation notes')
         self.assertEqual(self.start_order(b),'t');self.assertEqual(self.record_order(b),'ready');self.assertEqual(self.capture(b),'confirmed')
         return b
@@ -27,7 +35,11 @@ class OwnedRecordsSQL(resource_tests.ResourceSQL):
         local=datetime.fromisoformat(initial['payload']['starts_at']).astimezone(ZoneInfo(initial['payload']['practice_timezone']))
         self.assertEqual(values[33:35],[local.date().isoformat(),local.strftime('%H:%M')])
         self.assertEqual(values[35],fingerprint(values[:35]))
-        self.assertEqual(values[13:18],['1','1990-01-02','10:12','Delhi','Private consultation notes'])
+        # Chunk 03 (lane VR): on format 3 birth details stay in the booking system (D-104, `google_records.sheet_values`),
+        # so their three cells are empty; the booking itself still keeps the full record.
+        self.assertEqual(values[13:18],['1','','','','Private consultation notes'])
+        self.assertEqual(self.db.value("SELECT preparation FROM appointment_system.bookings WHERE id="+literal(initial['booking_id'])+";"),
+            {'birth_date':'1990-01-02','birth_time':'10:12','birth_place':'Delhi','notes':'Private consultation notes'})
         row=self.worker.assign_sheet_row('client',initial,values)
         self.assertEqual(row['values'],values)
         changed=values.copy();changed[17]='A changed frozen note';changed[35]=fingerprint(changed[:35])

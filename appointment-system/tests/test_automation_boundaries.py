@@ -53,4 +53,34 @@ class AutomationBoundaries(unittest.TestCase):
             changed=dict(stage,BOOKING_BACKUP_VALIDATION_VERIFY_KEYS=stage['BOOKING_BACKUP_EXPORT_VERIFY_KEYS'])
             with self.assertRaisesRegex(BackupError,'not_separate'):settings(changed,mode)
 
+
+class WorkflowValues(unittest.TestCase):
+    """RD-41 and security review M2: GitHub Actions prints each step's `env:` values at the top of its log, and only
+    `secrets.*` values are masked; the websites' repositories are public. So the team's address comes from a repository
+    secret, and every repository variable a workflow reads is a public value (names, schedules, key ids, public keys)."""
+    PUBLIC = {'BOOKING_REPOSITORY', 'BOOKING_BACKUP_CRON', 'BOOKING_BACKUP_AGE_RECIPIENT', 'BOOKING_BACKUP_EXPORT_KEY_ID',
+              'BOOKING_BACKUP_EXPORT_VERIFY_KEYS', 'BOOKING_BACKUP_VALIDATION_KEY_ID',
+              'BOOKING_BACKUP_VALIDATION_VERIFY_KEYS',
+              # Chunk 04 D7: the privacy ledger's Google Drive ids (like backup.json's committed folder id; never a key).
+              'BOOKING_PRIVACY_LEDGER'}
+
+    def test_the_team_address_is_a_masked_secret_and_every_variable_is_public(self):
+        import re
+        from pathlib import Path
+        folder = Path(__file__).resolve().parents[1] / 'deploy' / 'workflows'
+        names = sorted(path.name for path in folder.glob('*.yml'))
+        self.assertEqual(names, ['appointment-background-monitor.yml', 'appointment-backup-validation.yml',
+                                 'appointment-database-backup.yml'])
+        team = 0
+        for name in names:
+            text = (folder / name).read_text(encoding='utf-8')
+            with self.subTest(workflow=name):
+                self.assertLessEqual(set(re.findall(r'vars\.([A-Za-z0-9_]+)', text)), self.PUBLIC)
+                for value in re.findall(r'^\s*BOOKING_TEAM_EMAIL:\s*(.+)$', text, re.M):
+                    team += 1
+                    self.assertEqual(value.strip(), '${{ secrets.BOOKING_TEAM_EMAIL }}')
+        # Chunk 04 D7: the daily removal job is the fifth job that loads the project file.
+        self.assertEqual(team, 5)
+
 if __name__=='__main__':unittest.main()
+

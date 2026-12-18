@@ -2,7 +2,7 @@
 from urllib.parse import quote
 from uuid import UUID
 from .google_records import workspace_for_record
-from .google_workspace import WorkspaceFailure,PROJECT,DRIVE,SHEETS,FILE_FIELDS,resource_id,column_name,row_matches
+from .google_workspace import WorkspaceFailure,PROJECT,DRIVE,SHEETS,FILE_FIELDS,resource_id,column_name,row_matches,checked_replaces
 from .receipt_view import timestamp
 from .serialization import fingerprint
 
@@ -75,6 +75,7 @@ def write_enquiry_row(workspace,assigned):
             or values[0]!=workspace.workbook_project() or any(not isinstance(v,str) or len(v)>4000 for v in values)):
             raise ValueError()
         UUID(values[1]);UUID(values[2])
+        replaces=checked_replaces(assigned.get('replaces'))
     except (KeyError,ValueError,TypeError):
         raise WorkspaceFailure('google_row_invalid') from None
     verify_owner(workspace,identifier,assigned['intent'])
@@ -82,7 +83,7 @@ def write_enquiry_row(workspace,assigned):
     title='Enquiry history' if layout==4 else TAB
     url=SHEETS+identifier+'/values/'+quote(f"'{title}'!A{row}:{column}{row}",safe='')
     _,existing=workspace.request('GET',url)
-    if not row_matches(existing.get('values',[]),values):
+    if not row_matches(existing.get('values',[]),values,replaces):
         workspace.request('PUT',url,params={'valueInputOption':'RAW'},body={'values':[values]})
         _,observed=workspace.request('GET',url)
         if not row_matches(observed.get('values',[]),values):

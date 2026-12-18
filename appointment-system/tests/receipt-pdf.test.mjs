@@ -7,6 +7,7 @@ import {resolve} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {buildAppointmentPDF,pdfFacts} from '../browser/booking/receipt-pdf.mjs';
 import {receipt} from './booking-browser-fixture.mjs';
+import {createBookingDetailsPDF} from '../browser/booking/booking-details-pdf.mjs';
 const available=!!process.env.BOOKING_BROWSER_NODE_MODULES;
 let dependencies;
 async function libraries(){
@@ -70,4 +71,42 @@ test('long bounded text wraps inside the page instead of clipping and keeps appo
  for(const stream of proof.streams)for(const position of stream.matchAll(/1 0 0 1 ([\d.]+) ([\d.]+) Tm/g)){
   assert.ok(Number(position[1])>=40&&Number(position[1])<555.28);assert.ok(Number(position[2])>=40&&Number(position[2])<801.89);
  }
+});
+
+test('clinic PDF prints the real doctor, clinic and amount due with a safe map link and no duration',{skip:!available},async()=>{
+ const r=confirmed({facts_version:2,resource_id:'doctor-a',resource_name:'Doctor A',payment_method:'at_clinic',hold_expires_at:null,amount_due_paise:210000,
+  location:{name:'Synthetic clinic',address:'1 Test Road',maps_url:'https://maps.example.test/clinic'},display_duration:false,
+  order_state:'not_required',payment_state:'due_at_clinic',captured_paise:0,refunded_paise:0,meeting_mode:'in_person',meeting_state:'not_created',meet_url:null});
+ const file=await buildAppointmentPDF(r,{brand:'Synthetic Clinic',load:libraries}),proof=await inspect(file.bytes),text=proof.lines.join('\n');
+ assert.match(text,/Doctor: Doctor A/);assert.match(text,/Synthetic clinic/);assert.match(text,/1 Test Road/);assert.match(text,/Amount to pay at the clinic: ₹2,100/);
+ assert.ok(!text.includes('Duration:'));assert.ok(!text.includes('Payment recorded:'));assert.ok(!text.includes('Google Meet'));assert.deepEqual(proof.links,[r.location.maps_url]);
+ const reordered={...r,location:{maps_url:r.location.maps_url,address:r.location.address,name:r.location.name}};assert.equal(pdfFacts(reordered),pdfFacts(r));
+ const long={...r,location:{...r.location,maps_url:'https://maps.example.test/'+ 'x'.repeat(900)}};
+ const linked=await inspect((await buildAppointmentPDF(long,{brand:'Synthetic Clinic',load:libraries})).bytes);assert.deepEqual(linked.links,[long.location.maps_url]);
+});
+test('clinic PDF includes public contact numbers and rejects malformed contacts',{skip:!available},async()=>{
+ const r=confirmed({facts_version:2,resource_id:'doctor-a',resource_name:'Doctor A',payment_method:'at_clinic',hold_expires_at:null,amount_due_paise:210000,
+  location:{name:'Synthetic clinic',address:'1 Test Road',maps_url:'https://maps.example.test/clinic'},display_duration:false,
+  order_state:'not_required',payment_state:'due_at_clinic',captured_paise:0,refunded_paise:0,meeting_mode:'in_person',meeting_state:'not_created',meet_url:null});
+ const contacts=[{label:'Doctor A',phone:'+919876543210'}],proof=await inspect((await buildAppointmentPDF(r,{brand:'Synthetic Clinic',load:libraries,contacts})).bytes);
+ assert.ok(proof.lines.join(' ').includes('For cancellations or changes, contact the clinic.'));assert.ok(proof.lines.join(' ').includes('Doctor A: +919876543210'));
+ for(const bad of [null,{},[{label:'A',phone:'javascript:bad'}],[{label:'A\nB',phone:'+919876543210'}]])await assert.rejects(buildAppointmentPDF(r,{brand:'Synthetic Clinic',load:libraries,contacts:bad}),/pdf_unavailable/);
+});
+
+test('lookup PDF owner forwards labelled clinic phones into its verified document',{skip:!available},async()=>{
+ const r=confirmed({facts_version:2,resource_id:'doctor-a',resource_name:'Doctor A',payment_method:'at_clinic',hold_expires_at:null,amount_due_paise:210000,
+  location:{name:'Synthetic clinic',address:'1 Test Road',maps_url:'https://maps.example.test/clinic'},display_duration:false,
+  order_state:'not_required',payment_state:'due_at_clinic',captured_paise:0,refunded_paise:0,meeting_mode:'in_person',meeting_state:'not_created',meet_url:null});
+ let document,reads=0;const revoked=[];
+ const controller={getSnapshot:()=>({receipt:r,stale:false}),subscribe:()=>()=>{},refresh:async()=>{reads++;return structuredClone(r);}};
+ const product={getSnapshot:()=>({enabled:true,verified:true,checking:false,activation_epoch:'test-epoch'}),subscribe:()=>()=>{}};
+ const actions=createBookingDetailsPDF({controller,product,brand:'Synthetic Clinic',loadPDF:libraries,
+  contacts:[{label:'Doctor A',phone:'+919876543210'},{label:'Doctor B',phone:'+919876543211'}],
+  urls:{createObjectURL:blob=>{document=blob;return 'blob:lookup';},revokeObjectURL:url=>revoked.push(url)}});
+ const stop=actions.start();try{
+  await actions.pdf();assert.equal(actions.getSnapshot().error,'');assert.equal(reads,2);assert.equal(actions.canOpen(),true);
+  const text=(await inspect(new Uint8Array(await document.arrayBuffer()))).lines.join(' ');
+  assert.ok(text.includes('Doctor A: +919876543210'));assert.ok(text.includes('Doctor B: +919876543211'));
+  assert.ok(text.includes('For cancellations or changes, contact the clinic.'));assert.ok(!text.includes('Duration:'));
+ }finally{stop();}assert.deepEqual(revoked,['blob:lookup']);
 });

@@ -16,16 +16,21 @@ class JobClaimsSQL(BookingFixture):
         super().setUpClass();cls.db.scalar("SELECT appointment_system.provision_login('abs_worker','worker');")
 
     def setUp(self):
-        super().setUp()
+        # Chunk 03 (lane VR): format 3 renders every email from the website's message pack (the move's, for this twin),
+        # and a Meet booking's emails wait for its meeting, so her calendar is named (its job finishes in `confirmed`).
+        super().setUp();self.with_pack();self.name_calendar()
         self.declared=connection(json.dumps(document()))
         metadata={'account_id':self.declared.account_id,'active_key_id':self.declared.active_key_id,
           'retained_keys':list(self.declared.keys),'legacy_identities':document()['legacy_identities']}
         self.db.scalar('SELECT appointment_system.configure_mail_connection('+literal(metadata)+'::jsonb,20,600);')
         self.worker=IsolatedStore(self.db,'abs_worker')
-        self.booking_saved=mail_fixture.MailSQL.confirmed(self)
+        # Chunk 03 (lane VR): her calendar job stays pending (the Google checks below claim it); format 3 holds the
+        # customer's email for the meeting, which these claim checks release in `claim`.
+        self.booking_saved=mail_fixture.MailSQL.confirmed(self,meeting=False)
 
     def claim(self):
-        self.db.sql("UPDATE appointment_system.delivery_jobs SET next_attempt_at=clock_timestamp()+interval '1 hour' WHERE recipient_role<>'customer';")
+        self.db.sql("UPDATE appointment_system.delivery_jobs SET next_attempt_at=clock_timestamp()+interval '1 hour' WHERE recipient_role<>'customer';"
+                    "UPDATE appointment_system.delivery_jobs SET next_attempt_at=clock_timestamp() WHERE recipient_role='customer' AND next_attempt_at='infinity';")
         job=self.worker.claim_email_delivery();self.assertIsNotNone(job);return job
 
     def check(self,claim):

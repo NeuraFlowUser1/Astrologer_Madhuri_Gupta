@@ -15,9 +15,11 @@ from tools.install.package import verify
 def main(source=None):
     import httpx
     source=os.environ if source is None else source
-    if any(name.startswith('BOOKING_') and value and name!='BOOKING_PROFILE' for name,value in source.items()):raise BackupError('backup_trigger_private_authority_rejected')
+    # RD-41: the repository variable and the team's address (a repository secret, so Actions masks it in the public
+    # run log; security review M2) are not credentials: no other BOOKING_ value may reach this step.
+    if any(name.startswith('BOOKING_') and value and name not in ('BOOKING_PROFILE','BOOKING_REPOSITORY','BOOKING_TEAM_EMAIL') for name,value in source.items()):raise BackupError('backup_trigger_private_authority_rejected')
     verify(ROOT)
-    config=public_settings(source.get('BOOKING_PROFILE',''));event=unique_json(bounded_file(source.get('GITHUB_EVENT_PATH',''),65536))
+    config=public_settings(source.get('BOOKING_PROFILE',''),source);event=unique_json(bounded_file(source.get('GITHUB_EVENT_PATH',''),65536))
     branch=config.get('production_branch','main')
     runner(source,config['repository'],event,branch=branch)
     if source.get('GITHUB_EVENT_NAME')=='workflow_run':run=str(event.get('workflow_run',{}).get('id',''))

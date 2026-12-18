@@ -23,11 +23,13 @@ class CheckoutFlowSQL(BookingFixture):
         self.saved['booking']=result['booking_id']
         self.assertEqual(self.start_order(self.saved),'t');self.record_order(self.saved)
         self.store=IsolatedStore(self.db,'appointment_system_web')
-        self.adapter=Mock();self.adapter.credentials=Credentials('SyntheticMerchant','live','fixture','rzp_live_synthetic','synthetic-secret')
+        # Chunk 03 (lane VR): on format 3 the account is hers, and a test installation accepts `test` mode only (049 A5);
+        # version 1's one installation account was `live`.
+        self.adapter=Mock();self.adapter.credentials=Credentials('SyntheticMerchant','test','fixture','rzp_test_synth','synthetic-secret')
         self.adapter.order.return_value={'id':'order_synthetic','entity':'order','amount':210000,'currency':'INR',
-            'receipt':order_receipt(self.saved['booking'],'live'),'partial_payment':False,'status':'created','amount_paid':0,'amount_due':210000}
+            'receipt':order_receipt(self.saved['booking'],'test'),'partial_payment':False,'status':'created','amount_paid':0,'amount_due':210000}
         self.adapter.order_payments.return_value={'entity':'collection','count':0,'items':[]}
-        self.accounts=Accounts([self.adapter],current_versions={('SyntheticMerchant','live'):'fixture'})
+        self.accounts=Accounts([self.adapter],current_versions={('SyntheticMerchant','test'):'fixture'})
         self.wake=Mock()
 
     def resume(self):
@@ -39,7 +41,8 @@ class CheckoutFlowSQL(BookingFixture):
 
     def test_only_current_unpaid_matching_order_can_launch_and_never_creates_another(self):
         self.prepare();result=self.resume()
-        self.assertEqual(result['checkout'],{'key_id':'rzp_live_synthetic','order_id':'order_synthetic','amount_paise':210000,'currency':'INR','email_optional':False})
+        # Chunk 03 (lane VR): a format 3 checkout also names her account's mode for the page (version 1's had none).
+        self.assertEqual(result['checkout'],{'key_id':'rzp_test_synth','order_id':'order_synthetic','amount_paise':210000,'currency':'INR','mode':'test','email_optional':False})
         self.assertNotIn('synthetic-secret',str(result));self.adapter.create_order.assert_not_called()
         self.assertEqual(self.adapter.order.call_count,1);self.assertEqual(self.adapter.order_payments.call_count,1)
 
@@ -101,8 +104,9 @@ class CheckoutFlowSQL(BookingFixture):
     def test_cancellation_during_provider_read_prevents_the_old_launch(self):
         self.prepare();order=dict(self.adapter.order.return_value)
         def provider(_):
-            # A committed parallel business change, never a provider transaction.
-            self.db.sql('UPDATE appointment_system.bookings SET state=\'cancelled\' WHERE id='+literal(self.saved['booking'])+';')
+            # A committed parallel business change, never a provider transaction. Chunk 03 (lane VR): a format 3 booking's
+            # facts carry the cancel's time with its state (056's consistency check); version 1's read only the state.
+            self.db.sql('UPDATE appointment_system.bookings SET state=\'cancelled\',cancelled_at=clock_timestamp() WHERE id='+literal(self.saved['booking'])+';')
             return order
         self.adapter.order.side_effect=provider
         self.assertIsNone(self.resume()['checkout']);self.adapter.create_order.assert_not_called()
